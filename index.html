@@ -507,7 +507,7 @@ function tutHi(b){document.querySelectorAll('.tuthi').forEach(e=>e.classList.rem
 function tutShow(){const u=run.tut,S=TUT[u.s];$('tutBox').classList.remove('hide');$('tutS').textContent=u.s<5?`튜토리얼 ${u.s+1} / 5`:'튜토리얼 완료!';$('tutT').textContent=S.t;$('tutX').style.display=u.s<5?'':'none';tutHi(S.b)}
 function tutStart(){const L=A();run.tut={s:0,x0:L.x,y0:L.y,n:0,first:L,hold:true,t:0};tutShow()}
 function tutAdv(){const u=run.tut;u.s++;u.n=0;sfx('coin');if(u.s>=5){u.hold=false;u.s=5;u.t=0;save.seen.tut=1;persist()}tutShow()}
-let hintT=0;function hint(id,txt,b){if(save.seen[id])return;save.seen[id]=1;$('tutBox').classList.remove('hide');$('tutS').textContent='도움말';$('tutT').textContent=txt;$('tutX').style.display='none';tutHi(b);hintT=260;sfx('coin')}
+let hintT=0;function hint(id,txt,b){return;if(save.seen[id])return;save.seen[id]=1;$('tutBox').classList.remove('hide');$('tutS').textContent='도움말';$('tutT').textContent=txt;$('tutX').style.display='none';tutHi(b);hintT=260;sfx('coin')}
 function updTut(){const u=run.tut,L=A();
  if(u){if(u.s<5){const k=TUT[u.s].k;
    if(k==='move'&&(Math.abs(L.x-u.x0)>80||Math.abs(L.y-u.y0)>40))tutAdv();
@@ -813,7 +813,7 @@ function startRun(i){
  const d=i===-1?dailyDg():DG[i];heroes=save.party.map(newHero);
  tagCd=0;run={res:0,ult:null,cm:null,lockNext:i>=0&&!!DG[i+1]&&!dgOpen(i+1),i,dg:d,room:0,m:d.m,t:0,kills:0,maxCombo:0,exp:0,gold:0,dmg:0,lv0:save.lv,fade:0,fadeFn:null,endT:0,done:false,act:0,wipe:0,loot:[]};
  mode='game';paused=false;manualT=0;updAutoBtn();$('town').classList.add('hide');$('ctl').classList.remove('hide');$('tutBox').classList.add('hide');tutHi(null);hintT=0;startRoom();
- if(i===0&&!save.seen.tut)tutStart();
+ // 튜토리얼 꺼짐
  if(innerHeight>innerWidth)toast('휴대폰을 가로로 돌리면 더 넓게 보여요');
 }
 function towerRoom(f){const pool=['goblin','skel','archer','orc','garcher','imp','golem','bat','m_yeti','m_eye','m_assn','m_wolf','m_shroom','m_mummy','m_vknight'];const n=Math.min(9,4+Math.floor(f/2));
@@ -2135,7 +2135,7 @@ function renderTown(){
    const node=(j)=>{const n=N[j],r=T[i+(j?'b':'a')]||0,ok=!lk&&left>0&&r<n.max;return`<button class="tn${r?' has':''}${r>=n.max?' max':''}" data-tn="${c}|${i}|${j?'b':'a'}" ${ok?'':'disabled'}><b>${n.n}</b><span>${n.d}</span><em>${r}/${n.max}</em></button>`};
    const caps=N[2]?N[2].map((n,k)=>{const sel=T[i+'c']===k+1,ok=!lk&&!T[i+'c']&&ab>=4&&left>=2;return`<button class="tn cap${sel?' has max':''}${T[i+'c']&&!sel?' off':''}" data-tn="${c}|${i}|c${k+1}" ${ok?'':'disabled'}><b>${sel?'★ ':''}${n.n}</b><span>${n.d}</span><em>${sel?'선택됨':ab<4?'4포인트 필요':'2P'}</em></button>`}).join(''):'';
    return`<div class="tsk${lk?' lock':''}"><div class="th"><img src="${ico(SKI[c][i],CLS[c].ic)}" alt=""><div><b>${s0.n}</b><span>${lk?'Lv '+s0.lv+' 습득':`${['A','S','D','F','G'][i]} 키 · MP ${s.mp} · 재사용 ${s.cd}초`}</span></div></div><div class="tns">${node(0)}${node(1)}</div>${caps?`<div class="tns caps">${caps}</div>`:''}</div>`}).join('')}
- if(GUIDE[tab]&&!save.seen['g_'+tab]&&save.party.length)h=`<div class="guide"><img src="sprites/port_mage.webp" alt=""><p><b>마법사</b>${GUIDE[tab]}</p><button class="btn alt" data-gx="${tab}">알겠어!</button></div>`+h;
+ if(false&&GUIDE[tab]&&!save.seen['g_'+tab]&&save.party.length)h=`<div class="guide"><img src="sprites/port_mage.webp" alt=""><p><b>마법사</b>${GUIDE[tab]}</p><button class="btn alt" data-gx="${tab}">알겠어!</button></div>`+h;
  $('pane').innerHTML=h;
  for(const c of $('pane').querySelectorAll('canvas[data-pv]')){const x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.fillStyle='#0005';x.beginPath();x.ellipse(50,62,16,4,0,0,Math.PI*2);x.fill();drawHeroAt(c.dataset.pv,50,64,0,1,1,.8,0,0,false,false,x,.82)}}
 $('pane').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;initAudio();
