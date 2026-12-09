@@ -758,7 +758,7 @@ for(const b of BTN){const el=document.createElement('button');el.className='b '+
  el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u);
  el.addEventListener('contextmenu',e=>e.preventDefault());$('btns').appendChild(el);btnEls[b.k]=el}
 const joy=$('joy'),joyB=$('joyB'),joyK=$('joyK'),joyD=$('joyD');let jid=null,jo={x:0,y:0};
-function joyReset(){jid=null;jx=jy=0;joyK.style.transform='';joyD.style.opacity=0;joyB.classList.remove('act');joyB.style.left=(SAL+16+68*UI)+'px';joyB.style.top='';joyB.style.bottom=(SAB*.5+12+68*UI)+'px';joyB.style.opacity=.42}
+function joyReset(){jid=null;jx=jy=0;joyK.style.transform='';joyD.style.opacity=0;joyB.classList.remove('act');joyB.style.left=(16+68*UI)+'px';joyB.style.top='';joyB.style.bottom=(SAB*.5+12+68*UI)+'px';joyB.style.opacity=.42}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(jid!==null)return;jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}
  const r=joy.getBoundingClientRect();jo={x:e.clientX,y:e.clientY};joyB.style.left=(e.clientX-r.left)+'px';joyB.style.top=(e.clientY-r.top)+'px';joyB.style.bottom='auto';joyB.style.opacity=1;joyB.classList.add('act')});
 joy.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const m=48*UI,DZ=9*UI;let dx=e.clientX-jo.x,dy=e.clientY-jo.y,d=Math.hypot(dx,dy);
@@ -1984,7 +1984,7 @@ let UI=1;const SA=document.createElement('div');SA.style.cssText='position:fixed
 function resize(){const w=innerWidth,h=innerHeight,cs=getComputedStyle(SA);SAL=parseFloat(cs.paddingLeft)||0;SAR=parseFloat(cs.paddingRight)||0;SAB=parseFloat(cs.paddingBottom)||0;UI=Math.max(.52,Math.min(1,Math.min(h/430,w/900)));document.documentElement.style.setProperty('--u',UI);if(typeof joyReset==='function'&&jid===null)joyReset();DPR=Math.min(devicePixelRatio||1,2);
  const port=h>w;document.body.classList.toggle('portrait',port);
  LW=port?480:clamp(w/(h/LH),480,900);SC=Math.min(w/LW,h/LH);
- cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';const ox=Math.max(0,(w-LW*SC)/2);HL=Math.max(0,SAL-ox)/SC;HR=Math.max(0,SAR-ox)/SC;cv.width=Math.round(LW*SC*DPR);cv.height=Math.round(LH*SC*DPR);
+ cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';const ox=Math.max(0,(w-LW*SC)/2);HL=0;HR=0;cv.width=Math.round(LW*SC*DPR);cv.height=Math.round(LH*SC*DPR);
  if(mode==='game')RW=Math.max(RW,Math.ceil(LW)+180)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{setTimeout(resize,150);setTimeout(resize,500)});resize();
 let last=0,acc=0;
