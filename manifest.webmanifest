@@ -1,0 +1,18 @@
+{
+  "name": "율율갱의 결의",
+  "short_name": "율율갱",
+  "description": "검사와 마법사가 함께 던전을 도는 2D 횡스크롤 액션 RPG",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b0710",
+  "theme_color": "#0b0710",
+  "icons": [
+    {"src": "icons/icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/mask512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
