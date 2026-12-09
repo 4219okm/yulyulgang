@@ -2404,7 +2404,7 @@ let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;
 const STANDALONE=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let TOPWIN=true;try{TOPWIN=window.top===window.self}catch(e){TOPWIN=false}
 if(STANDALONE)$('bFull').classList.add('hide');
-if(TOPWIN&&'serviceWorker' in navigator&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(TOPWIN&&'serviceWorker' in navigator&&location.protocol!=='file:'){try{const hadC=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadC&&!window.__rl&&mode!=='game'){window.__rl=1;location.reload()}})}catch(e){}}
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').classList.remove('hide')});
 addEventListener('appinstalled',()=>{instEv=null;$('bInstall').classList.add('hide');toast('설치 완료! 홈 화면에서 실행하세요')});
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
