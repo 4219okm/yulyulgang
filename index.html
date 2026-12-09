@@ -315,6 +315,7 @@ h4{margin:14px 0 6px;font-size:15px}
 .vols{display:grid;gap:6px;margin:8px 0;padding:8px 12px;border-radius:12px;background:#0004;border:1px solid #ffffff16}
 .vols label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);white-space:nowrap}
 .vols input{flex:1;accent-color:#f5c84b;height:28px;touch-action:auto}
+@media (orientation:landscape){html{background:#000}body{position:fixed;top:0;bottom:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);height:auto;transform:translateZ(0)}#btns{right:14px}#top{right:10px}.sheet{padding-right:16px}.tOpen{right:16px}}
 </style>
 </head>
 <body>
@@ -1981,10 +1982,10 @@ function drawTown(){const cx=frame*.3,port=innerHeight>innerWidth;
 
 /* ================= loop ================= */
 let UI=1;const SA=document.createElement('div');SA.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(SA);
-function resize(){const w=innerWidth,h=innerHeight,cs=getComputedStyle(SA);SAL=parseFloat(cs.paddingLeft)||0;SAR=parseFloat(cs.paddingRight)||0;SAB=parseFloat(cs.paddingBottom)||0;UI=Math.max(.52,Math.min(1,Math.min(h/430,w/900)));document.documentElement.style.setProperty('--u',UI);if(typeof joyReset==='function'&&jid===null)joyReset();DPR=Math.min(devicePixelRatio||1,2);
+function resize(){const w0=innerWidth,h=innerHeight,cs=getComputedStyle(SA);SAL=parseFloat(cs.paddingLeft)||0;SAR=parseFloat(cs.paddingRight)||0;const land=w0>=h,w=land?Math.max(320,w0-SAL-SAR):w0;SAB=parseFloat(cs.paddingBottom)||0;UI=Math.max(.52,Math.min(1,Math.min(h/430,w/900)));document.documentElement.style.setProperty('--u',UI);if(typeof joyReset==='function'&&jid===null)joyReset();DPR=Math.min(devicePixelRatio||1,2);
  const port=h>w;document.body.classList.toggle('portrait',port);
  LW=port?480:clamp(w/(h/LH),480,900);SC=Math.min(w/LW,h/LH);
- cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';const ox=Math.max(0,(w-LW*SC)/2);HL=0;HR=0;cv.width=Math.round(LW*SC*DPR);cv.height=Math.round(LH*SC*DPR);
+ cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';HL=0;HR=0;cv.width=Math.round(LW*SC*DPR);cv.height=Math.round(LH*SC*DPR);
  if(mode==='game')RW=Math.max(RW,Math.ceil(LW)+180)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{setTimeout(resize,150);setTimeout(resize,500)});resize();
 let last=0,acc=0;
