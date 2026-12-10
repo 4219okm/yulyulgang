@@ -2044,8 +2044,8 @@ function drawHSpr(o,X){const img=sheetFor('H'+o.key,o.flash?['#ffffff',.85]:null
  const f=heroFrame(o.key,o.pose||'idle'),sp=(XX(o.key)?XX(o.key).sc:o.key==='sword'?86:o.key==='archer'?90:94)/HM[o.key]._h*o.sc/1.08,b=0;
  ctx.save();ctx.translate(o.x,o.y);if(o.rot)ctx.rotate(o.rot);ctx.scale(o.dir*sp,sp);ctx.globalAlpha=o.alpha??1;
  if(HX.on){if(HX.r){const cy=HX.cy/sp;ctx.translate(0,-cy);ctx.rotate(HX.r);ctx.translate(0,cy)}ctx.scale(HX.sx,HX.sy)}
- if(o.big&&!o.flash)add(()=>gl(10,-70,80,'#7fb8ff',.3+.1*Math.sin(frame*.15)));
  const rn=o.pose&&/^run\d$/.test(o.pose)&&o.wf>0;const bob=rn?-Math.abs(Math.sin((+o.pose[3]+o.wf)/8*Math.PI*4))*3.5:0;if(rn)ctx.rotate(.09);
+ const E=!o.flash&&ENC(o.en||0);if(E){const gi=sheetFor('H'+o.key,[E[0],1]);if(gi){const pu=.7+.3*Math.sin(frame*(E[2]||.1)+(o.ph||0));ctx.save();ctx.globalCompositeOperation='lighter';for(const [rr,aa] of [[(2.5+E[1]*5)/sp,.1],[(1.2+E[1]*2)/sp,.22]]){ctx.globalAlpha=(o.alpha??1)*E[1]*aa*pu;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.drawImage(gi,f[0],f[1],f[2],f[3],-f[4]+Math.cos(a)*rr,-f[5]+b+bob+Math.sin(a)*rr,f[2],f[3])}}ctx.restore()}}
  ctx.drawImage(img,f[0],f[1],f[2],f[3],-f[4],-f[5]+b+bob,f[2],f[3]);
  if(rn&&!o.flash){const g=heroFrame(o.key,'run'+((+o.pose[3]+1)%8));ctx.globalAlpha=(o.alpha??1)*o.wf*.42;ctx.drawImage(img,g[0],g[1],g[2],g[3],-g[4],-g[5]+b+bob,g[2],g[3])}
  ctx.restore();ctx=c0;return true}
@@ -2321,11 +2321,14 @@ function armFor(h){const t=h.t,C=h.C;
  case'jump':return C.range>60?.2:-.4;case'hurt':return -1;case'dead':return 1.4;
  case'run':return .5+Math.sin(h.walk)*.15}
  return(h.c==='gun'?.6:h.c==='mage'?-1.25:.8)+Math.sin(frame*.06)*.05}
-function drawHeroAt(c,x,y,z,dir,alpha,arm,leg,rot,flash,kick,X,sc,pose){const L=CLS[c].look,big=c==='sword'&&(itemById(save.eq[c].w)?.e||0)>=7;
+function enLv(c){const it=save.eq&&save.eq[c]&&itemById(save.eq[c].w);return it?it.e||0:0}
+const ENC=e=>e>=15?['#ffd34a',1,.16]:e>=13?['#ff6a3a',.85,.14]:e>=10?['#c07bff',.75,.12]:e>=7?['#5fb4ff',.6,.1]:e>=4?['#cfe8ff',.4,.08]:null;
+function drawHeroAt(c,x,y,z,dir,alpha,arm,leg,rot,flash,kick,X,sc,pose){const L=CLS[c].look,en=enLv(c),big=c==='sword'&&en>=7;
+ if(mode==='game'&&en>=7&&(alpha==null||alpha>=1)){const E=ENC(en),n=en>=15?3:en>=10?6:10;if(frame%n===0)fx.push({k:'sp',x:x+dir*R(2,30),y,z:z+R(8,58),vx:dir*R(-.3,.3),vz:R(.6,en>=13?2.4:1.5),l:28,m:28,c:E[0]})}
  if(mode==='game'&&save.lv>=20&&(alpha==null||alpha>=1)){const ac=save.lv>=30?'#ffd34a':'#9fd6ff';add(()=>gl(x,y-z-30,save.lv>=30?52:42,ac,.16+.06*Math.sin(frame*.08)));if(save.lv>=30&&frame%9===0)fx.push({k:'sp',x:x+R(-14,14),y,z:z+R(0,10),vx:0,vz:R(1,2.2),l:30,m:30,c:ac})}
  if(!pose)pose=leg?'walk'+(Math.floor(leg*1.1)%8+8)%8:'idle';
  const k=skinOf(c);if(HM[k]&&!HIMG[k]&&!LFAIL[c])return;
- if(HM[k]&&drawHSpr({key:k,pose,x,y:y-z,dir,sc:sc||1.08,alpha,rot,flash,big,ph:CK.indexOf(c)*1.7,wf:WF},X))return;
+ if(HM[k]&&drawHSpr({key:k,pose,x,y:y-z,dir,sc:sc||1.08,alpha,rot,flash,big,en,ph:CK.indexOf(c)*1.7,wf:WF},X))return;
  if(drawSpr({key:c,pose,x,y:y-z,dir,sc:sc||1.08,arm,wp:L.wp,glow:glowOf(c),alpha,rot,flash,big,ph:CK.indexOf(c)*1.7},X))return;
  drawHuman(Object.assign({},L,{x,y:y-z,dir,sc:sc||1.08,arm,leg,glow:glowOf(c),alpha,rot,flash,kick,ph:CK.indexOf(c)*1.7,big}),X)}
 function poseFor(h,arm,kick){const t=h.t;
