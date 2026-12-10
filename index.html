@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="ldg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="율율갱">
 <link rel="apple-touch-icon" href="icons/apple180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon192.png">
-<link rel="preload" as="image" href="sprites/anim_sword.png">
-<link rel="preload" as="image" href="sprites/anim_mage.png">
-<link rel="preload" as="image" href="sprites/monsters.png">
-<link rel="preload" as="image" href="sprites/mon2.png">
+<link rel="preload" as="image" href="sprites/f_panel.webp">
+<link rel="preload" as="image" href="sprites/ui.webp">
+<link rel="preload" as="image" href="sprites/town.webp">
+<link rel="preload" as="image" href="sprites/f_btnred.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,10 @@ body.portrait #top{top:calc(max(12px,env(safe-area-inset-top)) + 75vw + 10px)}
 body.portrait #cv{top:max(12px,env(safe-area-inset-top));transform:translateX(-50%)}
 button{font:inherit;color:inherit;cursor:pointer}
 .hide{display:none!important}
+#town{transition:opacity .35s ease}html.ldg #town,html.ldg .ov{opacity:0;pointer-events:none!important}
+html.ldg body::after{content:'불러오는 중…';position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:9;color:#f5d98a;font:700 15px 'Gothic A1',sans-serif;letter-spacing:.08em;animation:ldP 1s ease-in-out infinite alternate}
+@keyframes ldP{from{opacity:.35}to{opacity:1}}
+.ov:not(.hide)>.card{animation:cardIn .22s ease-out}@keyframes cardIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 #ctl{position:fixed;inset:0;pointer-events:none}
 #joy{position:absolute;left:0;bottom:0;width:50vw;top:118px;pointer-events:auto;touch-action:none}
 #joyB{position:absolute;width:124px;height:124px;border-radius:50%;border:2px solid #ffffff38;background:radial-gradient(#ffffff14,#ffffff06);transform:translate(-50%,-50%);left:110px;bottom:30px;opacity:.55}
@@ -1862,10 +1866,20 @@ let BHDI=null;const BHM={"flord":{"idle":[0,0,356,362,208,361],"wind":[360,0,287
 let M2I=null,VFXI=null,M3I=null,MBI=null,UII=null,TOWNI=null;const PORT={},UIM={"eq0":[0,0,96,96],"eq1":[96,0,96,96],"eq2":[192,0,96,96],"eq3":[288,0,96,96],"eq4":[384,0,96,96],"eq5":[480,0,96,96],"eq6":[576,0,96,96],"eq7":[672,0,96,96],"eq8":[768,0,96,96],"eq9":[864,0,96,96],"eq10":[0,96,96,96],"eq11":[96,96,96,96],"eq12":[192,96,96,96],"eq13":[288,96,96,96],"eq14":[384,96,96,96],"eq15":[480,96,96,96],"eq16":[576,96,96,96],"eq17":[672,96,96,96],"eq18":[768,96,96,96],"eq19":[864,96,96,96],"eq20":[0,192,96,96],"eq21":[96,192,96,96],"eq22":[192,192,96,96],"eq23":[288,192,96,96],"eq24":[384,192,96,96],"eq25":[480,192,96,96],"eq26":[576,192,96,96],"eq27":[672,192,96,96],"eq28":[768,192,96,96],"eq29":[864,192,96,96],"co0":[0,288,96,96],"co1":[96,288,96,96],"co2":[192,288,96,96],"co3":[288,288,96,96],"co4":[384,288,96,96],"co5":[480,288,96,96],"co6":[576,288,96,96],"co7":[672,288,96,96],"co8":[768,288,96,96],"co9":[864,288,96,96],"co10":[0,384,96,96],"co11":[96,384,96,96],"sk0":[192,384,128,128],"sk1":[320,384,128,128],"sk2":[448,384,128,128],"sk3":[576,384,128,128],"sk4":[704,384,128,128],"sk5":[832,384,128,128],"sk6":[0,512,128,128],"sk7":[128,512,128,128],"sk8":[256,512,128,128],"sk9":[384,512,128,128]},UIU={};
 function uiURL(n,S,ins,circ){const k=n+S+(ins||0)+(circ?1:0);if(UIU[k])return UIU[k];const m=UIM[n];if(!UII||!m)return null;const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingQuality='high';
  if(circ){g.beginPath();g.arc(S/2,S/2,S/2,0,7);g.clip()}const i=(ins||0)*m[2];g.drawImage(UII,m[0]+i,m[1]+i,m[2]-2*i,m[3]-2*i,0,0,S,S);try{return UIU[k]=c.toDataURL()}catch(e){return null}}
-function onUI(){for(const q in ICN)delete ICN[q];for(const q in ICU)delete ICU[q];lastBC=null;try{initIcons()}catch(_){}const u=uiURL('co6',48);if(u)document.documentElement.style.setProperty('--coin',`url(${u})`);if(typeof mode!=='undefined'&&mode==='town')setTimeout(renderTown,0)}
+function onUI(){for(const q in ICN)delete ICN[q];for(const q in ICU)delete ICU[q];lastBC=null;try{initIcons()}catch(_){}const u=uiURL('co6',48);if(u)document.documentElement.style.setProperty('--coin',`url(${u})`);rtSoon();if(!$('ovAtt').classList.contains('hide'))showAtt()}
 const HIMG={},FACE={};let FXI=null,MONI=null,ITI=null,BGI=null;
 const LFAIL={};
-const ldi=(src,f,k)=>{const im=new Image();im.onerror=()=>{LFAIL[k||src]=1};im.onload=()=>{f(im);if(typeof mode!=='undefined'&&mode==='town')setTimeout(renderTown,0)};im.src=src};
+// 화면 UI 그림을 먼저 받고, 전투용 큰 그림은 그 다음에 받는다 (느린 회선에서 화면이 조각조각 뜨는 것 방지)
+let UIOK=false,CRN=0,rtT=0;const UIW=[];const uiGo=f=>UIOK?f():UIW.push(f);
+const rtSoon=()=>{if(!UIOK||rtT)return;rtT=setTimeout(()=>{rtT=0;if(typeof mode!=='undefined'&&mode==='town')renderTown()},150)};
+function uiOpen(){if(UIOK)return;UIOK=true;document.documentElement.classList.remove('ldg');if(typeof mode!=='undefined'&&mode==='town')renderTown();for(const f of UIW.splice(0))f();
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>navigator.serviceWorker.controller.postMessage('warm'),8000)}
+const CRIT=new RegExp('/(ui\\.webp|town\\.webp|f_[a-z]+\\.webp|face_|port_('+save.party.join('|')+')\\.)');
+const ldi=(src,f,k)=>{const im=new Image(),cr=!UIOK&&CRIT.test('/'+src);let dn=0;const done=()=>{if(cr&&!dn){dn=1;if(--CRN<=0)uiOpen()}};
+ im.onerror=()=>{LFAIL[k||src]=1;done()};im.onload=()=>{f(im);rtSoon();done()};
+ if(cr){CRN++;im.src=src}else uiGo(()=>{im.src=src})};
+for(const n of['panel','btnred','btnpur','tab','round','badge','banner','bar','slot'])ldi('sprites/f_'+n+'.webp',()=>{});
+setTimeout(()=>{if(CRN<=0)uiOpen()},0);setTimeout(uiOpen,4500);
 const WIMG={},ICW={};for(const c in XH){ldi('sprites/port_'+c+'.webp',im=>PORT[c]=im);ldi('sprites/cut_'+c+'.webp',im=>CUTI[c]=im);ldi('sprites/wp_'+c+'.webp',im=>WIMG[c]=im);ldi('sprites/ic_'+c+'.webp',im=>{ICW[c]=im;for(const q in ICN)if(q.includes(c))delete ICN[q];for(const q in ICU)if(q.includes(c))delete ICU[q]})}
 for(const c of['sword','mage','archer',...Object.keys(XH)]){ldi('sprites/anim_'+c+'.png',im=>HIMG[c]=im,c);ldi('sprites/face_'+c+'.png',im=>FACE[c]=im)}
 const HAWK=new Image();HAWK.src='sprites/hawk.webp';const BOWI=[0,1,2,3,4].map(r=>{const im=new Image();im.onload=()=>{for(const q in ICN)if(q.includes('archer'))delete ICN[q];for(const q in ICU)if(q.includes('archer'))delete ICU[q]};im.src='sprites/ic_bow'+r+'.webp';return im});
@@ -2767,7 +2781,7 @@ let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;
 const STANDALONE=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let TOPWIN=true;try{TOPWIN=window.top===window.self}catch(e){TOPWIN=false}
 if(STANDALONE)$('bFull').classList.add('hide');
-if(TOPWIN&&'serviceWorker' in navigator&&location.protocol!=='file:'){try{const hadC=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadC&&!window.__rl&&mode!=='game'){window.__rl=1;location.reload()}})}catch(e){}}
+if(TOPWIN&&'serviceWorker' in navigator&&location.protocol!=='file:'){try{const hadC=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadC||window.__rl)return;if(!UIOK&&mode!=='game'){window.__rl=1;location.reload()}else window.__upd=1});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.__upd&&!window.__rl&&mode!=='game'){window.__rl=1;persist();location.reload()}})}catch(e){}}
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').classList.remove('hide')});
 addEventListener('appinstalled',()=>{instEv=null;$('bInstall').classList.add('hide');toast('설치 완료! 홈 화면에서 실행하세요')});
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2776,7 +2790,7 @@ $('bInstall').addEventListener('click',()=>{if(instEv){instEv.prompt();instEv.us
 setMusic('town');
 renderTown();
 $('offGet').addEventListener('click',claimOff);
-setTimeout(()=>{if(mode!=='town')return;if(OFF0&&showOff(NOW()-OFF0))return;if(attCan()&&save.party.length)showAtt()},700);
+uiGo(()=>setTimeout(()=>{if(mode!=='town')return;if(OFF0&&showOff(NOW()-OFF0))return;if(attCan()&&save.party.length)showAtt()},350));
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=NOW();persist()}else if(hidAt){const d=NOW()-hidAt;hidAt=0;if(mode==='town'&&$('ovOff').classList.contains('hide')&&$('ovAtt').classList.contains('hide'))showOff(d)}});
 if(location.hash==='#test')window.__dbg={get au(){return{AC,MST,mus,SFXB,BGMB}},sfx,get warns(){return warns},get pmsg(){return pmsg},get an(){return anQ},msFresh,mprog,showOff,unlockShadow,goals,get heroes(){return heroes},get enemies(){return enemies},get run(){return run},save,startRun,renderTown,startRoom,JU};
 }
