@@ -1833,6 +1833,8 @@ function updProjs(){
   else for(const h of heroes)if(h.st!=='dead'&&Math.abs(q.x-h.x)<12&&Math.abs(q.y-h.y)<14&&h.z<q.z+8&&h.z+56>q.z){if(hurtH(h,q.dmg,Math.sign(q.vx)))q.l=0;break}
   if(q.x<-50||q.x>RW+50)q.l=0}
  projs=projs.filter(q=>q.l>0)}
+/* 방을 나가거나 던전이 끝나기 직전, 바닥에 남은 전리품을 모두 주워요 */
+function sweepDrops(){const L=A().st!=='dead'?A():P();if(!L||L.st==='dead'||!drops.length)return;for(const q of drops){q.x=L.x;q.y=L.y;q.vx=0;q.z=0;q.vz=0;q.t=Math.max(q.t,30)}updDrops()}
 function updDrops(){const L=A();
  for(const d of drops){d.t++;if(d.z>0||d.vz>0){d.vz-=.4;d.z+=d.vz;if(d.z<=0){d.z=0;d.vz=d.vz<-2?-d.vz*.35:0}}d.x+=d.vx;d.vx*=.9;
   let nh=null,nd=1e9;for(const h of heroes)if(h.st!=='dead'){const dd=Math.hypot(h.x-d.x,(h.y-d.y)*1.5);if(dd<nd){nd=dd;nh=h}}
@@ -1881,10 +1883,10 @@ function step(){frame++;
  if(!cleared&&enemies.every(e=>e.dead)&&!roomBusy()){cleared=true;sfx('clear');
   if(run.mod==='time'){run.tOk=(run.t-run.rt0)<=2400;if(run.tOk){const g=Math.round((40+run.room*14)*(1+run.m*.3));save.gold+=g;run.gold+=g;save.stone+=2;pmsg={t:0,txt:'시간 도전 성공!',sub:`보너스 ${g} G · 강화석 2개`,c:'#7fd6ff'};sfx('coin')}}
   if(run.dg.raid)raidEnd('kill');else if(run.dg.stage)stageClear();else{if(run.dg.tower)run.pickT=80;if(!run.dg.tower&&run.room===run.dg.rooms.length-1)run.endT=1}}
- if(run.dg.stage&&cleared&&run.stT>0&&!run.fade&&(--run.stT<=0||(run.stT<70&&!drops.length))&&A().st!=='dead'){run.stT=0;for(const q of drops){q.x=A().x;q.y=A().y;q.z=0;q.vz=0;q.t=Math.max(q.t,30)}updDrops();run.fade=1;run.fadeFn=()=>{stageNext();startRoom()}}
- if(run.endT>0&&++run.endT>150&&!run.done)endRun(true);
+ if(run.dg.stage&&cleared&&run.stT>0&&!run.fade&&(--run.stT<=0||(run.stT<70&&!drops.length))&&A().st!=='dead'){run.stT=0;sweepDrops();run.fade=1;run.fadeFn=()=>{stageNext();startRoom()}}
+ if(run.endT>0&&++run.endT>150&&!run.done){sweepDrops();endRun(true)}
  if(cleared&&!run.endT&&!(run.pickT>0)&&A().x>RW-40&&!run.fade&&A().st!=='dead'&&!run.dg.tower&&!run.dg.daily&&run.dg.rooms.length>=4&&run.room===1&&!run.path&&$('ovPath').classList.contains('hide'))openPath();
- else if(cleared&&!run.dg.stage&&!run.endT&&!(run.pickT>0)&&A().x>RW-40&&!run.fade&&A().st!=='dead'){run.fade=1;run.fadeFn=()=>{run.room++;if(run.dg.tower){save.tower=Math.max(save.tower,run.room);msFresh();save.tw.best=Math.max(save.tw.best,run.room);mprog('tower');if(save.tower>=15)checkUnl()}startRoom()}}
+ else if(cleared&&!run.dg.stage&&!run.endT&&!(run.pickT>0)&&A().x>RW-40&&!run.fade&&A().st!=='dead'){sweepDrops();run.fade=1;run.fadeFn=()=>{run.room++;if(run.dg.tower){save.tower=Math.max(save.tower,run.room);msFresh();save.tw.best=Math.max(save.tw.best,run.room);mprog('tower');if(save.tower>=15)checkUnl()}startRoom()}}
  for(const k in press)press[k]=false;
 }
 
