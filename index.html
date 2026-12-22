@@ -460,7 +460,7 @@ let townShut=false;
 function setTown(open){townShut=!open;$('town').classList.toggle('closed',!open);$('tOpen').setAttribute('aria-expanded',open?'true':'false');if(open)$('tClose').focus({preventScroll:true});else $('tOpen').focus({preventScroll:true})}
 $('tClose').onclick=()=>setTown(false);$('tOpen').onclick=()=>setTown(true);
 cv.addEventListener('pointerdown',()=>{if(typeof mode!=='undefined'&&mode==='town'&&!townShut)setTown(false)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof mode!=='undefined'&&mode==='town'){setTown(townShut)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof mode!=='undefined'&&mode==='town'){if(document.querySelector('.ov:not(.hide)')||SQ)backStep();else setTown(townShut)}});
 const R=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[Math.random()*a.length|0];
 const LH=360, FT=212, FB=342;
 let LW=640,SC=1,DPR=1;
@@ -2987,6 +2987,18 @@ let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();in
 addEventListener('appinstalled',()=>{instEv=null;$('bInstall').classList.add('hide');toast('설치 완료! 홈 화면에서 실행하세요')});
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(TOPWIN&&IOS&&!STANDALONE)$('bInstall').classList.remove('hide');
+/* 뒤로가기(안드로이드 버튼·제스처, 브라우저 뒤로): 전투 중이면 멈춤, 팝업이 있으면 닫기, 마을에서 아무것도 없으면 안내 후 한 번 더 누를 때 나간다.
+   새 팝업(.ov)을 만들면 BACKB 에 '닫기 역할 버튼 id'를 적어 두면 된다. 고르기 전에는 닫히면 안 되는 팝업은 빈 문자열 */
+const BACKB={ovSv:'svX',ovRb:'rbX',ovAtt:'attGet',ovOff:'offGet',ovPause:'pResume',ovRes:'rOk',ovRev:'',ovBuff:'',ovPath:''};
+function backStep(){if(SQ){storyNext();return true}
+ const o=[...document.querySelectorAll('.ov:not(.hide)')].pop();if(o){const b=BACKB[o.id]&&$(BACKB[o.id]);if(b)b.click();return true}
+ if(mode==='game'){if(!paused)togglePause();return true}
+ return false}
+if(TOPWIN&&history.pushState){const arm=()=>{if(!(history.state&&history.state.yyg))try{history.pushState({yyg:1},'')}catch(e){}};
+ addEventListener('click',e=>{if(e.isTrusted)arm()},true);
+ addEventListener('popstate',()=>{if(history.state&&history.state.yyg)return;if(backStep())arm();else toast('한 번 더 뒤로 가면 게임에서 나가요')})}
+/* 길게 눌렀을 때 뜨는 브라우저 메뉴 막기 (저장 코드 칸은 붙여넣기를 위해 제외) */
+addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('textarea,input')))e.preventDefault()});
 $('bInstall').addEventListener('click',()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('bInstall').classList.add('hide')})}else if(IOS)toast('Safari 아래쪽 공유 버튼 → 「홈 화면에 추가」를 누르세요');else toast('브라우저 메뉴에서 「앱 설치」 또는 「홈 화면에 추가」를 누르세요')});
 setMusic('town');
 renderTown();
@@ -2994,7 +3006,7 @@ $('offGet').addEventListener('click',claimOff);
 // 마을에서 띄울 팝업(보고서 → 출석)을 겹치지 않게 하나씩. 이야기·다른 팝업이 떠 있으면 미룬다
 function townPop(){if(mode!=='town'||SQ||document.querySelector('.ov:not(.hide)'))return;if(offMs>0){if(showOff(offMs))return;offMs=0}if(attCan()&&save.party.length)showAtt()}
 uiGo(()=>setTimeout(townPop,350));
-let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!hidAt)hidAt=NOW();persist();return}if(!hidAt)return;const d=NOW()-hidAt;hidAt=0;if(d>=6e5)offMs+=d;
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!hidAt)hidAt=NOW();persist();if(mode==='game'&&!paused&&!save.auto)togglePause();/* 직접 조작 중에 전화·화면 꺼짐이면 멈춰 둔다 (자동 사냥은 그대로) */return}if(!hidAt)return;const d=NOW()-hidAt;hidAt=0;if(d>=6e5)offMs+=d;
  if(mode!=='town')return;if(updGo())return;if(!$('ovOff').classList.contains('hide')){if(offMs>0)showOff(offMs)}else townPop()});
 addEventListener('pagehide',()=>persist());
 if(location.hash==='#test')window.__dbg={get fx(){return fx},get au(){return{AC,MST,mus,SFXB,BGMB}},sfx,get warns(){return warns},get pmsg(){return pmsg},get an(){return anQ},msFresh,mprog,showOff,unlockShadow,goals,get heroes(){return heroes},get enemies(){return enemies},get run(){return run},save,startRun,renderTown,startRoom,JU};
