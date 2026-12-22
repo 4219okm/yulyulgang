@@ -616,12 +616,13 @@ const RATE=[100,100,95,90,85,75,65,55,45,35,28,22,16,12,9,6];
 /* ================= save ================= */
 const KEY='bladeAbyss.v1';
 const save={v:2,lv:1,exp:0,gold:200,hpPot:3,mpPot:2,stone:3,guard:0,feather:1,daily:{d:'',n:0},att:{last:'',n:0},tree:{sword:{},mage:{},archer:{}},st:{kills:0,boss:0,grog:0,combo:0,sRank:0,noHit:0,clear:0,daily:0,rev:0,ult:0,enh:0},ach:{},achN:{},title:'',seen:{},clear:{},tower:0,sound:1,party:[],items:[],eq:{},uid:1};
-let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let old={};{let raw=null;try{raw=localStorage.getItem(KEY);old=JSON.parse(raw)||{}}catch(e){if(raw)try{localStorage.setItem(KEY+'.bad',raw)}catch(_){}}}
+const SAVE0=JSON.parse(JSON.stringify(save));
 const OFF0=+(old&&old.ls)||0;
-if(old&&typeof old==='object')Object.assign(save,old);if(!save.seen)save.seen={};if(save.clear&&save.clear[0]){save.seen.intro=1;save.seen.tut=1}
+if(old&&typeof old==='object'&&!Array.isArray(old))Object.assign(save,old);fixSave();if(!save.seen)save.seen={};if(save.clear&&save.clear[0]){save.seen.intro=1;save.seen.tut=1}
 if(!Array.isArray(save.items))save.items=[];if(!save.eq||typeof save.eq!=='object')save.eq={};if(!Array.isArray(save.party))save.party=[];
 if(!save.unl||typeof save.unl!=='object')save.unl={};if(!save.codex||typeof save.codex!=='object')save.codex={};if(save.unl.shadow){save.unl.archer=1;delete save.unl.shadow}
-save.party=save.party.filter(c=>CLS[c]&&(!LOCKC.includes(c)||save.unl[c])).slice(0,2);for(const c of CK)if(save.party.length<2&&!save.party.includes(c)&&(!LOCKC.includes(c)||save.unl[c]))save.party.push(c);
+save.party=save.party.filter((c,i,a)=>CLS[c]&&(!LOCKC.includes(c)||save.unl[c])&&a.indexOf(c)===i).slice(0,2);for(const c of CK)if(save.party.length<2&&!save.party.includes(c)&&(!LOCKC.includes(c)||save.unl[c]))save.party.push(c);
 for(const k in save.eq)if(!CLS[k])delete save.eq[k];
 save.items=save.items.filter(it=>{if(it.s==='w'&&!CLS[it.c]){save.gold=(save.gold||0)+Math.round((10+it.il*6)*(1+it.r*.8)*(1+(it.e||0)*.3));return false}return true});
 function newItem(s,c,r,il,e){return{id:save.uid++,s,c:s==='w'?c:null,r,il,e:e||0}}
@@ -630,6 +631,26 @@ for(const c of CK){save.eq[c]=save.eq[c]||{};if(!save.eq[c].w||!itemById(save.eq
 
 save.v=2;delete save.wep;
 function persist(){if(window.__noSave)return;save.ls=Date.now();try{checkAch()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+/* 깨졌거나 필드가 빠진 세이브를 열 수 있게 고쳐요. 정상 세이브의 값은 바꾸지 않아요 */
+function fixSave(){const S=save,isO=o=>!!o&&typeof o==='object'&&!Array.isArray(o),num=(v,d,a,b)=>{if(v===null||v===''||typeof v==='boolean')v=NaN;v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d},int=(v,d,a,b)=>Math.floor(num(v,d,a,b)),BIG=1e15;
+ for(const k of['exp','gold','hpPot','mpPot','stone','guard','feather','tower'])S[k]=int(S[k],SAVE0[k],0,BIG);S.lv=int(S.lv,1,1,40);
+ for(const k of['shard','dsel','autoSell','inst','ls'])if(S[k]!=null)S[k]=int(S[k],0,0,k==='dsel'?2:k==='autoSell'?9:BIG);
+ for(const k of['bgmV','sfxV'])if(S[k]!=null){const v=num(S[k],-1,0,1);if(v<0)delete S[k];else S[k]=v}
+ for(const k of['daily','att','tree','st','ach','achN','seen','clear','eq'])if(!isO(S[k])&&!(k==='clear'&&Array.isArray(S[k])))S[k]=JSON.parse(JSON.stringify(SAVE0[k]));if(Array.isArray(S.clear))S.clear=Object.assign({},S.clear);
+ S.att.n=int(S.att.n,0,0,1e6);S.daily.n=int(S.daily.n,0,0,1e6);for(const k in SAVE0.st)S.st[k]=int(S.st[k],0,0,BIG);if(S.st.raid!=null)S.st.raid=int(S.st.raid,0,0,BIG);
+ for(const k of['clear','ach','achN'])for(const q in S[k])S[k][q]=int(S[k][q],0,0,k==='clear'?BIG:99);
+ for(const c in S.tree){const T=S.tree[c];if(!isO(T)){S.tree[c]={};continue}for(const q in T){const v=int(T[q],0,0,99);if(!v||(/c$/.test(q)&&v>2))delete T[q];else T[q]=v}}
+ for(const k of['dclr','star','hs'])if(S[k]!=null){if(!isO(S[k]))S[k]={};for(const q in S[k])S[k][q]=int(S[k][q],0,0,{dclr:3,star:7,hs:5}[k])}
+ if(S.stg!=null)S.stg=Object.assign(isO(S.stg)?S.stg:{},{max:int(S.stg&&S.stg.max,0,0,1e6)});
+ if(S.rb!=null){if(!isO(S.rb))S.rb={};const R=S.rb;R.n=int(R.n,0,0,BIG);R.pt=int(R.pt,0,0,BIG);if(!isO(R.p))R.p={};for(const q in R.p)R.p[q]=int(R.p[q],0,0,30)}
+ if(S.b7!=null){if(!isO(S.b7))S.b7={f:0};if(!isO(S.b7.g))S.b7.g={}}
+ if(S.ms!=null&&!isO(S.ms))delete S.ms;
+ if(S.tw!=null&&!(isO(S.tw)&&Array.isArray(S.tw.got)&&Number.isFinite(S.tw.best)))delete S.tw;
+ if(S.raid!=null){if(!isO(S.raid))delete S.raid;else for(const k of['best','got','n'])S.raid[k]=int(S.raid[k],0,0,BIG)}
+ if(typeof S.title!=='string')S.title='';if(!Array.isArray(S.items))S.items=[];
+ S.items=S.items.filter(i=>isO(i)&&(i.s==='w'||i.s==='a'||i.s==='c'));const ids=new Set();let mx=0;for(const i of S.items){i.r=int(i.r,0,0,4);i.il=int(i.il,1,1,1e4);i.e=int(i.e,0,0,15);if(Number.isFinite(i.id))mx=Math.max(mx,i.id)}
+ S.uid=Math.max(int(S.uid,1,1,BIG),Math.floor(mx)+1);for(const i of S.items){if(!Number.isFinite(i.id)||ids.has(i.id))i.id=S.uid++;ids.add(i.id)}
+ const by=new Map(S.items.map(i=>[i.id,i])),us=new Set();for(const c in S.eq){const E=S.eq[c];if(!isO(E)){S.eq[c]={};continue}for(const s in E){const i=by.get(E[s]);if(!i||i.s!==s||(s==='w'&&i.c!==c)||us.has(i.id))delete E[s];else us.add(i.id)}}}
 /* ================= story ================= */
 const WHO={sword:['검사','#ff8a96'],mage:['마법사','#d9b8ff'],nar:['',''],boss:['','#ffb36b']};
 const INTRO=[['nar','오래전, 대륙 아래 잠들어 있던 심연이 깨어났다.'],['nar','광산과 묘지, 요새와 화산… 심연의 기운이 닿은 곳마다 괴물이 들끓기 시작했다.'],
@@ -829,9 +850,9 @@ const RWN2={shard:'영웅의 증표',gold:'골드',stone:'강화석',guard:'보�
 const rwS=rw=>rw.map(([k,n])=>[k,k==='gold'?Math.round(n*(1+save.lv*.12)/10)*10:n]);
 const TWI=()=>DG.findIndex(d=>d.tower);
 function msOk(m){return m.k==='raid'?rdOpen():m.k==='stg'?stOpen():m.k==='tower'?dgOpen(TWI()):m.k==='daily'||m.k==='gob'||m.k==='elite'||m.k==='combo'?!!save.clear[0]:m.k==='ult'?save.lv>=3:true}
-function msFresh(){const t=today(),w=wkey();if(!save.ms||typeof save.ms!=='object')save.ms={};const M=save.ms;
- if(M.d!==t){let h=(dayN()*7919+13)%2147483647;const idx=[...MSP.keys()].filter(i=>msOk(MSP[i])),pk=[];while(pk.length<4&&idx.length){h=(h*48271)%2147483647;pk.push(idx.splice(h%idx.length,1)[0])}M.d=t;M.dl=pk.map(i=>({i,p:0,c:0}));M.db=0}
- if(M.w!==w){M.w=w;M.wl=MSW.map((_,i)=>({i,p:0,c:0}))}
+function msFresh(){const t=today(),w=wkey();if(!save.ms||typeof save.ms!=='object')save.ms={};const M=save.ms,okL=(l,P)=>Array.isArray(l)&&l.every(e=>e&&P[e.i]&&Number.isFinite(e.p));
+ if(M.d!==t||!okL(M.dl,MSP)){let h=(dayN()*7919+13)%2147483647;const idx=[...MSP.keys()].filter(i=>msOk(MSP[i])),pk=[];while(pk.length<4&&idx.length){h=(h*48271)%2147483647;pk.push(idx.splice(h%idx.length,1)[0])}M.d=t;M.dl=pk.map(i=>({i,p:0,c:0}));M.db=0}
+ if(M.w!==w||!okL(M.wl,MSW)){M.w=w;M.wl=MSW.map((_,i)=>({i,p:0,c:0}))}
  if(!save.tw||save.tw.w!==w)save.tw={w,best:0,got:[]};return M}
 function mprog(k,n){if(n==null)n=1;const M=msFresh();let done=0;
  for(const[L,P]of[[M.dl,MSP],[M.wl,MSW]])for(const e of L){const m=P[e.i];if(!m||m.k!==k||e.p>=m.g)continue;e.p=Math.min(m.g,e.p+n);if(e.p>=m.g)done++}
