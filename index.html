@@ -1637,7 +1637,7 @@ function nearE(x,y){let b=null,bd=1e9;for(const e of enemies)if(!e.dead){const d
 function tagReady(){const o=P();return tagCd<=0&&swapCd<=0&&o&&o.st!=='dead'&&!run.ult&&nearE(A().x,A().y)[1]<LW*.6}
 function trySwap(){const o=heroes[1-run.act];if(!o||o.st==='dead'||swapCd>0||run.ult)return;
  const pv=A();run.act=1-run.act;swapCd=40;const h=A();const[tg,bd]=nearE(pv.x,pv.y);
- if(tagCd<=0&&tg&&bd<LW*.6&&h.st!=='hurt'){
+ if(tagCd<=0&&tg&&bd<LW*.6&&h.st!=='hurt'&&!(h.st==='skill'&&h.sk.awk&&h.t<=40)){
   const d=tg.x>=pv.x?1:-1,ox=h.x,oy=h.y;h.dir=d;h.x=clamp(tg.x-d*(h.c==='mage'?96:30),16,RW-16);h.y=clamp(tg.y,FT,FB);h.z=0;h.vz=0;
   fx.push({k:'tg',x1:ox,y1:oy,x2:h.x,y2:h.y,l:16,m:16,c:h.C.ic});
   h.st='skill';h.sk=TAGS[h.c];h.t=0;h.hs=new Set();h.combo=0;if(h.sk.hop)h.vz=h.sk.hop;
