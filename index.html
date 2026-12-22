@@ -1233,9 +1233,9 @@ function stageClear(){const N=run.sN,G=SG(),first=N>G.max,sN=stS(N),c=stC(N),lp=
  run.stN=(run.stN||0)+1;mprog('stg');if(first)track('stage',{n:N});persist();
  if(!run.farm||!first)setTimeout(()=>{if(run&&!run.done)pmsg={t:0,txt:run.farm?`반복 사냥 ${stLb(N)}`:`스테이지 ${stLb(N)} 돌파!`,sub:out.join(' · ')+(sN===STN&&first?` · ${c+2}장 열림!`:''),c:sN===STN?'#ffd34a':'#7fe8a0'}},300);
  run.stT=110}
-function stageNext(){run.room++;if(run.farm){run.farmN=(run.farmN||0)+1;if(run.farmN>=3){run.farm=0;run.farmN=0;run.sN=SG().max+1;setTimeout(()=>{if(run&&!run.done)pmsg={t:0,txt:'재도전!',sub:`스테이지 ${stLb(run.sN)} 에 다시 도전해요`,c:'#ff9a3d'}},2400)}}else run.sN++;run.dg=stageDg(run.sN)}
+function stageNext(){run.room++;if(run.farm){run.farmN=(run.farmN||0)+1;if(run.farmN>=3){run.farm=0;run.farmN=0;run.sN=SG().max+1;const r0=run;setTimeout(()=>{if(run===r0&&!run.done)pmsg={t:0,txt:'재도전!',sub:`스테이지 ${stLb(run.sN)} 에 다시 도전해요`,c:'#ff9a3d'}},2400)}}else run.sN++;run.dg=stageDg(run.sN)}
 function stageFail(){run.farm=1;run.farmN=0;run.fails=(run.fails||0)+1;const N=Math.max(1,SG().max);run.sN=N;run.dg=stageDg(N);track('stage_fail',{n:SG().max+1});
- run.fade=1;run.fadeFn=()=>{for(const h of heroes){h.hp=h.S.maxHp;h.mp=h.S.maxMp;h.st='idle';h.t=0}run.wipe=0;run.room++;startRoom();setTimeout(()=>{if(run&&!run.done)pmsg={t:0,txt:'패배… 반복 사냥으로 성장 중',sub:`스테이지 ${stLb(N)} 를 3번 돌고 다시 도전해요`,c:'#ff6b6b'}},2400)}}
+ run.fade=1;run.fadeFn=()=>{for(const h of heroes){h.hp=h.S.maxHp;h.mp=h.S.maxMp;h.st='idle';h.t=0}run.wipe=0;run.room++;startRoom();const r0=run;setTimeout(()=>{if(run===r0&&!run.done)pmsg={t:0,txt:'패배… 반복 사냥으로 성장 중',sub:`스테이지 ${stLb(N)} 를 3번 돌고 다시 도전해요`,c:'#ff6b6b'}},2400)}}
 const FM={
  elite:{n:'정예 출현',d:'강력한 정예 몬스터가 나타나요 · 장비 확정',c:'#ffd34a',w:3},
  haste:{n:'광란',d:'적이 빨라져요 · 경험치 +30%',c:'#ff6b6b',w:2},
@@ -1431,7 +1431,7 @@ function startRoom(){
  {const bo=enemies.find(e=>e.T.boss);if(bo){const r0=run;const go=()=>{if(run!==r0||run.done||!enemies.includes(bo)||bo.dead)return;if(paused||SQ){setTimeout(go,300);return}bo.roarT=90;shake=Math.max(shake,14);sfx('boom');zoomP(bo.x,bo.y,bo.z+bo.h*.6,.15);slowMo(400);buzz([80,40,80]);run.bint={t:0,n:bo.T.n,c:bo.T.pc||'#ff5a3a'};for(let i=0;i<18;i++)fx.push({k:'du',x:bo.x+R(-90,90),y:bo.y+R(-8,8),z:2,vx:R(-3,3),vz:R(.5,2.5),l:30,m:30})};setTimeout(go,2400)}}
  banner={t:0,txt:d.raid?'주간 보스 레이드 · 60초':d.stage?`${run.farm?'반복 사냥 ':''}스테이지 ${stLb(run.sN)}`:d.tower?`${run.room+1}층 · ${run.zone.n}`:(last?'보스의 방':d.daily?`${d.sub}  ${run.room+1} / ${d.rooms.length}`:`${d.n}  ${run.room+1} / ${d.rooms.length}`),sub:enemies.find(e=>e.T.boss)?.T.n||(run.mod?'⚠ '+FM[run.mod].n:RT[run.rtype]?RT[run.rtype].n:'')};
  {let P=null;if(run.mod){const M=FM[run.mod];P={txt:M.n,sub:M.d,c:M.c,ic:FMI[run.mod]}}else if(!d.tower&&run.gim&&(run.room===0||d.stage)&&GIM[d.th]){const G=GIM[d.th];P={txt:G.n,sub:G.d,c:G.c,ic:GMI[G.k]}}else if(RT[run.rtype]){const T=RT[run.rtype];P={txt:T.n,sub:T.d,c:T.c,ic:RMI[run.rtype]}}else if(enemies.some(e=>e.el)){const e=enemies.find(e=>e.el);P={txt:'정예 몬스터 출현!',sub:e.T.n+' · '+EA[e.el].d,c:'#ffd34a',ic:ELI[e.el]}}
-  if(P)setTimeout(()=>{if(run&&!run.done)pmsg=Object.assign({t:0},P)},2300)}
+  if(P){const r0=run,rm=run.room;setTimeout(()=>{if(run===r0&&!run.done&&run.room===rm)pmsg=Object.assign({t:0},P)},2300)}}
 }
 function mkEnemy(k,i,n){let T=ET[k];const m=run.m,b=!!T.boss;if(b)T=Object.assign({},T,{sc:(T.sc||1)*BSC,rng:(T.rng||40)*1.35});
  return{k,T,x:b?RW-260:RW*.42+(i/n)*RW*.48+R(-30,30),y:R(FT+16,FB-12),z:T.fly?30:0,vx:0,vz:0,dir:-1,st:'idle',t:0,stun:0,
