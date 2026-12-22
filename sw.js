@@ -3,7 +3,7 @@ const FILES=["./", "index.html", "sprites/anim_archer.png", "sprites/boss_hd.web
 // 설치는 본체만 빠르게, 나머지 그림은 게임 화면이 다 뜬 뒤 하나씩 천천히 저장 (첫 화면 로딩과 회선 경쟁 방지)
 const PRE='yyg-',MARK=new URL('__new',location.href).href,HOME=new URL('./',location.href).pathname,IDX=HOME+'index.html',FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com$/;
 const vnum=k=>+(k.match(/\d+$/)||[0])[0],sig=r=>r&&(r.headers.get('etag')||r.headers.get('last-modified'))||'',keyOf=u=>u.replace(/[?&]r=\d+$/,'');
-// 우리 게임의 저장소만 (같은 주소의 다른 앱 것은 건드리지 않음), 지금 버전 먼저 · 그다음 최신 순
+// 우리 게임의 저장소만 (같은 주소의 다른 앱 것은 건드리지 않음), 지금 버전 먼저 · 그다음 최신 순. 지울 때는 번호가 낮은 것만 (V 끝은 반드시 숫자, 올릴 때마다 커져야 함)
 const mine=async()=>(await caches.keys()).filter(k=>k.startsWith(PRE)).sort((a,b)=>(b===V)-(a===V)||vnum(b)-vnum(a));
 let fresh=null;const isFresh=async()=>fresh===null?fresh=!!(await (await caches.open(V)).match(MARK)):fresh;
 const kept=async u=>{for(const k of await mine()){const r=await (await caches.open(k)).match(keyOf(u));if(r)return r}};
@@ -14,10 +14,10 @@ async function grab(u,save){const old=await kept(u),et=old&&old.headers.get('eta
  if(r.ok){const c=r.clone(),p=caches.open(V).then(ca=>ca.put(keyOf(u),c)).catch(()=>{});if(save)save(p);else await p}return r}
 self.addEventListener('install',e=>{e.waitUntil(fetch(IDX,{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error('index '+r.status);await (await caches.open(V)).put(IDX,r)}).then(()=>self.skipWaiting()))});
 let warming=false;self.addEventListener('message',e=>{if(e.data==='ver'){e.source&&e.source.postMessage({yygsw:V});return}if(e.data!=='warm'||warming)return;warming=true;
- e.waitUntil((async()=>{let bad=0;const c=await caches.open(V),all=await isFresh(),pr=f=>/town|\/ui\.|\/f_|face_|port_|anim_|mon|fx|items|dmgnum/.test(f)?0:1;for(const f of FILES.slice().sort((a,b)=>pr(a)-pr(b))){if(f==='./'||f==='index.html')continue;const u=new URL(f,location.href).href;try{if(all||!(await c.match(u))){const r=await grab(u);if(!r.ok&&r.status!==404)bad++}}catch(_){bad++}}
-  if(!bad){await c.delete(MARK);fresh=false;for(const k of await mine())if(k!==V)await caches.delete(k)}})().catch(()=>{}).then(()=>{warming=false}))});
+ e.waitUntil((async()=>{let bad=0;const c=await caches.open(V),all=await isFresh(),pr=f=>/town|\/ui\.|\/f_|face_|port_|anim_|mon|fx|items|dmgnum/.test(f)?0:1;for(const f of FILES.slice().sort((a,b)=>pr(a)-pr(b))){if(f==='./'||f==='index.html')continue;if(self.registration.waiting){bad++;break}const u=new URL(f,location.href).href;try{if(all||!(await c.match(u))){const r=await grab(u);if(!r.ok&&r.status!==404)bad++}}catch(_){bad++}}
+  if(!bad){await c.delete(MARK);fresh=false;for(const k of await mine())if(vnum(k)<vnum(V))await caches.delete(k)}})().catch(()=>{}).then(()=>{warming=false}))});
 // 바로 전 버전 저장본 하나는 새 그림을 다 받을 때까지 남겨 둔다 (업데이트 직후 오프라인이어도 그림이 나오게)
-self.addEventListener('activate',e=>{e.waitUntil(mine().then(ks=>Promise.all(ks.slice(2).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(mine().then(ks=>Promise.all(ks.filter(k=>vnum(k)<vnum(V)).slice(1).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // 게임 본체: 온라인이면 최신 버전, 오프라인·서버 장애·4초 넘게 응답이 없으면 저장본
 async function page(e){const c=await caches.open(V),old=await kept(new URL(IDX,location.href).href);let late=false;
  const net=fetch(new URL(IDX,location.href).href,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(late)return r;if(!r.ok)return old?old.clone():r;
