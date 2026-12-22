@@ -622,6 +622,8 @@ i.ic:empty{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
  #ovPause .card{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;width:min(520px,100%)}#ovPause h2,#ovPause .vols,#pResume{grid-column:1/-1}
  .card.res{width:min(760px,100%);grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 16px;overflow:hidden}.res h2{grid-column:1/-1}.res .rL{align-self:center}.res .rH{grid-template-columns:1fr;gap:6px}.res .rR{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#8a6226 transparent}.res .rows{gap:5px}.res .rt{padding:4px 3px}.res .rB{grid-column:1/-1}.res .rank{height:104px}.res .rk{height:106px}.r-lose .rk{height:88px}.r-lose .rank{height:84px}}
 body.portrait #tutBox{top:calc(var(--cvb) - 104px);width:max-content}
+/* 마을과 던전을 오갈 때 막이 걷히는 전환 */
+#nSwap{display:none}#wipe{position:fixed;inset:-2px;z-index:7;pointer-events:none;visibility:hidden;background:linear-gradient(100deg,#0b0612 0 46%,#e7c476 46.6% 47.4%,#0b0612 48%);background-size:220% 100%}#wipe.go{animation:wipe .62s cubic-bezier(.5,0,.2,1)}@keyframes wipe{from{visibility:visible;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);background-position:0 0}25%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{visibility:visible;clip-path:polygon(118% 0,100% 0,100% 100%,100% 100%);background-position:100% 0}}
 /* ===== 장비 획득 ===== */
 #ovGet{padding:0;background:radial-gradient(circle at 50% 42%,#2a1a3cf2,#07040bfa)}.gt{position:relative;display:grid;justify-items:center;gap:2px;width:min(420px,94vw);text-align:center;--rc:#d8d2de}
 .gt .gtw{position:relative;width:150px;height:150px;display:grid;place-items:center}.gt .rays{opacity:.5}.gt .gtb{width:128px;height:128px;object-fit:contain;grid-area:1/1;filter:drop-shadow(0 10px 18px #000b)}.gt .gti{grid-area:1/1;width:104px;height:104px;padding:10px;border-image:url(sprites/f_slot.webp) 21% fill/22px/0 stretch;filter:drop-shadow(0 0 22px var(--rc));z-index:1}
@@ -633,7 +635,7 @@ body.portrait #tutBox{top:calc(var(--cvb) - 104px);width:max-content}
 @media(orientation:portrait){.attg{grid-template-columns:repeat(6,1fr)}.ps span i:nth-child(3){display:none}.ps>b em small{display:none}.ps>b em::before{content:"";display:inline-block;width:13px;height:13px;margin-right:3px;vertical-align:-1px;background:url(sprites/buff_atk.webp) center/contain no-repeat}
  #cta{display:grid;left:auto;right:8px;bottom:24px;min-width:142px;min-height:54px;padding:9px 24px 7px;border-image-width:24px 38px}#cta b{font-size:18px}#cta span{font-size:11px}#cta.hide{display:none}}
 #cta.hide{display:none}
-@media(prefers-reduced-motion:reduce){.ov,.ov *,.gt *{animation:none!important;transition:none!important}.res .spk{display:none}}
+@media(prefers-reduced-motion:reduce){#wipe,.ov,.ov *,.gt *{animation:none!important;transition:none!important}.res .spk{display:none}}
 </style>
 </head>
 <body>
@@ -723,6 +725,7 @@ body.portrait #tutBox{top:calc(var(--cvb) - 104px);width:max-content}
 </div></div>
 <div id="ovGet" class="ov hide"><div class="gt" id="gtBox"><div class="gtw"><i class="rays"></i><img class="gtb" src="sprites/obj_chest.webp" alt=""><img class="gti" id="gtI" alt=""></div><b id="gtN"></b><span class="gts" id="gtS"></span><span class="gtc" id="gtC"></span><div class="gtB"><button class="btn alt" id="gtMore">또 열기</button><button class="btn" id="gtOk">확인</button></div></div></div>
 
+<div id="wipe" aria-hidden="true"></div>
 <div id="toast" style="opacity:0"></div>
 
 <script>
@@ -3055,7 +3058,7 @@ function ribbon(y,t,L,txtS,sub,o){const a=Math.max(0,t<8?t/8:t>L-18?(L-t)/18:1),
  if(sub){const sp=fitPx(sub,PORTG?12.5:13,LW-24,1);ctx.font='900 '+sp+'px "Gothic A1",sans-serif';const sw=ctx.measureText(sub).width+26,g=ctx.createLinearGradient(-sw/2,0,sw/2,0);g.addColorStop(0,'rgba(13,7,22,0)');g.addColorStop(.14,'rgba(13,7,22,.8)');g.addColorStop(.86,'rgba(13,7,22,.8)');g.addColorStop(1,'rgba(13,7,22,0)');ctx.fillStyle=g;ctx.fillRect(-sw/2,22,sw,18);ctx.fillStyle=o.sc||'#ffe9d0';ctx.fillText(sub,0,35)}
  ctx.restore()}
 function drawCenter(bot){const y=PORTG?Math.max(bot+30,HTOP+72):Math.max(bot+24,104),b=run.bint;
- if(b){if(++b.t>120)run.bint=null;else{if(banner)banner.t=banner.t<14?0:Math.max(banner.t,116);bossIntro(b);return true}}
+ if(b){if(b.t<96&&b.t>24&&!enemies.some(e=>e.T.boss&&!e.dead))b.t=100;if(++b.t>120)run.bint=null;else{if(banner)banner.t=banner.t<14?0:Math.max(banner.t,116);bossIntro(b);return true}}
  const hot=pmsg&&banner&&enemies.some(e=>e.T.boss&&!e.dead&&e.pat);if(hot)banner.t=banner.t<14?0:Math.max(banner.t,114);
  if(banner&&!hot){const t=banner.t;if(/^WAVE/.test(banner.txt)&&t>62&&t<112)banner.t=112;ribbon(y,t,130,banner.txt,(banner.sub||'').replace(/^⚠ /,''),{gold:banner.gold,c:'#ffe9b8'});return true}
  if(pmsg){const t=++pmsg.t;if(t>100)pmsg=null;else{ribbon(y,t,100,pmsg.txt.replace(/^🏆 /,''),pmsg.sub,{c:pmsg.c,ic:pmsg.ic,sc:pmsg.c});return true}}
@@ -3088,7 +3091,7 @@ function resize(){RMODE=mode;const w0=innerWidth,h=innerHeight,cs=getComputedSty
  if(mode==='game')RW=Math.max(RW,Math.ceil(LW)+180)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{setTimeout(resize,150);setTimeout(resize,500)});resize();
 let last=0,acc=0;
-let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);if(RMODE!==mode)resize();const dt=Math.min(100,ts-last||16);last=ts;if(mode==='game'&&!paused){FPSA=FPSA*.97+dt*.03;if(!LOWFX&&FPSA>26){LOWFX=1;FXMAX=220}else if(LOWFX&&FPSA<19){LOWFX=0;FXMAX=420}}
+let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);if(RMODE!==mode){resize();uiWipe()}const dt=Math.min(100,ts-last||16);last=ts;if(mode==='game'&&!paused){FPSA=FPSA*.97+dt*.03;if(!LOWFX&&FPSA>26){LOWFX=1;FXMAX=220}else if(LOWFX&&FPSA<19){LOWFX=0;FXMAX=420}}
  ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
  if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}drawWorld();drawHUD();updBtns();hudUpd()}
  else{frame++;drawTown()}}
@@ -3223,6 +3226,8 @@ const CURV={};function townCur(){const L=[['gold',uiURL('co6',48),save.gold,''],
  L.forEach((r,i)=>{const e=T.children[i],b=e.lastElementChild;if(CURV[r[0]]!==undefined&&CURV[r[0]]!==r[2]){roll(b,CURV[r[0]],r[2],420);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}else b.textContent=r[2].toLocaleString();CURV[r[0]]=r[2]})}
 function roll(el,a,b,ms,pre,suf){pre=pre||'';suf=suf||'';const id=el._r=(el._r||0)+1,t0=performance.now();if(RMO.matches){el.textContent=pre+b.toLocaleString()+suf;return}
  const f=t=>{if(el._r!==id)return;const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(a+(b-a)*e).toLocaleString()+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function uiWipe(){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
+$('wipe').addEventListener('animationend',()=>$('wipe').classList.remove('go'));
 /* 가로 화면 왼쪽 아래 '바로 시작' */
 function ctaNext(){if(stOpen())return{i:-2,t:'스테이지 '+stLb(SG().max+1)};const i=Math.max(0,DG.findIndex((d,k)=>!d.tower&&!save.clear[k]&&dgOpen(k)));return{i,t:DG[i].n}}
 function ctaUpd(){const ok=save.party.length>=2;$('cta').classList.toggle('hide',!ok);if(ok)$('ctaS').textContent=ctaNext().t}
@@ -3235,8 +3240,8 @@ function resFx(k){const O=$('ovRes'),d=run.dg,rk=$('rRank');for(const c of['win'
  const need=expNeed(save.lv),p1=clamp(save.exp/need,0,1)*100,lu=save.lv>run.lv0,p0=lu?0:clamp((save.exp-run.exp)/need,0,1)*100;
  $('rHero').innerHTML=heroes.map(h=>`<figure class="${h.st==='dead'?'ko':''}${lu?' up':''}" style="--c:${h.C.ic}"><img src="sprites/face_${h.c}.png" alt=""><b>${h.C.n}<em>${lu?'레벨 업!':'Lv '+save.lv}</em></b><s><i style="width:${p0}%"></i></s></figure>`).join('');requestAnimationFrame(()=>requestAnimationFrame(()=>$('rHero').querySelectorAll('s i').forEach(e=>e.style.width=p1+'%')));
  const R=$('rRows'),A=[...R.children],F=document.createDocumentFragment();let n=0;for(let i=0;i<A.length;i++){const s=A[i],b=A[i+1];if(b&&b.tagName==='B'){i++;const l=s.textContent,v=b.textContent;if(l==='파티'||l==='획득 장비'||(l==='레벨'&&!lu))continue;
-   const t=document.createElement('div');t.className='rt'+(l.includes('골드')?' g':'');t.style.setProperty('--i',n++);const q=document.createElement('small');q.textContent=l;const m=/^([\d,]+)(?!\s*분)([^(]*)(\(.*\))?$/.exec(v),w=document.createElement('b');t.append(q,w);
-   if(m){const x=document.createElement('span');w.append(x);const nv=+m[1].replace(/,/g,'');x.textContent='0'+m[2];setTimeout(()=>roll(x,0,nv,750,'',m[2].trimEnd()),RMO.matches?0:450+n*60);if(m[3]){const y=document.createElement('small');y.textContent=m[3].slice(1,-1);w.append(y)}}else w.textContent=v;F.append(t)}
+   const t=document.createElement('div');t.className='rt'+(l.includes('골드')?' g':'');t.style.setProperty('--i',n++);const q=document.createElement('small');q.textContent=l;const m=/^([\d,]+)(마리| HIT| G)?\s*(\(.*\))?$/.exec(v),w=document.createElement('b');t.append(q,w);
+   if(m){const x=document.createElement('span');w.append(x);const nv=+m[1].replace(/,/g,'');x.textContent='0'+(m[2]||'');setTimeout(()=>roll(x,0,nv,750,'',m[2]||''),RMO.matches?0:450+n*60);if(m[3]){const y=document.createElement('small');y.textContent=m[3].slice(1,-1);w.append(y)}}else w.textContent=v;F.append(t)}
   else{const p=document.createElement('p');p.className='rn';p.style.color=s.style.color;p.innerHTML=s.innerHTML;F.append(p)}}
  R.replaceChildren(F);
  const L=$('rLoot'),C=[...L.children],its=run.loot.slice(-10),off=C.length-its.length;let sold=0;if(k!=='raid')its.forEach((it,i)=>{const e=C[off+i];if(!e)return;if(it._a==='sold'){sold++;e.remove()}else if(it.r>=2)e.classList.add('hi')});
