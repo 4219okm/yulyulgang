@@ -2019,7 +2019,8 @@ const HIMG={},FACE={};let VFX3=null,FXI=null,MONI=null,ITI=null,BGI=null;
 const LFAIL={};
 // 화면 UI 그림을 먼저 받고, 전투용 큰 그림은 그 다음에 받는다 (느린 회선에서 화면이 조각조각 뜨는 것 방지)
 let UIOK=false,CRN=0,rtT=0;const UIW=[];const uiGo=f=>UIOK?f():UIW.push(f);
-const rtSoon=()=>{if(!UIOK||rtT)return;rtT=setTimeout(()=>{rtT=0;if(typeof mode!=='undefined'&&mode==='town')renderTown()},150)};
+const rtSoon=()=>{if(!UIOK||rtT)return;rtT=setTimeout(()=>{rtT=0;if(typeof mode!=='undefined'&&mode==='town'){rtLoad=1;renderTown();rtLoad=0}},150)};
+let rtLoad=0,paneH='';/* 그림이 하나 도착할 때마다 화면을 통째로 다시 만들지 않도록, 내용이 같으면 그대로 둔다 */
 function uiOpen(){if(UIOK)return;UIOK=true;document.documentElement.classList.remove('ldg');if(typeof mode!=='undefined'&&mode==='town')renderTown();for(const f of UIW.splice(0))f();
  if(navigator.serviceWorker)setTimeout(()=>{const c=navigator.serviceWorker.controller;if(c)c.postMessage('warm')},8000)}
 const CRIT=new RegExp('/(ui\\.webp|town\\.webp|f_[a-z]+\\.webp|face_|port_('+save.party.join('|')+')\\.)');
@@ -2275,7 +2276,7 @@ Object.assign(PAINT,{
 function pbMake(d){if(!PAINT[d])return null;const mk=()=>{const c=document.createElement('canvas');c.width=PBT*PBK;c.height=PBH*PBK;const x=c.getContext('2d');x.scale(PBK,PBK);return[c,x]};
  const[fc,f]=mk(),[mc,m]=mk(),L=[];PAINT[d](f,m,pbRand(d.length*977+d.charCodeAt(0)*31),L);return PB[d]={f:fc,m:mc,L}}
 const DGT={},DGC={mine:300,grave:700,fort:120,abyss:150,tower:128,camp:150,snow:620,forest:520,desert:700,void:520};
-function dgThumb(d){if(DGT[d])return DGT[d];const P=PB[d]||pbMake(d);if(!P)return'';const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),S=PBH-6,sx=(DGC[d]||200)-S/2;
+function dgThumb(d){if(DGT[d])return DGT[d];const had=PB[d],P=had||pbMake(d);if(!P)return'';if(!had)delete PB[d];/* 목록 그림만 만들고 큰 원본(약 7MB)은 바로 버린다. 전투에 들어가면 다시 만든다 */const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),S=PBH-6,sx=(DGC[d]||200)-S/2;
  for(const l of[P.f,P.m])x.drawImage(l,sx*PBK,0,S*PBK,S*PBK,0,0,128,128);x.globalCompositeOperation='lighter';
  for(const l of P.L){const lx=(l.x-sx)/S*128,ly=l.y/S*128,rr=l.r/S*128;if(lx<-rr||lx>128+rr)continue;const g=x.createRadialGradient(lx,ly,0,lx,ly,rr);g.addColorStop(0,`rgba(${rgb(l.c)},${l.a})`);g.addColorStop(1,`rgba(${rgb(l.c)},0)`);x.fillStyle=g;x.fillRect(lx-rr,ly-rr,rr*2,rr*2)}
  try{return DGT[d]=c.toDataURL('image/jpeg',.85)}catch(e){return''}}
@@ -2929,8 +2930,8 @@ function renderTown(){
    const caps=N[2]?N[2].map((n,k)=>{const sel=T[i+'c']===k+1,ok=!lk&&!T[i+'c']&&ab>=4&&left>=2;return`<button class="tn cap${sel?' has max':''}${T[i+'c']&&!sel?' off':''}" data-tn="${c}|${i}|c${k+1}" ${ok?'':'disabled'}><b>${sel?'★ ':''}${n.n}</b><span>${n.d}</span><em>${sel?'선택됨':ab<4?'4포인트 필요':'2P'}</em></button>`}).join(''):'';
    return`<div class="tsk${lk?' lock':''}"><div class="th"><img src="${s.evo?evoURL(c,i):ico(SKI[c][i],CLS[c].ic)}" alt=""><div><b>${s0.n}</b><span>${lk?'Lv '+s0.lv+' 습득':`${TCH?'':['A','S','D','F','G'][i]+' 키 · '}MP ${s.mp} · 재사용 ${s.cd}초`}</span>${(()=>{const v=(EVO[c]||[]).find(v=>v[1]===i);return v?`<span class="evol" style="--ec:${v[3]}">${save.lv>=v[0]?'✦ 진화 완료 · '+v[2]:'Lv '+v[0]+' 진화 · 피해 +35% · 범위 증가'}</span>`:''})()}</div></div><div class="tns">${node(0)}${node(1)}</div>${caps?`<div class="tns caps">${caps}</div>`:''}</div>`}).join('')}
  if(false&&GUIDE[tab]&&!save.seen['g_'+tab]&&save.party.length)h=`<div class="guide"><img src="sprites/port_mage.webp" alt=""><p><b>마법사</b>${GUIDE[tab]}</p><button class="btn alt" data-gx="${tab}">알겠어!</button></div>`+h;
- $('pane').innerHTML=h;
- for(const c of $('pane').querySelectorAll('canvas[data-pv]')){const x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.fillStyle='#0005';x.beginPath();x.ellipse(50,62,16,4,0,0,Math.PI*2);x.fill();drawHeroAt(c.dataset.pv,50,64,0,1,1,.8,0,0,false,false,x,.82)}}
+ if(!rtLoad||h!==paneH)$('pane').innerHTML=h;paneH=h;
+ for(const c of $('pane').querySelectorAll('canvas[data-pv]')){const x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,c.width,c.height);x.fillStyle='#0005';x.beginPath();x.ellipse(50,62,16,4,0,0,Math.PI*2);x.fill();drawHeroAt(c.dataset.pv,50,64,0,1,1,.8,0,0,false,false,x,.82)}}
 $('pane').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;initAudio();
  if(b.dataset.dif!==undefined){save.dsel=+b.dataset.dif;persist();renderTown();return}
  if(b.dataset.dg!==undefined){startRun(+b.dataset.dg);return}
