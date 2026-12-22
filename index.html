@@ -2774,13 +2774,14 @@ function updBtns(){const h=A(),o=P();if(lastBC!==h.c){lastBC=h.c;prevCd=h.cds.sl
   btnEls.ult.style.backgroundImage=`url(${ico('ult','#ffe27a')}),radial-gradient(circle at 35% 30%,#6a4c12,#1d1206 72%)`;
   if(o)$('bSwap').style.backgroundImage=`url(sprites/face_${o.c}.png),linear-gradient(${shade(o.C.ic,-.35)},#160f20)`}
  h.C.skills.forEach((s,i)=>{const el=btnEls['s'+i];const lock=save.lv<s.lv;el.classList.toggle('lock',lock);el.classList.toggle('evo',!!s.evo);el.classList.toggle('nomp',!lock&&h.mp<s.mp);
-  el.style.setProperty('--cd',lock?0:h.cds[i]/(s.cd*60));const t=lock?'Lv'+s.lv:s.s;if(el.firstChild.textContent!==t)el.firstChild.textContent=t;
+  const cd=lock?0:Math.round(h.cds[i]/(s.cd*60)*180)/180;if(el._cd!==cd){el._cd=cd;el.style.setProperty('--cd',cd)}const t=lock?'Lv'+s.lv:s.s;if(el.firstChild.textContent!==t)el.firstChild.textContent=t;
   const cs=!lock&&h.cds[i]>0?String(Math.ceil(h.cds[i]/60)):'';const em=el.children[1];if(em.textContent!==cs)em.textContent=cs;
   if(!lock&&prevCd[i]>0&&h.cds[i]<=0&&el.animate)el.animate([{boxShadow:`0 0 0 0 ${h.C.ic}`,filter:'brightness(2.2)'},{boxShadow:'0 0 26px 12px #0000',filter:'brightness(1)'}],{duration:480,easing:'ease-out'});prevCd[i]=h.cds[i]});
  const g=Math.floor(run.res||0);if(g!==lastG){lastG=g;const el=btnEls.ult;el.style.setProperty('--g',g/100);el.classList.toggle('full',g>=100);el.firstChild.textContent=g>=100?'결의 MAX':'결의 '+g+'%'}
  $('bSwap').classList.toggle('tag',!!tagReady());
  $('ctl').classList.toggle('ulting',!!(run.ult&&run.ult.t<82));
- $('nHp').textContent=save.hpPot;$('nMp').textContent=save.mpPot;$('nSwap').textContent=o?o.C.n:''}
+ setTx($('nHp'),save.hpPot);setTx($('nMp'),save.mpPot);setTx($('nSwap'),o?o.C.n:'')}
+function setTx(el,v){v=String(v);if(el.textContent!==v)el.textContent=v}/* 값이 바뀔 때만 화면에 쓴다 */
 function initIcons(){$('bHp').style.backgroundImage=`url(${ico('hp','#ff4a5e')}),linear-gradient(#3a2a4ce6,#160f20e6)`;$('bMp').style.backgroundImage=`url(${ico('mp','#4a8aff')}),linear-gradient(#3a2a4ce6,#160f20e6)`}
 try{initIcons()}catch(_){}
 const CMI={'NICE!':0,'GREAT!':1,'AMAZING!':2,'FANTASTIC!':3,'LEGENDARY!':4,'GODLIKE!!':4};
