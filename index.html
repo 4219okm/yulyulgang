@@ -2688,7 +2688,7 @@ function fxFloor(){for(const d of decs){const k=d.t/d.m,a=d.a*(d.n==='scor'?Math
   case'ax':axFloor(f,a);break;
   case'pl':if(!f.hc||f.hc==='paladin'){const y=f.y||FB-34;f.y=y;fxFl('ring',fxPal(f.c||'#ffe27a'),0,f.x,y,(f.r||60)*(.5+.6*(1-a)),Math.min(1,a*1.4),f.x,.42)}break;
   case'lv':fxFl('cir1','holy',0,f.x,f.y,62*Math.min(1,(1-a)*6),Math.min(1,a*2.4),frame*.03,.40);break;
-  case'me':{const k=1-a;ctx.save();ctx.globalAlpha=.30+.35*k;ctx.drawImage(shSpr(),f.x-f.r*k,f.y-f.r*.42*k,f.r*2*k,f.r*.84*k);ctx.restore();fxFl('ring',fxPal(f.c||'#ff6a2a'),0,f.x,f.y,f.r*(1.25-.25*k),.35+.5*k,frame*.05,.42);break}
+  case'me':{const k=1-a;ctx.save();ctx.globalAlpha=.30+.35*k;ctx.drawImage(shSpr(),f.x-f.r*k,f.y-f.r*.42*k,f.r*2*k,f.r*.84*k);ctx.restore();fxFl('cir0',fxPal(f.c||'#ff6a2a'),0,f.x,f.y,f.r*(1.15-.15*k),.30+.5*k,frame*.05,.42);break}
   case'tg':{const p=fxPal(f.c);for(const[x,y]of[[f.x1,f.y1],[f.x2,f.y2]])fxFl('ring',p,0,x,y,34+30*(1-a),a,0,.42);break}}}}
 function axFloor(f,a){const k=1-a,e=1-(1-k)*(1-k),al=Math.min(1,a*1.7);switch(f.hc){
  case'paladin':fxFl('cir1','holy',0,f.x,f.y,f.r*(.75+.35*e),al,frame*.02,.42);break;
@@ -2714,7 +2714,7 @@ function drawFx(f){const a=f.l/f.m,t=f.m-f.l,y=f.y-(f.z||0);
  case'lf':fxd('leaf','wind',0,f.x,y,(f.w||5)*2.6,(f.w||5)*2.6*Math.abs(Math.sin(t*.22+f.a)),Math.min(1,a*2.2),f.a+t*.13);break;
  case'rk':{const I=RKI[(f.a*10|0)&3];if(okI(I)){ctx.save();ctx.translate(f.x,y);ctx.rotate(f.a+t*.12*Math.sign(f.vx||1));ctx.globalAlpha=Math.min(1,a*3);ctx.drawImage(I,-f.w,-f.w,f.w*2,f.w*2);ctx.restore()}break}
  case'ex':{const p=fxPal(f.c),i=Math.min(9,Math.pow(1-a,.74)*10.6),S=f.r*2.45,Y=y-f.r*((f.z||0)<34?.34:0);fxd('bsmk',p==='fire'?'s#4a3a44':'s#40344e',i,f.x,Y,S,S,Math.min(.82,a*1.35));fxd('boom',p,i,f.x,Y,S,S,Math.min(1,a*2.2));
-  if(t<6){ctx.save();ctx.globalCompositeOperation='lighter';gl(f.x,Y,f.r*1.5,f.c,(6-t)/6*.55);ctx.restore()}break}
+  if(t<6){ctx.save();ctx.globalCompositeOperation='lighter';gl(f.x,Y,f.r*1.5,f.c,(6-t)/6*.34);ctx.restore()}break}
  case'sm':fxd('puff',f.p||'s#4a3c46',Math.min(6,(1-a)*7),f.x,y-(1-a)*18,f.r*3.4,f.r*3.4,Math.min(.62,a*1.2),f.r,f.r%2>1?-1:1,1);break;
  case'du':fxd('puff','s'+GSM(),Math.min(6,(1-a)*7),f.x,y-3,20*(f.s||1),18*(f.s||1),Math.min(.5,a),0,(f.x|0)&1?1:-1,1);break;
  case'mf':{const x=f.x,p=fxPal(f.c);if(f.d)fxd('cone','gun',Math.min(2,(1-a)*3),x-f.d*6,y,62,46,Math.min(1,a*2.2),0,f.d,1,.16,.5);else fxd('hits',p,Math.min(5,(1-a)*6),x,y,56,56,Math.min(1,a*2),f.x);break}
@@ -2849,7 +2849,7 @@ function drawWorld(){const th=run.th??run.dg.th;GTH=THEMES[th].deco;
  const sx=shake?R(-shake,shake):0,sy=shake?R(-shake,shake)*.6:0,mv=Math.max(Math.abs(sx+JU.kx),Math.abs(sy+JU.ky)*1.8);GCM.x=sx+JU.kx;GCM.y=sy+JU.ky;GCM.k=1+Math.max(0,JU.zm)+mv/LW*2.1;const q=JU.zm>0?Math.min(1,JU.zm/.03):0;GCM.px=lerp(LW/2,JU.zx-cam,q);GCM.py=lerp(LH/2,JU.zy,q);
  buildLights();gEvents();
  ctx.save();ctx.translate(GCM.x,GCM.y);ctx.translate(GCM.px,GCM.py);ctx.scale(GCM.k,GCM.k);ctx.translate(-GCM.px,-GCM.py);drawBG(th,cam);
- if(!LOWFX)drawMotes(th,cam,0);drawFog(th,cam,FT-62,104,.95,.55,1);
+ if(!LOWFX)drawMotes(th,cam,0);if(!LOWFX)drawFog(th,cam,FT-62,104,.95,.55,1);
  if(GDK>.01){ctx.fillStyle=`rgba(6,2,14,${GDK})`;ctx.fillRect(-40,-40,LW+80,LH+80)}
  ctx.translate(-cam,0);
  drawPools();drawGround();fxFloor();drawWarns();
@@ -2897,14 +2897,14 @@ let BL=null;function bloom2D(k){const w=Math.max(40,Math.round(LW/5)),h=Math.max
  b.x.globalCompositeOperation='copy';b.x.drawImage(a,0,0,b.width,b.height);c.x.globalCompositeOperation='copy';c.x.drawImage(b,0,0,c.width,c.height);b.x.globalCompositeOperation='lighter';b.x.drawImage(c,0,0,b.width,b.height);
  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=k;ctx.drawImage(b,0,0,LW,LH);ctx.restore()}
 /* 프레임 시간을 재서 품질 단계를 스스로 조절한다 */
-function gqTick(dt){const cap=gWant(),lo=save.gq==='high'?2:0;if(GQ.want!==save.gq){GQ.want=save.gq;GQ.lv=save.gq==='normal'?1:save.gq==='high'?3:Math.min(cap,save.gqL??3);GQ.n=GQ.s=0;GQ.bad={};if(save.gq==='high'&&GQ.dead){GQ.dead=0}}
+function gqTick(dt){const cap=gWant(),lo=save.gq==='high'?2:0;if(GQ.want!==save.gq){GQ.want=save.gq;GQ.lv=save.gq==='normal'?1:save.gq==='high'?3:Math.min(cap,save.gqL??3);GQ.n=GQ.s=0;GQ.bad={};GQ.try=0;GQ.hold=0;if(save.gq==='high'&&GQ.dead){GQ.dead=0}}
  if(GQ.dead&&GQ.lv>1)GQ.lv=1;
  if(mode==='game'&&!paused&&dt<100){FPSA=FPSA*.97+dt*.03;GQ.n++;GQ.s+=dt;const av=GQ.s/GQ.n,W=GQ.n>=24&&av>42?24:90;
   if(GQ.n>=W){GQ.n=GQ.s=0;
-   if(GQ.try&&av>GQ.try*.93&&av<36){GQ.lv=Math.min(cap,GQ.lv+1);GQ.try=0;GQ.hold=99}// 낮춰도 그대로면 기기 주사율(30fps 절전 등) 때문이다: 되돌리고 그만둔다
-   else if(av>23.5&&GQ.lv>lo&&!GQ.hold){GQ.bad[GQ.lv]=(GQ.bad[GQ.lv]||0)+1;GQ.try=av;GQ.lv=Math.max(lo,GQ.lv-(av>42?2:1));GQ.up=0}
-   else{GQ.try=0;if(GQ.hold>0&&GQ.hold<99)GQ.hold--;if(av<17.6&&GQ.lv<cap&&!GQ.bad[GQ.lv+1]){if(++GQ.up>=6){GQ.up=0;GQ.lv++}}else GQ.up=0}
-   if(!save.gq&&!GQ.dead)save.gqL=GQ.lv||undefined}
+   if(av>23.5&&GQ.hold<99){// 느리면 한 단계씩 낮춰 본다. 끝까지 낮춰도 그대로면 화면 주사율이 30fps인 기기이므로 처음 단계로 되돌리고 그만둔다
+    if(!GQ.try)GQ.try={l:GQ.lv,av};GQ.up=0;if(GQ.lv>lo)GQ.lv=Math.max(lo,GQ.lv-(av>42?2:1));else{if(av>GQ.try.av*.93&&av<36)GQ.lv=GQ.try.l;GQ.try=0;GQ.hold=99}}
+   else{if(GQ.try){GQ.bad[GQ.lv+1]=1;GQ.try=0}if(av<17.6&&GQ.lv<cap&&!GQ.bad[GQ.lv+1]){if(++GQ.up>=6){GQ.up=0;GQ.lv++}}else GQ.up=0}
+   if(!save.gq&&!GQ.dead)save.gqL=GQ.lv}
   if(GQ.lv<=1||FPSA>40){if(!LOWFX&&(FPSA>27||GQ.lv===0&&FPSA>22)){LOWFX=1;FXMAX=220}else if(LOWFX&&FPSA<19){LOWFX=0;FXMAX=420}}else if(LOWFX){LOWFX=0;FXMAX=420}}
 }
 document.querySelectorAll('[data-gq]').forEach(el=>{el.value=save.gq||'auto';el.addEventListener('change',()=>{if(el.value==='auto'){delete save.gq;delete save.gqL}else save.gq=el.value;GQ.want=0;persist();document.querySelectorAll('[data-gq]').forEach(q=>q.value=el.value);toast('그래픽: '+{auto:'자동',high:'높음',normal:'보통'}[el.value])})});
