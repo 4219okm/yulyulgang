@@ -1427,7 +1427,7 @@ function dmgE(h,e,o){
  {const dd=o.dir??(e.x>=(o.ox??h.x)?1:-1);e.hq=9;e.hd=dd;if(h===A()){punch(dd,crit?5:fin?4:sk?3:1.6);if(crit||fin)zoomP(e.x,e.y,e.z+e.h*.5,crit&&fin?.09:.05);if(crit)JU.fl=Math.max(JU.fl||0,fin||sk?6:4);buzz(crit?28:fin?18:8)}}
  if(crit)shards(e.x,e.y,e.z+e.h*.55,'#ffd34a',8);
  sfx(crit?'crit':h.c==='mage'?'mhit':'hit');
- combo++;comboT=110;run.maxCombo=Math.max(run.maxCombo,combo);if(combo===50)mprog('combo');
+ combo++;comboT=110;run.maxCombo=Math.max(run.maxCombo,combo);if(combo>save.st.combo)save.st.combo=combo;if(combo===50)mprog('combo');
  if(!o.ult&&!run.ult){const r0=run.res;run.res=Math.min(100,r0+.6*(1+.3*(run.bf?.res||0)));if(r0<100&&run.res>=100){toast('결의 MAX! 합동 필살기 [결의] 사용 가능');sfx('lv')}}
  if(CMS[combo]){run.cm={t:0,n:combo,s:CMS[combo]};const g=Math.max(5,Math.round(combo*(1+run.m)*1.2));for(let i=0;i<5;i++)drops.push({k:'g',v:Math.max(1,Math.round(g/5)),x:e.x,y:clamp(e.y+R(-10,10),FT,FB),z:e.z+20,vx:R(-3,3),vz:R(4,7),t:0});run.res=Math.min(100,run.res+8);sfx('coin')}
  if(o.cut)fx.push({k:'cut',x:e.x,y:e.y,z:e.z+e.h*.5,a:R(-.9,.9),l:10,m:10,c:o.cut});
