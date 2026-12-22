@@ -1076,7 +1076,7 @@ BTN.push({k:'roll',cls:'roll',sz:48,dx:166,dy:-17,t:'구르기'});
 const btnEls={};
 for(const b of BTN){const el=document.createElement('button');el.className='b '+(b.cls||'');el.style.width=el.style.height=b.sz+'px';
  el.style.right=(43+b.dx-b.sz/2)+'px';el.style.bottom=(43+b.dy-b.sz/2)+'px';el.innerHTML='<span>'+b.t+'</span><em></em>';
- const dn=e=>{e.preventDefault();down(b.k);el.classList.add('on');ripple(el)},u=e=>{e.preventDefault();up(b.k);el.classList.remove('on')};
+ let lp=null;/* 두 손가락 연타: 새로 닿은 손가락은 항상 새 입력, 먼저 닿은 손가락이 떨어져도 유지 */const dn=e=>{e.preventDefault();lp=e.pointerId;held[b.k]=false;down(b.k);el.classList.add('on');ripple(el)},u=e=>{e.preventDefault();if(lp!==null&&e.pointerId!==lp)return;lp=null;up(b.k);el.classList.remove('on')};
  el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u);
  el.addEventListener('contextmenu',e=>e.preventDefault());$('btns').appendChild(el);btnEls[b.k]=el}
 const joy=$('joy'),joyB=$('joyB'),joyK=$('joyK'),joyD=$('joyD');let jid=null,jo={x:0,y:0};
@@ -2725,7 +2725,7 @@ addEventListener('resize',resize);addEventListener('orientationchange',()=>{setT
 let last=0,acc=0;
 let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(100,ts-last||16);last=ts;if(mode==='game'&&!paused){FPSA=FPSA*.97+dt*.03;if(!LOWFX&&FPSA>26){LOWFX=1;FXMAX=220}else if(LOWFX&&FPSA<19){LOWFX=0;FXMAX=420}}
  ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
- if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}drawWorld();drawHUD();updBtns()}
+ if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP&&!paused){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}else for(const k in press)press[k]=false;drawWorld();drawHUD();updBtns()}
  else{frame++;drawTown()}}
 requestAnimationFrame(loop);
 const ICO={},SKI={sword:['upper','dash','wave','spin','awkS'],mage:['fire','ice','bolt','meteor','snow']};SKI.archer=['ar0','ar1','ar2','ar3','ar4'];for(const c in XH)SKI[c]=[0,1,2,3,4].map(i=>XH[c].p+i);
