@@ -1440,6 +1440,8 @@ function dmgE(h,e,o){
  if(e.T.fly)return;
  if(o.l||e.z>0||e.vz>0){e.vz=Math.max(e.vz,Math.max(1.6,(o.l||3.4)-e.jug*.3));e.jug++}
 }
+/* 방을 다 깬 뒤(또는 동시에) 쓰러졌으면 패배가 아니라 다음 방 규칙처럼 체력 30%로 일어나요 */
+function clrRise(){run.wipe=0;for(const h of heroes){h.st='idle';h.t=0;h.z=0;h.vz=0;h.vx=0;h.inv=90;h.hp=Math.round(h.S.maxHp*.3);fx.push({k:'rg',x:h.x,y:h.y,l:26,m:26,r:70,c:'#7dff9a'})}sfx('lv')}
 function kill(e,dir){killFx(e,dir);
  if(e.gob){const tot=Math.round((60+run.dg.req*25)*(1+run.m*.5)*dOf().g);coins(e.x,e.y,24,tot/24);drops.push({k:'st',x:e.x,y:e.y,z:24,vx:-2,vz:6,t:0},{k:'st',x:e.x,y:e.y,z:24,vx:2,vz:6,t:0});pmsg={t:0,txt:'보물 고블린 처치!',sub:`골드 약 ${tot} · 강화석 2개`,c:'#ffd34a',ic:RMI.gob};sfx('coin')}
  if(run.gim==='bone'&&!e.T.boss&&!e.rev&&!e.el&&!e.gob&&!e.spl&&Math.random()<.6)objs.push(mkObj('bones',e.x,clamp(e.y,FT,FB),{ek:e.k}));
@@ -1463,7 +1465,7 @@ function killFx(e,dir){shards(e.x,e.y,e.z+e.h*.5,e.T.boss?'#ff6a2a':'#c9a2ff',e.
  else if(last){slowMo(650);zoomP(e.x,e.y,e.z+e.h*.5,.1);JU.spl=30;buzz(40)}}
 function dropItem(x,y,it){drops.push({k:'it',it,x,y,z:30,vx:R(-1.5,1.5),vz:6,t:0})}
 function hurtH(h,raw,dir,big){
- if(h.inv>0||h.st==='dead'||(h.st==='skill'&&h.sk.inv))return false;
+ if(h.inv>0||cleared||h.st==='dead'||(h.st==='skill'&&h.sk.inv))return false;
  const d=Math.max(1,Math.round(raw*R(.9,1.1)*(1-.08*(run.bf?.def||0))-h.S.def));h.hp-=d;run.dmg+=d;
  addTxt(h.x,h.y,h.z+56,d,'#ff6b7d',16);if(h===A()){shake=Math.max(shake,4);combo=0}sfx('hurt');
  if(h.hp<=0){h.hp=0;h.st='dead';h.t=0;h.vz=5;addTxt(h.x,h.y,h.z+70,h.C.n+' 쓰러짐','#ff8a96',14);return true}
@@ -1866,7 +1868,7 @@ function step(){frame++;
  const L=A(),O=P();
  if(L.st==='dead'&&L.t===50&&O&&O.st!=='dead'){run.act=1-run.act;toast(O.C.n+'(으)로 교대!')}
  if(run.dg.raid)raidUpd();
- if(heroes.every(h=>h.st==='dead')){run.wipe++;if(run.dg.raid){if(run.wipe===70)raidEnd('wipe')}else if(run.dg.stage){if(run.wipe===80&&!run.fade)stageFail()}else{if(run.wipe===50&&save.feather>0&&!run.revQ)showRevive();if(run.revQ!==1&&run.wipe>=110)endRun(false)}}
+ if(heroes.some(h=>h.st!=='dead'))run.wipe=0;else{run.wipe++;if(cleared&&!run.dg.raid){if(run.wipe>=50)clrRise()}else if(run.dg.raid){if(run.wipe===70)raidEnd('wipe')}else if(run.dg.stage){if(run.wipe===80&&!run.fade)stageFail()}else{if(run.wipe===50&&save.feather>0&&!run.revQ)showRevive();if(run.revQ!==1&&run.wipe>=110)endRun(false)}}
  if(O&&O.st!=='dead'&&A().st!=='dead'&&Math.abs(O.x-A().x)>LW*.75){O.x=A().x-A().dir*40;O.y=A().y;dust(O.x,O.y)}
  if(!(run.tut&&run.tut.hold))updEnemies();else updWarns();updTut();updProjs();updDrops();updObjs();updFx();
  for(const p of pend)if(--p.t===0)p.f();pend=pend.filter(p=>p.t>0);
