@@ -2063,7 +2063,7 @@ const VER='1.0.0';
   if(hs(j)!==m[2]){toast('코드가 일부 잘렸어요 · 전체를 다시 복사해 주세요');return}
   let o;try{o=JSON.parse(j)}catch(_){o=null}if(!o||typeof o.lv!=='number'||!Array.isArray(o.items)){toast('저장 데이터가 아니에요');return}
   if(!$('svOk').dataset.arm){$('svOk').dataset.arm=1;$('svOk').textContent='정말 복원할까요? 한 번 더 누르기';setTimeout(()=>{delete $('svOk').dataset.arm;if(svMode==='imp')$('svOk').textContent='복원하기'},4000);return}
-  window.__noSave=1;localStorage.setItem(KEY,j);toast('복원했어요 · 다시 불러오는 중');setTimeout(()=>location.reload(),600)};
+  try{localStorage.setItem(KEY,j)}catch(_){toast('저장 공간이 부족해서 복원하지 못했어요');return}window.__noSave=1;toast('복원했어요 · 다시 불러오는 중');setTimeout(()=>location.reload(),600)};
 })();
 const ldi=(src,f,k)=>{const im=new Image(),cr=!UIOK&&CRIT.test('/'+src);let dn=0,tr=0;const done=()=>{if(cr&&!dn){dn=1;if(--CRN<=0)uiOpen()}};
  im.onerror=()=>{if(tr<3){tr++;setTimeout(()=>{im.src=src+(src.includes('?')?'&':'?')+'r='+tr},800*tr);return}LFAIL[k||src]=1;done()};im.onload=()=>{f(im);rtSoon();done()};
