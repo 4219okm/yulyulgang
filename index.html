@@ -2964,7 +2964,7 @@ $('pane').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  else if(act==='enh'||act==='enhG'){const c=enhCost(it),ns=enhStone(it),gd=act==='enhG';if(save.gold<c||save.stone<ns||(gd&&save.guard<1))return;save.gold-=c;save.stone-=ns;if(gd)save.guard--;const r=RATE[Math.min(it.e,RATE.length-1)];
   mprog('enh');if(Math.random()*100<r){it.e++;save.st.enh=Math.max(save.st.enh||0,it.e);msg=`<span style="color:#f5c84b">강화 성공! +${it.e}</span>`;sfx('lv')}else{const dn=it.e>=7&&!gd;if(dn)it.e--;msg=`<span style="color:#ff8a96">강화 실패${dn?' — +'+it.e+'(으)로 하락':gd&&it.e>=7?' — 보호 크리스탈이 등급을 지켰어요':''}</span>`;sfx('hurt')}}
  persist();renderTown()});
-$('bFull').addEventListener('click',()=>{const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}});if(r&&r.catch)r.catch(()=>toast('이 화면에서는 전체화면을 쓸 수 없어요'))}catch(e){toast('이 화면에서는 전체화면을 쓸 수 없어요')}});
+$('bFull').addEventListener('click',()=>{const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>toast('이 화면에서는 전체화면을 쓸 수 없어요'))}catch(e){toast('이 화면에서는 전체화면을 쓸 수 없어요')}});
 let tt=0;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1600)}
 /* ================= app install (PWA) ================= */
 const STANDALONE=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
