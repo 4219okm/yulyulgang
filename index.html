@@ -631,7 +631,14 @@ const itemById=id=>save.items.find(i=>i.id===id);
 for(const c of CK){save.eq[c]=save.eq[c]||{};if(!save.eq[c].w||!itemById(save.eq[c].w)){const it=newItem('w',c,0,1,c==='sword'?Math.min(15,old.wep||0):0);save.items.push(it);save.eq[c].w=it.id}}
 
 save.v=2;delete save.wep;
-function persist(){if(window.__noSave)return;save.ls=offHold||Date.now();try{checkAch()}catch(e){}const j=JSON.stringify(save);try{localStorage.setItem(KEY,j)}catch(e){saveFail(j)}}
+/* 같은 게임을 두 창에서 열면 나중에 연 창만 저장해요. 먼저 연 창은 멈추고 안내를 보여 줘요 */
+const TABID=Math.random().toString(36).slice(2);try{localStorage.setItem('yyg.tab',TABID)}catch(e){}
+function tabLost(){if(window.__noSave)return!!window.__tabLost;let t=null;try{t=localStorage.getItem('yyg.tab')}catch(e){}if(!t||t===TABID)return false;
+ window.__noSave=window.__tabLost=1;try{paused=true;mus.duck=1;applyVol();for(const t of[pathIv,bfIv,revIv,againT])clearInterval(t)}catch(e){}
+ const d=document.createElement('div');d.className='ov';d.id='ovTab';d.style.zIndex=99;d.innerHTML='<div class="card"><h2>다른 창에서 열렸어요</h2><p>기록이 꼬이지 않도록 이 창은 멈췄어요. 여기서 하려면 아래 버튼을 눌러요.</p><button class="btn">여기서 계속하기</button></div>';
+ d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return true}
+addEventListener('storage',e=>{if(e.key==='yyg.tab')tabLost()});addEventListener('pageshow',e=>{if(e.persisted)tabLost()});
+function persist(){if(window.__noSave||tabLost())return;save.ls=offHold||Date.now();try{checkAch()}catch(e){}const j=JSON.stringify(save);try{localStorage.setItem(KEY,j)}catch(e){saveFail(j)}}
 /* 저장 실패: 덜 중요한 기록을 지우고 한 번 더 시도, 그래도 안 되면 한 번만 알려요 */
 function saveFail(j){try{localStorage.removeItem('yyg.an');localStorage.removeItem(KEY+'.bad');localStorage.setItem(KEY,j);return}catch(e){}if(window.__svWarn)return;window.__svWarn=1;setTimeout(()=>{toast('이 브라우저에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,6000)},1500)}
 /* 깨졌거나 필드가 빠진 세이브를 열 수 있게 고쳐요. 정상 세이브의 값은 바꾸지 않아요 */
