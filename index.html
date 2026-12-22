@@ -1137,6 +1137,7 @@ function showAtt(){const n=save.att.n%AN,can=attCan(),cur=can?n:(n+AN-1)%AN,lap=
  $('attGet').textContent=can?'보상 받기':'확인';$('ovAtt').classList.remove('hide')}
 function claimAtt(){if(!attCan()){$('ovAtt').classList.add('hide');return}const ai=save.att.n%AN,a=ATT[ai],lb=attL(ai);for(const [k,v] of a[0]){if(k==='hero'){if(!HAS('archer'))unlockShadow('att');else{save.guard+=2;save.stone+=20}}else save[k]=(save[k]||0)+v}
  save.att.n++;save.att.last=today();mprog('att');track('att_claim',{n:save.att.n});persist();sfx('lv');toast(lb.replace('\n',' ')+' 받았어요!');showAtt();renderTown()}
+function bgAhead(){if(!run)return;const d=run.dg,c=run.th??d.th;bgLoad(THEMES[c].deco);if(d.tower)bgLoad(THEMES[tZone(run.room+2).th].deco);else if(d.stage)bgLoad(THEMES[DG[stT(run.sN+1)].th].deco);bgLoad(THEMES[c].deco)}
 function startRun(i){
  if(i===0&&!save.seen.intro){save.seen.intro=1;persist();story(INTRO,()=>startRun(0));return}
  if(i===-1){if(dailyLeft()<1){toast('오늘 입장 횟수를 다 썼어요');return}save.daily.n++;persist()}
@@ -1371,7 +1372,7 @@ function takeBuff(k){clearInterval(bfIv);if($('ovBuff').classList.contains('hide
  paused=false;sfx('coin');toast(B.n+' 획득!')}
 $('bfG').addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b)takeBuff(b.dataset.bf)});
 function startRoom(){
- const d=run.dg;let list;const F=run.room+1;run.mod=null;run.zone=null;run.th=d.th;run.rt0=run.t;run.tOk=0;
+ setTimeout(bgAhead,0);const d=run.dg;let list;const F=run.room+1;run.mod=null;run.zone=null;run.th=d.th;run.rt0=run.t;run.tOk=0;
  run.rtype='fight';if(d.raid){run.th=d.th;list=[rdBoss()]}else if(d.stage){const N=run.sN;run.m=stM(N);run.th=d.th;run.rtype=stType(N);list=stList(N,run.rtype);if(run.rtype==='wave')list=list.concat(list.slice(0,Math.ceil(list.length/2)));if(run.rtype==='gob')list=list.slice(0,Math.max(2,list.length-2))}else if(d.tower){run.m=9+run.room*.9;run.zone=tZone(F);run.th=run.zone.th;run.mod=rollMod(F);list=towerRoom(F)}else{run.rtype=rollRoom(d,run.room);list=roomList(d,run.room,run.rtype)}
  RW=Math.max(1100,Math.ceil(LW)+180);
  run.fod=0;run.hd=null;run.rfq=null;if(run.rtype!=='gob'&&run.rtype!=='horde'&&!d.raid){const ex=[],bossR=list.some(k=>ET[k].boss),pr=bossR?.5:.85;for(const k of list)if(!ET[k].boss&&Math.random()<pr)ex.push(k);if(ex.length){list=list.concat(ex);run.fod=1}}
@@ -2268,7 +2269,7 @@ Object.assign(PAINT,{
 function pbMake(d){if(!PAINT[d])return null;const mk=()=>{const c=document.createElement('canvas');c.width=PBT*PBK;c.height=PBH*PBK;const x=c.getContext('2d');x.scale(PBK,PBK);return[c,x]};
  const[fc,f]=mk(),[mc,m]=mk(),L=[];PAINT[d](f,m,pbRand(d.length*977+d.charCodeAt(0)*31),L);return PB[d]={f:fc,m:mc,L}}
 const DGT={},DGC={mine:300,grave:700,fort:120,abyss:150,tower:128,camp:150,snow:620,forest:520,desert:700,void:520};
-function dgThumb(d){if(DGT[d])return DGT[d];const P=PB[d]||pbMake(d);if(!P)return'';const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),S=PBH-6,sx=(DGC[d]||200)-S/2;
+function dgThumb(d){if(DGT[d])return DGT[d];if(BGK.includes(d)&&!LFAIL['bgt_'+d])return DGT[d]='sprites/bgt_'+d+'.webp';const P=PB[d]||pbMake(d);if(!P)return'';const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),S=PBH-6,sx=(DGC[d]||200)-S/2;
  for(const l of[P.f,P.m])x.drawImage(l,sx*PBK,0,S*PBK,S*PBK,0,0,128,128);x.globalCompositeOperation='lighter';
  for(const l of P.L){const lx=(l.x-sx)/S*128,ly=l.y/S*128,rr=l.r/S*128;if(lx<-rr||lx>128+rr)continue;const g=x.createRadialGradient(lx,ly,0,lx,ly,rr);g.addColorStop(0,`rgba(${rgb(l.c)},${l.a})`);g.addColorStop(1,`rgba(${rgb(l.c)},0)`);x.fillStyle=g;x.fillRect(lx-rr,ly-rr,rr*2,rr*2)}
  try{return DGT[d]=c.toDataURL('image/jpeg',.85)}catch(e){return''}}
@@ -2277,8 +2278,34 @@ function drawPB(d,cx){const P=PB[d]||pbMake(d);if(!P)return false;
   add(()=>{for(const l of P.L)if(l.l===li)for(let x=l.x-off;x<LW+l.r;x+=PBT){if(x<-l.r)continue;const k=l.fl?1+.12*Math.sin(frame*.25+l.x)+.06*Math.sin(frame*.61+l.y):1;gl(x,l.y,l.r*k,l.c,l.a)}})});
  const vg=ctx.createLinearGradient(0,PBH-40,0,PBH);vg.addColorStop(0,'rgba(8,5,12,0)');vg.addColorStop(1,'rgba(8,5,12,.45)');ctx.fillStyle=vg;ctx.fillRect(0,PBH-40,LW,40);return true}
 
+/* ---- 렌더 배경 3겹(먼 하늘 / 중경 / 바닥+소품). 못 받으면 아래의 코드 배경으로 대신 그린다 ---- */
+const BGA={},BGK=['mine','grave','fort','abyss','tower','snow','forest','desert','void'],BGQ=[],BGLT=/*BGLT*/{}/*BGLT*/;
+function bgLoad(d,cb){let B=BGA[d];if(!BGK.includes(d))return null;if(!B){B=BGA[d]={n:0,bad:0,im:{}};for(const k of['far','mid','gnd']){const im=new Image();let tr=0;im.decoding='async';
+   im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{B.n++;B.im[k]=im;B.t0=performance.now()})};
+   im.onerror=()=>{if(tr++<2)setTimeout(()=>{im.src='sprites/bg_'+d+'_'+k+'.webp?r='+tr},900*tr);else B.bad=1};im.src='sprites/bg_'+d+'_'+k+'.webp'}}
+ const i=BGQ.indexOf(d);if(i>=0)BGQ.splice(i,1);BGQ.push(d);while(BGQ.length>3)delete BGA[BGQ.shift()];return B}
+const BGW=1024,BGY=LH-260;
+function bgStrip(im,off,y,h){const q=SC*DPR,o=((off%BGW)+BGW)%BGW;for(let x=-o;x<LW;x+=BGW)ctx.drawImage(im,Math.round(x*q)/q,y,BGW+1/q,h)}
+function drawBA(d,cx){const B=BGA[d]||bgLoad(d);if(!B||B.bad)return false;if(B.n<3){const T=THEMES.find(t=>t.deco===d);ctx.fillStyle=T.sky[1];ctx.fillRect(0,0,LW,LH);ctx.fillStyle=T.fl[1];ctx.fillRect(0,FT,LW,LH-FT);return true}
+ const rm=(run&&run.room||0)*337,o0=cx*.1+rm*.5,o1=cx*.35+rm,o2=cx+rm*0;
+ bgStrip(B.im.far,o0,0,222);bgLive(d,0,cx);bgStrip(B.im.mid,o1,0,222);bgLive(d,1,cx);bgStrip(B.im.gnd,o2,BGY,260);bgLive(d,2,cx);
+ const L=BGLT[d];if(L)add(()=>{for(const l of L){const off=l.l==='mid'?o1:o2,w=((l.x-off)%BGW+BGW)%BGW;for(const x of[w,w-BGW])if(x>-l.r&&x<LW+l.r){const k=l.fl?.88+.1*Math.sin(frame*.23+l.x)+.06*Math.sin(frame*.57+l.y):1;gl(x,l.y,l.r*k,l.c,l.a*k)}}});
+ const nw=performance.now()-B.t0;if(nw<450){ctx.globalAlpha=1-nw/450;ctx.fillStyle='#08050c';ctx.fillRect(0,0,LW,LH);ctx.globalAlpha=1}
+ return true}
+/* 배경 속 움직임: 안개, 빛줄기, 오로라, 용암 숨결, 소용돌이 */
+let SFT=null;function softStrip(){if(SFT)return SFT;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');for(let i=0;i<26;i++){const px=20+hash(i)*216,py=20+hash(i+40)*24,r=16+hash(i+80)*20,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,64)}return SFT=c}
+const SFC={};function softTint(c){if(SFC[c])return SFC[c];const s=softStrip(),o=document.createElement('canvas');o.width=256;o.height=64;const x=o.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,256,64);return SFC[c]=o}
+let RAYC={};function rayTint(c){if(RAYC[c])return RAYC[c];const o=document.createElement('canvas');o.width=128;o.height=220;const x=o.getContext('2d'),g=x.createLinearGradient(0,0,0,220);g.addColorStop(0,`rgba(${rgb(c)},.55)`);g.addColorStop(1,`rgba(${rgb(c)},0)`);x.fillStyle=g;for(let i=0;i<14;i++){x.globalAlpha=.09;const k=i*2.2;x.beginPath();x.moveTo(10+k*.4,0);x.lineTo(34-k*.4,0);x.lineTo(118-k,220);x.lineTo(56+k,220);x.fill()}return RAYC[c]=o}
+const BFOG={mine:['#d8a060',.16],grave:['#a9b8ff',.34],fort:['#ff9a60',.2],abyss:['#ff6a3a',.22],tower:['#b48cff',.22],snow:['#cfe6ff',.3],forest:['#9dffb0',.26],desert:['#ffcf8a',.2],void:['#a86bff',.28]};
+const BRAY={mine:'#ffcf8a',tower:'#c9a8ff',forest:'#bfffa8',desert:'#ffe0a0'};
+function bgLive(d,l,cx){if(LOWFX&&l!==1)return;const F=BFOG[d];
+ if(l===0&&d==='snow')add(()=>{const c=['#4fe0b0','#6fb0ff','#b48cff'];for(let k=0;k<3;k++){ctx.globalAlpha=.16;const im=rayTint(c[k]);for(let i=0;i<7;i++){const x=((i*170+k*60-cx*.06)%(LW+300)+LW+300)%(LW+300)-150;ctx.globalAlpha=.1+.08*Math.sin(frame*.012+i*1.7+k);ctx.drawImage(im,x+Math.sin(frame*.007+i+k)*24,8+k*8,150,110)}}ctx.globalAlpha=1});
+ if(l===1&&F){const im=softTint(F[0]);ctx.save();for(let i=0;i<4;i++){const sp=LW+520,x=((i*330-cx*.55+frame*(.12+i*.05))%sp+sp)%sp-400;ctx.globalAlpha=F[1]*(.75+.25*Math.sin(frame*.01+i));ctx.drawImage(im,x,FT-58-(i%2)*16,400,76)}ctx.restore();
+  if(BRAY[d]&&!LOWFX)add(()=>{const q=rayTint(BRAY[d]);for(let i=0;i<4;i++){const sp=LW+360,x=((i*290-cx*.3)%sp+sp)%sp-180;ctx.globalAlpha=.3+.16*Math.sin(frame*.013+i*2.1);ctx.drawImage(q,x,0,170,FT+18)}ctx.globalAlpha=1})}
+ if(l===2&&d==='void')add(()=>{for(let i=0;i<4;i++){const x=((i*260-cx)%BGW+BGW)%BGW;gl(x,FT+30+hash(i+7)*90,26,'#a45cff',.12+.1*Math.sin(frame*.04+i*2))}});
+ if(l===2&&d==='abyss')add(()=>{for(let i=0;i<6;i++){const x=((i*173-cx)%BGW+BGW)%BGW;gl(x,FT+20+hash(i+31)*110,34,'#ff5a24',.1+.1*Math.sin(frame*.035+i*1.7))}})}
 function drawBG(th,cx){
- const T=THEMES[th],d=T.deco,W=LW,AC=rgb(T.acc);
+ const T=THEMES[th],d=T.deco,W=LW,AC=rgb(T.acc);if(drawBA(d,cx))return;
  const PBok=drawPB(d,cx);let g;
  if(!PBok){
 g=ctx.createLinearGradient(0,0,0,FT);g.addColorStop(0,T.sky[1]);g.addColorStop(1,T.sky[0]);ctx.fillStyle=g;ctx.fillRect(0,0,W,FT+2);
