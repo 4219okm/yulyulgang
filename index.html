@@ -1213,7 +1213,7 @@ const rdH=()=>ET[rdBoss()].hp*mOfLv(save.lv);
 const rdTier=dm=>{const H=run&&run.rdH||rdH();let k=0;while(k<RDU.length&&dm>=RDU[k]*H)k++;return k};
 const rwTx=rw=>rwS(rw).map(([k,n])=>(RWN2[k]||k)+' '+n.toLocaleString()).join(' + ');
 function raidDg(){const d=rdDg();return{n:'주간 레이드',raid:1,th:d.th,req:save.lv,m:mOfLv(save.lv),col:'#ff5a8a',rooms:[[]]}}
-function raidEnd(why){if(run.done)return;run.done=true;setMusic(null);setTimeout(()=>sfx('clear'),450);const b=run.rdB,dm=Math.round(run.rdD||0),tier=rdTier(dm),G=RG(),was=G.got,out=[];
+function raidEnd(why){if(run.done)return;sweepDrops();run.done=true;setMusic(null);setTimeout(()=>sfx('clear'),450);const b=run.rdB,dm=Math.round(run.rdD||0),tier=rdTier(dm),G=RG(),was=G.got,out=[];
  G.best=Math.max(G.best,dm);for(let k=was;k<tier;k++){for(const[q,n]of rwS(RDR[k])){save[q]=(save[q]||0)+n;if(q==='gold')run.gold+=n}out.push(`<span style="color:#ffd76a">${k+1}단계 · ${rwTx(RDR[k])}</span>`)}G.got=Math.max(was,tier);
  save.st.raid=(save.st.raid|0)+1;mprog('raid');track('raid_end',{tier,dm,lv:save.lv,why});persist();
  $('rTitle').textContent=why==='kill'?'레이드 · 보스 격파!':why==='wipe'?'레이드 · 전멸':'레이드 종료';$('rAgain').style.display=rdLeft()>0?'':'none';
@@ -1221,7 +1221,7 @@ function raidEnd(why){if(run.done)return;run.done=true;setMusic(null);setTimeout
  const nx=tier<RDU.length?`${tier+1}단계까지 ${Math.max(0,Math.round(RDU[tier]*run.rdH-dm)).toLocaleString()}`:'모든 단계 달성!';
  const rows=[['보스',b?b.T.n:'-'],['피해량',dm.toLocaleString()],['이번 주 최고',G.best.toLocaleString()+` (${rdTier(G.best)}단계)`],['다음 단계',nx],['남은 도전',`오늘 ${rdLeft()}/${RD_MAX}회`],['획득 골드',run.gold+' G']];
  $('rRows').innerHTML=rows.map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('')+(tier>was?'':`<span style="grid-column:1/-1;text-align:center;color:#a99bb6">새로 달성한 단계가 없어요 · 강해지면 더 높은 단계에 도전하세요</span>`);
- $('rLoot').innerHTML=out.join('')+(run.shd?`<span style="color:#ff9df5">◆ 영웅의 증표 +${run.shd}</span>`:'');$('ovRes').classList.remove('hide');paused=true;stopAgain()}
+ $('rLoot').innerHTML=out.join('')+(run.shd?`<span style="color:#ff9df5">◆ 영웅의 증표 +${run.shd}</span>`:'')+(run.stone?`<span style="color:#d9b8ff">강화석 +${run.stone}</span>`:'')+run.loot.slice(-10).map(it=>`<span style="color:${RC[it.r]}">${RN[it.r]} ${itemName(it)}</span>`).join('');$('ovRes').classList.remove('hide');paused=true;stopAgain()}
 function raidUpd(){const b=run.rdB;if(!b||run.done)return;const dm=Math.min(b.max,b.max-Math.max(0,b.hp));if(dm>(run.rdD||0)){const k0=rdTier(run.rdD||0);run.rdD=dm;const k1=rdTier(dm);if(k1>k0){sfx('lv');pmsg={t:0,txt:`${k1}단계 달성!`,sub:k1<RDU.length?`다음 ${k1+1}단계까지 ${Math.round(RDU[k1]*run.rdH-dm).toLocaleString()}`:'최고 단계!',c:'#ffd76a'}}}
  const left=RDT-(run.t-run.rt0);if(left<=0&&!cleared)raidEnd('time')}
 function stageDg(N){const t=stT(N),D=DG[t];return{n:D.n,stage:1,th:D.th,req:stReq(N),m:stM(N),col:D.col,rooms:[[]]}}
