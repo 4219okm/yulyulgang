@@ -365,6 +365,8 @@ h4{margin:14px 0 6px;font-size:15px}
 .rp{font-style:normal;color:var(--rc);letter-spacing:-1px;margin-right:3px;font-size:11px}.rp s{text-decoration:none;color:#ffffff22}.rpl .rp{font-size:15px}.rpl{margin:-2px 0 4px}.it.lgd b{color:#ffe36a!important;text-shadow:0 0 8px #ffbf2a,0 0 2px #fff6}.it.lgd{box-shadow:0 0 0 1px #ffd34a66,0 0 14px #ffbf2a33}
 .bkp{margin:14px 0 4px;padding:12px;border-radius:14px;background:#0004;border:1px solid #ffffff14;text-align:left}.bkp>b{display:block;font-size:15px;margin-bottom:4px}.bkp>small{display:block;color:var(--dim);font-size:12px;line-height:1.5}.bkp .row{display:flex;gap:8px;margin:10px 0 6px}.bkp .row .btn{flex:1;margin:0}.bkp>.btn{width:100%;margin:4px 0 0}.bkp .ver{margin:8px 0 0;font-size:11px;color:var(--dim);text-align:center}
 #ovSv textarea{width:100%;height:120px;border-radius:10px;border:1px solid #ffffff33;background:#0006;color:#eee;font:12px/1.4 monospace;padding:8px;box-sizing:border-box;word-break:break-all}#ovSv p{font-size:13px;line-height:1.5;color:var(--dim)}
+#ovSv textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto}/* 아이폰에서 붙여넣기 */
+html,body{overscroll-behavior:none}.sheet,.card{overscroll-behavior:contain}/* 당겨서 새로고침 방지 */
 body.tch .kbh{display:none}
 </style>
 </head>
@@ -2033,7 +2035,7 @@ const VER='1.0.0';
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
  const hs=j=>{let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;return(h>>>0).toString(36)};
  const code=()=>{persist();const j=JSON.stringify(save);return'YYG1.'+btoa(unescape(encodeURIComponent(j)))+'.'+hs(j)};
- let svMode='';const open=(m)=>{svMode=m;const A=$('svA');$('svOk').classList.toggle('hide',m==='err');
+ let svMode='';const open=(m)=>{svMode=m;delete $('svOk').dataset.arm;/* 전에 눌러 둔 '정말 복원' 확인이 남지 않게 */const A=$('svA');$('svOk').classList.toggle('hide',m==='err');
   if(m==='exp'){$('svT').textContent='저장 코드';$('svP').textContent='아래 코드 전체를 복사해 안전한 곳에 보관하세요. 새 기기에서 「저장 코드로 복원」에 붙여 넣으면 이어서 할 수 있어요.';A.value=code();A.readOnly=true;$('svOk').textContent='코드 복사하기'}
   else if(m==='imp'){$('svT').textContent='저장 코드로 복원';$('svP').textContent='복사해 둔 저장 코드를 붙여 넣으세요. 지금 기기의 진행 기록은 코드의 기록으로 바뀌어요.';A.value='';A.readOnly=false;$('svOk').textContent='복원하기'}
   else{$('svT').textContent='오류 기록';$('svP').textContent='문제가 생겼을 때 이 화면을 캡처해서 보내 주시면 고치는 데 큰 도움이 돼요. (버전 '+VER+')';let a=[];try{a=JSON.parse(localStorage.getItem(ERK)||'[]')}catch(_){}A.value=a.length?a.reverse().join('\n'):'기록된 오류가 없어요';A.readOnly=true}
@@ -2041,7 +2043,7 @@ const VER='1.0.0';
  $('tVer').textContent='율율갱의 결의 v'+VER;
  $('bExp').onclick=()=>open('exp');$('bImp').onclick=()=>open('imp');$('bErr').onclick=()=>open('err');$('svX').onclick=()=>$('ovSv').classList.add('hide');
  $('svOk').onclick=()=>{const A=$('svA');
-  if(svMode==='exp'){A.select();A.setSelectionRange(0,A.value.length);const ok=()=>toast('저장 코드를 복사했어요');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(A.value).then(ok):Promise.reject()).catch(()=>{try{document.execCommand('copy');ok()}catch(_){toast('코드를 길게 눌러 직접 복사해 주세요')}});return}
+  if(svMode==='exp'){A.select();A.setSelectionRange(0,A.value.length);const ok=()=>toast('저장 코드를 복사했어요');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(A.value).then(ok):Promise.reject()).catch(()=>{try{if(!document.execCommand('copy'))throw 0;ok()}catch(_){toast('코드를 길게 눌러 직접 복사해 주세요')}});return}
   const m=/^YYG1\.([A-Za-z0-9+/=]+)\.([0-9a-z]+)$/.exec(A.value.replace(/\s+/g,''));if(!m){toast('저장 코드 형식이 맞지 않아요');return}
   let j;try{j=decodeURIComponent(escape(atob(m[1])))}catch(_){toast('코드를 읽을 수 없어요');return}
   if(hs(j)!==m[2]){toast('코드가 일부 잘렸어요 · 전체를 다시 복사해 주세요');return}
