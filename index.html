@@ -663,6 +663,11 @@ function storyNext(){const q=SQ;if(!q)return;if(q.typ){clearInterval(q.iv);q.typ
 function storyEnd(){const q=SQ;if(!q)return;clearInterval(q.iv);clearTimeout(q.at);SQ=null;$('ovStory').classList.add('hide');q.done&&q.done()}
 $('ovStory').addEventListener('pointerdown',e=>{if(e.target.id==='stSkip')return;e.preventDefault();storyNext()});$('stSkip').addEventListener('click',storyEnd);
 addEventListener('keydown',e=>{if(SQ&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyZ'||e.code==='KeyJ')){e.preventDefault();e.stopImmediatePropagation();storyNext()}},true);
+/* 오입력 방지: 공격을 연타하던 손가락이 갑자기 뜬 팝업(버프·갈림길·부활·결과)을 고르거나, 이야기를 닫은 탭이 뒤쪽 버튼까지 누르는 것을 막는다 */
+let ovT=-9e9,dnT=-9e9,dnG=9e9,dnSQ=false;
+new MutationObserver(l=>{for(const m of l){const c=m.target.classList;if(c.contains('ov')&&!c.contains('hide')&&/(^| )hide( |$)/.test(m.oldValue||'')&&!/^(ovPause|ovSv|ovRb)$/.test(m.target.id))ovT=performance.now()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+addEventListener('pointerdown',()=>{const t=performance.now();dnG=t-dnT;dnT=t;dnSQ=!!SQ},true);
+addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const o=e.target.closest&&e.target.closest('.ov'),bad=(dnSQ&&!SQ&&!(o&&o.id==='ovStory'))||(o&&o.id!=='ovStory'&&!/^(ovPause|ovSv|ovRb)$/.test(o.id)&&(dnT<ovT+400||(dnG<300&&dnT<ovT+900)));dnSQ=false;if(bad){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* ================= tutorial ================= */
 const TUT=[{k:'move',t:'조이스틱(키보드: 방향키)으로 움직여 보세요',b:'joy'},{k:'atk',t:'공격 버튼(Z)을 눌러 3번 공격해 보세요',b:'atk'},{k:'jump',t:'점프 버튼(X)으로 뛰어올라 보세요',b:'jump'},
  {k:'skill',t:'스킬 버튼(A)으로 「어퍼 슬래시」를 써 보세요',b:'s0'},{k:'swap',t:'교대 버튼(C)으로 마법사로 바꿔 보세요',b:'swap'},{k:'go',t:'좋아요! 이제 고블린들을 모두 물리치세요!'}];if(TCH)for(const q of TUT)q.t=q.t.replace(/\((키보드: )?[^)]{1,6}\)/,'');
