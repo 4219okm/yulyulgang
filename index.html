@@ -1344,7 +1344,7 @@ function drawObj(o){if(o.dead)return;const x=o.x,y=o.y,I=OBJI[o.k];ctx.save();if
  if(o.k==='bones'){ctx.strokeStyle='#bfe3ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y-30,8,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-o.t/240));ctx.stroke()}
  if(o.k==='fount'&&!o.used){ctx.font='bold 11px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#120a14';ctx.strokeText('회복의 샘',x,y-58);ctx.fillStyle='#9fe8ff';ctx.fillText('회복의 샘',x,y-58)}ctx.restore()}
 let pathIv=null;
-function openPath(){paused=true;$('pathG').innerHTML=['elite','rest'].map(k=>{const T=RT[k];return`<button class="bfc pathc" data-path="${k}" style="--c:${T.c}"><i>${okI(RMI['door_'+k])?`<img src="${RMI['door_'+k].src}" alt="">`:k==='elite'?'⚔':'✚'}</i><b>${k==='elite'?'위험한 길':'안전한 길'}</b><span>${k==='elite'?'정예 몬스터와 싸워요<br>장비 확정 · 골드 +50%':'회복의 샘에서 쉬어 가요<br>보물 상자 2개'}</span></button>`}).join('');
+function openPath(){paused=true;$('pathG').innerHTML=['elite','rest'].map(k=>{const T=RT[k];return`<button class="bfc pathc" data-path="${k}" style="--c:${T.c}"><i>${okI(RMI['door_'+k])?`<img src="${RMI['door_'+k].src}" alt="">`:k==='elite'?'⚔':'✚'}</i><b>${k==='elite'?'위험한 길':'안전한 길'}</b><span>${k==='elite'?'정예 몬스터와 싸워요<br>장비 확정 · 골드 +50%<br>룬 하나 더':'회복의 샘에서 쉬어 가요<br>보물 상자 2개'}</span></button>`}).join('');
  $('ovPath').classList.remove('hide');sfx('lv');clearInterval(pathIv);
  if(save.auto){let n=4;const pick0=heroes.reduce((a,h)=>a+(h.st==='dead'?0:h.hp/h.S.maxHp),0)/heroes.length>.6?'elite':'rest';const u=()=>$('pathS').textContent=`자동 선택까지 ${n}초 · ${pick0==='elite'?'위험한 길':'안전한 길'}`;u();pathIv=setInterval(()=>{if(--n<=0){clearInterval(pathIv);takePath(pick0)}else u()},1000)}
  else $('pathS').textContent='어느 길로 갈까요? 보스 방 앞의 마지막 방이에요'}
@@ -1865,7 +1865,8 @@ function cbRoom(){run.cbC=0;run.ms=[];run.gf=[];run.zp=[];run.cl=[];HA=null;cons
    for(let i=Math.floor((stS(run.sN)-1)/5);i>0;i--)rnPut(rnBest(rnList(3)).k,1);run.pickT=40}}
  else if(!d.raid&&!d.tower&&run.room===0&&!cbNew())run.pickT=40}
 function cbClear(){const d=run.dg;if(d.raid||d.tower)return;if(d.stage){if(stS(run.sN)%5===0&&stS(run.sN)<STN&&!run.farm)cbOffer();return}
- if(run.room<d.rooms.length-1&&!(cbNew()&&run.room<1))run.pickT=55}
+ /* 갈림길을 고르는 방(두 번째)에서는 룬을 쉬고, 위험한 길을 이기면 하나 더 준다 */
+ const pw=!d.daily&&d.rooms.length>=4&&run.room===1;if(run.room<d.rooms.length-1&&!pw&&!(cbNew()&&run.room<1)){run.pickT=55;run.rnX=run.path==='elite'&&run.room===2?1:0}}
 
 /* ---- 입력 버퍼와 캔슬: 조금 일찍 눌러도 이어지게 ---- */
 function bufIn(h,I){const W=13*spdN();
@@ -1982,8 +1983,8 @@ const STYN=['','NICE!','GREAT!','AMAZING!','FANTASTIC!','LEGENDARY!'],STYT=[0,70
 function styAdd(k,h,e,aid){const S=run.sty;if(!S)return;let g=STYB[k]||(k[0]==='s'&&k.length===2?20:0);if(!g)return;
  if(aid){if(S.aid===aid){if((S.an=(S.an||0)+1)>5)return;g*=.12}else{S.aid=aid;S.an=0;let n=0;for(const q of S.h)if(q===k)n++;S.h.push(k);if(S.h.length>5)S.h.shift();g*=n===0?1:n===1?.5:.12;S.fr=n===0?1:0}}
  if(e&&e.z>10)g*=1.45;if(HA&&HA.cnt)g*=1.5;if(!isMan(h))g*=.55;S.v=Math.min(STYT[6],S.v+g);S.dl=40;
- let r=0;for(let i=1;i<6;i++)if(S.v>=STYT[i])r=i;if(r>S.rk){S.rk=r;S.mx=Math.max(S.mx,r);S.pop=12;if(!(S.pd&&S.pd[r]>run.t)){(S.pd=S.pd||{})[r]=run.t+600;const n=STYG[r],L=e||A(),gv=Math.max(5,Math.round(n*(1+run.m)*1.2));run.cm={t:0,n:combo,s:STYN[r],tx:'스타일 보너스 · 골드 + 결의'};
-   for(let i=0;i<5;i++)drops.push({k:'g',v:Math.max(1,Math.round(gv/5)),x:L.x,y:clamp(L.y+R(-10,10),FT,FB),z:L.z+20,vx:R(-3,3),vz:R(4,7),t:0});run.res=Math.min(100,run.res+3+r*2);sfx('coin');if(r>=2)tip('sty','여러 공격을 섞어 쓰면 스타일이 올라요. 높을수록 골드와 결의를 더 줘요',1)}}}
+ let r=0;for(let i=1;i<6;i++)if(S.v>=STYT[i])r=i;if(r>S.rk){S.rk=r;S.mx=Math.max(S.mx,r);S.pop=12;if(!(S.pd&&S.pd[r]>run.t)){(S.pd=S.pd||{})[r]=run.t+1100;const n=STYG[r],L=e||A(),gv=Math.max(5,Math.round(n*(1+run.m)*1.2));run.cm={t:0,n:combo,s:STYN[r],tx:'스타일 보너스 · 골드 + 결의'};
+   for(let i=0;i<5;i++)drops.push({k:'g',v:Math.max(1,Math.round(gv/5)),x:L.x,y:clamp(L.y+R(-10,10),FT,FB),z:L.z+20,vx:R(-3,3),vz:R(4,7),t:0});run.res=Math.min(100,run.res+3+r*2);sfx('coin');if(r>=2&&save.seen.tp_just)tip('sty','여러 공격을 섞어 쓰면 스타일이 올라요. 높을수록 골드와 결의를 더 줘요',1)}}}
 function styTick(){const S=run.sty;if(S.pop>0)S.pop--;if(S.dl>0){S.dl--;return}if(S.v<=0)return;S.v=Math.max(0,S.v-(cleared?.02:.1+S.v*.0011));if(S.rk&&S.v<STYT[S.rk]*.86)S.rk--}
 function cbHurt(h,d){if(h===A()&&run.sty){run.sty.v*=.62;run.sty.dl=0;while(run.sty.rk&&run.sty.v<STYT[run.sty.rk])run.sty.rk--}
  if(rf('blood')>=3&&h.hp>0&&h.hp<h.S.maxHp*.3&&!(h.bcd>0)){h.bcd=1200;h.bsv=240;fx.push({k:'ex',x:h.x,y:h.y,z:24,r:110,c:RNF.blood.c,l:26,m:26});rArea(h,h.x,h.y,130,3,{l:7,kb:6,stun:40});addTxt(h.x,h.y,h.z+90,'피의 각성!',RNF.blood.c,18);sfx('boom')}}
@@ -2050,7 +2051,7 @@ function cbKill(e,dir){e.kl=1;const h=HA&&HA.h||A();if(e.bh==='bomb'&&e.fz>0){e.
  if(rl('s1')){const n=2+(rf('star')>=2?1:0);for(let i=0;i<n;i++)msl(h,x,y,e.z+e.h*.5,1*lf('s1'))}
  if(rl('h3')&&e.max)for(const q of heroes)for(let i=0;i<5;i++)q.cds[i]=Math.max(0,q.cds[i]-20-15*rl('h3'));
  if(rf('blood')>=2)for(const q of heroes)if(q.st!=='dead')q.hp=Math.min(q.S.maxHp,q.hp+q.S.maxHp*.03);
- if(run.sty&&run.sty.rk>=3)coins(x,y,1,Math.max(1,e.T.g*(1+run.m*.8)*.12*(run.sty.rk-1)))}
+ if(run.sty&&run.sty.rk>=3)coins(x,y,1,Math.max(1,e.T.g*(1+run.m*.8)*.08*(run.sty.rk-1)))}
 function cbBlood(h,s){if(!rl('h2')||h.hp<h.S.maxHp*.16)return false;const c=Math.round(h.S.maxHp*.05);h.hp-=c;h.mp=s.mp;addTxt(h.x,h.y,h.z+70,'-'+c,RNF.blood.c,13);return true}
 /* 후보 뽑기: 가진 계열이 조금 더 잘 나와서 조합을 노릴 수 있다. 한 판에 8종까지만 모이고 그 뒤로는 가진 룬만 강해진다 */
 const RNMX=8;
@@ -2078,7 +2079,7 @@ function cbOffer(){if(!run||run.done||!run.rn||run.dg.raid)return false;if(run.r
   $('bfG').innerHTML=L.map((r,i)=>{const C=ofCard(r);return`<button class="bfc rn${C.set?' set':''}" data-of="${i}" style="--c:${C.c}"><i><img src="${C.u}" alt=""></i><b>${C.n}</b><span>${C.d}</span><em>${C.em}</em></button>`}).join('');$('ovBuff').classList.remove('hide')}
  else{rnS.innerHTML='<b>룬을 골라 보세요 · 그냥 두면 자동으로 골라요</b><div class="r">'+L.map((r,i)=>{const C=ofCard(r);return`<button data-of="${i}" class="${i===best?'on':''}" style="--c:${C.c}"><img src="${C.u}" alt=""><span><b>${C.n}</b><small>${C.set?C.em:C.d}</small></span></button>`}).join('')+'</div><div class="t"><i></i></div>';rnS.classList.remove('hide')}
  sfx('lv');tipDone('rune');return true}
-function ofTake(i){const q=run&&run.rq;if(!q)return;const r=q.L[i]||q.L[q.best]||q.L[0];run.rq=null;ofHide();if(q.md){$('ovBuff').classList.add('hide');paused=false}if(r.bf)takeBuff(r.bf,1);else rnPut(r.k)}
+function ofTake(i){const q=run&&run.rq;if(!q)return;const r=q.L[i]||q.L[q.best]||q.L[0];run.rq=null;ofHide();if(q.md){$('ovBuff').classList.add('hide');paused=false}if(r.bf)takeBuff(r.bf,1);else rnPut(r.k);if(run.rnX){run.rnX=0;run.pickT=30}}
 $('bfG').addEventListener('click',e=>{const b=e.target.closest('[data-of]');if(b)ofTake(+b.dataset.of)});
 rnS.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-of]');if(b){e.preventDefault();e.stopPropagation();ofTake(+b.dataset.of)}});
 addEventListener('keydown',e=>{if(run&&run.rq&&/^Digit[123]$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();ofTake(+e.code[5]-1)}},true);
@@ -2091,9 +2092,9 @@ function cbResult(){if(!run||!run.sty)return;const S=run.sty,c=run.cs||{},L=rnRo
 /* ================= 적 행동: 몬스터마다 대응이 달라지게 ================= */
 const BH={goblin:['bomb',.3],skel:['guard',.5],archer:['snipe',.5],orc:['rush',.6],garcher:['snipe',.4],imp:['lob',.45],golem:['slam',.8],m_wolf:['rush',.5],m_yeti:['slam',.7],m_spirit:['heal',.5],m_shroom:['bomb',.6],m_vine:['lob',.7],m_fairy:['heal',.5],m_eye:['snipe',.5],m_cobra:['lob',.6],m_scorp:['rush',.6],m_vknight:['guard',.6],m_assn:['blink',.85],m_mummy:['slam',.35]};
 const BHC={heal:1,snipe:2,bomb:3,guard:3,lob:2,rush:3,slam:2,blink:2},BHK={rush:'#ffb347',snipe:'#ff6bd0',heal:'#7dff9a',lob:'#c9ff6a',slam:'#ff6b3d',blink:'#b78bff',bomb:'#ff5a3a',guard:'#a9c8ff'};
-const BHT={bomb:'깜빡이는 적은 곧 터져요! 멀리 피하거나 다른 적에게 날려 보세요',guard:'방패를 든 적은 앞에서 막아요. 뒤로 돌아가거나 스킬로 방패를 깨세요',rush:'주황색 길이 보이면 돌진이 와요. 위아래로 피하면 적이 비틀거려요',snipe:'분홍색 조준선이 굳어지면 쏴요. 위아래로 비켜 서세요',heal:'초록빛 적은 동료를 치료해요. 먼저 쓰러뜨리세요',lob:'바닥에 원이 생기면 그 자리를 벗어나세요',slam:'금빛 고리가 뜬 적은 스킬로 때리면 공격이 끊겨요',blink:'사라진 암살자는 등 뒤에서 나타나요. 구르기로 피하세요'};
+const BHT={bomb:'깜빡이는 적은 곧 터져요! 멀리 피하거나 다른 적에게 날려 보세요',guard:'방패를 든 적은 앞에서 막아요. 뒤로 돌아가거나 스킬로 방패를 깨세요',rush:'붉은 길이 보이면 돌진이 와요. 위아래로 피하면 적이 비틀거려요',snipe:'분홍색 조준선이 굳어지면 쏴요. 위아래로 비켜 서세요',heal:'초록빛 적은 동료를 치료해요. 먼저 쓰러뜨리세요',lob:'바닥에 원이 생기면 그 자리를 벗어나세요',slam:'금빛 고리가 뜬 적은 스킬로 때리면 공격이 끊겨요',blink:'사라진 암살자는 등 뒤에서 나타나요. 구르기로 피하세요'};
 function cbEnemy(e){const b=BH[e.k];if(e.T.boss){e.bm=e.bm0=e.br=run.dg.raid?210:clamp(42+(run.th|0)*5,42,80);if(!run.dg.raid)e.hp=e.max=Math.round(e.max*(cbNew()?1.4:2.2));return e}
- if(!run.dg.raid&&!cbNew())e.hp=e.max=Math.round(e.max*1.12);
+ if(!run.dg.raid&&!cbNew())e.hp=e.max=Math.round(e.max*(1.12+(run.dg.tower?Math.min(.9,run.room*.025):0)));
  if(b&&!run.dg.raid&&!(cbNew()&&run.room<2)&&!(run.th===0&&!run.dg.tower&&run.room<1)&&Math.random()<b[1]){e.bh=b[0];e.bc=R(40,150)|0;if(e.bh==='guard')e.gd=4;if(e.bh==='bomb')e.T=Object.assign({},e.T,{spd:e.T.spd*1.4,n:e.T.n})}return e}
 function cbElite(e){e.bm=e.bm0=e.br=55}
 function bhTip(k){tip('b_'+k,BHT[k],1)}
@@ -2149,7 +2150,7 @@ function cbStep(){if(!run.rn)return;styTick();rnUpd();tipTick();if(cleared&&!run
 /* ---- 처음 겪을 때 한 번만 나오는 한 줄 안내. 한꺼번에 쏟아지지 않게 간격을 둔다 ---- */
 function tip(id,x,now){if(save.seen['tp_'+id]||!run.tq||run.tq.some(q=>q.id===id)||(run.tp&&run.tp.id===id))return;run.tq.push({id,x,f:run.t,now})}
 function tipDone(id){if(run.tp&&run.tp.id===id&&run.tp.t<run.tp.T-40)run.tp.t=Math.max(run.tp.t,run.tp.T-70)}
-function tipTick(){const T=run.tp;if(T){if(++T.t>T.T)run.tp=null}
+function tipTick(){if(run.tut){run.tpt=run.t+300;return}const T=run.tp;if(T){if(++T.t>T.T)run.tp=null}
  else if(run.tq.length&&run.t>run.tpt){const q=run.tq.shift();if(!(q.now&&run.t-q.f>200)){save.seen['tp_'+q.id]=1;run.tp={id:q.id,x:q.x,t:0,T:Math.round(290*(1+(spdN()-1)*.7))};run.tpt=run.t+(save.lv<5?1300:900);persist()}}
  if(run.t%20||cleared)return;const h=A();if(h.st==='dead')return;
  if(enemies.some(e=>!e.dead&&e.st==='wind'&&Math.abs(e.x-h.x)<90))tip('roll','적이 공격을 준비하면 구르기로 피해 보세요',1);
@@ -2173,7 +2174,7 @@ function bhGlyph(k,x,y){const c=BHK[k];ctx.save();ctx.translate(x,y);ctx.fillSty
  else if(k==='lob'){ctx.moveTo(0,-5);ctx.quadraticCurveTo(5,1.6,0,4.6);ctx.quadraticCurveTo(-5,1.6,0,-5);ctx.fill()}
  else{ctx.moveTo(0,-5);ctx.lineTo(1.8,2);ctx.lineTo(0,5);ctx.lineTo(-1.8,2);ctx.fill();ctx.fillRect(-3.4,1.4,6.8,1.2)}ctx.restore()}
 function cbDrawE(e){if(e.dead||!run.rn)return;const sy=e.y-e.z,s=e.T.sc||1;
- if(e.bh&&!e.el){const up=e.T.fly?e.h+18:e.h+(e.hp<e.max?20:12);bhGlyph(e.bh,e.x,sy-up)}
+ if(e.bh&&!e.el){const up=e.T.fly?e.h+3:e.h+(e.hp<e.max?20:12);bhGlyph(e.bh,e.x,sy-up)}
  if(e.bh==='guard'&&e.gd>0&&(e.st==='idle')&&!(e.z>4)){const x=e.x+e.dir*17*s,y=sy-26*s,k=s*(1+(e.gf||0)*.02);ctx.save();ctx.translate(x,y);ctx.scale(e.dir*k*.72,k);const g=ctx.createLinearGradient(-12,-18,12,18);g.addColorStop(0,'#f2f7ff');g.addColorStop(.45,'#7f97bd');g.addColorStop(1,'#39486a');ctx.beginPath();ctx.moveTo(-13,-17);ctx.quadraticCurveTo(0,-22,13,-17);ctx.lineTo(12,4);ctx.quadraticCurveTo(8,16,0,22);ctx.quadraticCurveTo(-8,16,-12,4);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#ffe2a0';ctx.stroke();ctx.fillStyle='#ffe2a0';ctx.fillRect(-1.4,-14,2.8,28);ctx.fillRect(-9,-4,18,2.8);
   if(e.gd<2.7){ctx.strokeStyle='#1a1220';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-8,-16);ctx.lineTo(-2,-6);ctx.lineTo(-7,2);if(e.gd<1.5){ctx.moveTo(11,-8);ctx.lineTo(3,0);ctx.lineTo(7,9);ctx.lineTo(0,14)}ctx.stroke()}ctx.restore();if(e.gf>0)add(()=>gl(x,y,26*s,'#cfe0ff',e.gf/10))}
  if(e.fz>0){const k=1-e.fz/e.fzm,b=Math.sin(e.fz*(.35+k*.7))>0;if(b)add(()=>gl(e.x,sy-e.h*.45,e.h*.8,'#ff3b1a',.75));ctx.save();ctx.strokeStyle=b?'#fff':'#ff5a3a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,sy-e.h-24,9,-Math.PI/2,-Math.PI/2+6.283*(1-k));ctx.stroke();ctx.restore()}
