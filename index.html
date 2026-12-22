@@ -2279,7 +2279,7 @@ function drawPB(d,cx){const P=PB[d]||pbMake(d);if(!P)return false;
  const vg=ctx.createLinearGradient(0,PBH-40,0,PBH);vg.addColorStop(0,'rgba(8,5,12,0)');vg.addColorStop(1,'rgba(8,5,12,.45)');ctx.fillStyle=vg;ctx.fillRect(0,PBH-40,LW,40);return true}
 
 /* ---- 렌더 배경 3겹(먼 하늘 / 중경 / 바닥+소품). 못 받으면 아래의 코드 배경으로 대신 그린다 ---- */
-const BGA={},BGK=['mine','grave','fort','abyss','tower','snow','forest','desert','void'],BGQ=[],BGLT=/*BGLT*/{}/*BGLT*/;
+const BGA={},BGK=['mine','grave','fort','abyss','tower','snow','forest','desert','void'],BGQ=[],BGLT=/*BGLT*/{"grave":[{"l":"gnd","x":92,"y":122,"r":46,"c":"#ffb060","a":0.6,"fl":true},{"l":"gnd","x":152,"y":119,"r":46,"c":"#ffb060","a":0.6,"fl":true},{"l":"gnd","x":122,"y":225,"r":110,"c":"#ff8a3a","a":0.16,"fl":true},{"l":"mid","x":722,"y":146,"r":60,"c":"#ffb84a","a":0.35},{"l":"mid","x":653,"y":95,"r":24,"c":"#ffb84a","a":0.4}]}/*BGLT*/;
 function bgLoad(d,cb){let B=BGA[d];if(!BGK.includes(d))return null;if(!B){B=BGA[d]={n:0,bad:0,im:{}};for(const k of['far','mid','gnd']){const im=new Image();let tr=0;im.decoding='async';
    im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{B.n++;B.im[k]=im;B.t0=performance.now()})};
    im.onerror=()=>{if(tr++<2)setTimeout(()=>{im.src='sprites/bg_'+d+'_'+k+'.webp?r='+tr},900*tr);else B.bad=1};im.src='sprites/bg_'+d+'_'+k+'.webp'}}
