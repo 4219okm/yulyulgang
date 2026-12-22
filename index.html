@@ -2727,7 +2727,7 @@ addEventListener('resize',resize);addEventListener('orientationchange',()=>{setT
 let last=0,acc=0;
 let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(100,ts-last||16);last=ts;if(mode==='game'&&!paused){FPSA=FPSA*.97+dt*.03;if(!LOWFX&&FPSA>26){LOWFX=1;FXMAX=220}else if(LOWFX&&FPSA<19){LOWFX=0;FXMAX=420}}
  ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
- if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}drawWorld();drawHUD();updBtns()}
+ if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP&&!paused&&mode==='game'){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}const fn=fx.length;drawWorld();if(paused&&fx.length>fn)fx.length=fn;drawHUD();updBtns()}
  else{frame++;drawTown()}}
 requestAnimationFrame(loop);
 const ICO={},SKI={sword:['upper','dash','wave','spin','awkS'],mage:['fire','ice','bolt','meteor','snow']};SKI.archer=['ar0','ar1','ar2','ar3','ar4'];for(const c in XH)SKI[c]=[0,1,2,3,4].map(i=>XH[c].p+i);
