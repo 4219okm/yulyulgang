@@ -1755,7 +1755,7 @@ const TXO=[[0,0],[1,.45],[-1,.45],[0,1],[1.1,1.3],[-1.1,1.3],[0,1.9],[1.2,2.1],[
 function txW(f){const n=String(f.v).length;return f.dn?n*f.s*(f.cr?.92:.78):n*f.s*(typeof f.v==='number'?.6:.86)}
 function txH(f){return f.dn?f.s*(f.cr?1.75:1.2):f.s*1.12}
 function txFit(f){const old=[];for(let i=fx.length-1,k=0;i>=0&&k<70;i--){const o=fx[i];if(o.k==='tx'&&o!==f){k++;if(o.m-o.l<30)old.push(o)}}
- const w=txW(f),h=txH(f),sd=Math.random()<.5?1:-1;if(mode==='game')f.x=clamp(f.x,cam+w/2+4,Math.max(cam+w/2+4,cam+LW-w/2-4));f.z=Math.min(f.z,f.y-(PORTG?96:84));const x1=f.x,z0=f.z;
+ const w=txW(f),h=txH(f),sd=Math.random()<.5?1:-1;if(mode==='game')f.x=clamp(f.x,cam+w/2+4,Math.max(cam+w/2+4,cam+LW-w/2-4));f.z=Math.min(f.z,f.y-(PORTG?Math.max(96,HTOP+72):84));const x1=f.x,z0=f.z;
  for(const[ox,oz]of TXO){f.x=x1+ox*sd*(w*.5+10);f.z=z0+oz*h;const Y=f.y-f.z;if(!old.some(o=>Math.abs(o.x-f.x)<(w+txW(o))*.42&&Y-h<o.y-o.z&&Y>o.y-o.z-txH(o)))return}
  f.x=x1+R(-w*.4,w*.4);f.z=z0+R(0,h);for(const o of old)if(Math.abs(o.x-f.x)<w*.8&&o.l>10)o.l=10}
 // 동료의 자잘한 피해는 방금 뜬 숫자에 더해서 개수를 줄인다
@@ -2993,7 +2993,7 @@ const CRB=[...Array(18)].map((_,i)=>i%2?.52:1-((i*7)%5)*.07);
 function drawBurst(r,a,c){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<18;i++){const t=i/18*6.2832-.2,q=r*CRB[i];ctx.lineTo(Math.cos(t)*q*1.35,Math.sin(t)*q*.8)}ctx.fill()}
 const CBOT={y:0,f:-9};/* 가운데 띠가 차지한 아래쪽 끝: 월드 글자가 겹치지 않게 피한다 */
 function drawTxt(f,a){const age=f.m-f.l;if(f.dn&&DGI){drawDmgNum(f,a);return}
- const pop=RMO.matches?1:f.cr||f.bg?(age<8?1+(8-age)/8*.8:1):age<6?1+(6-age)/6*.5:1;ctx.save();ctx.translate(f.x,f.bg&&frame-CBOT.f<3?Math.max(f.y-f.z,CBOT.y+f.s*1.15):f.y-f.z);if(f.cr)ctx.rotate(-.08);ctx.scale(pop,pop);ctx.globalAlpha=Math.min(1,a*2.4);ctx.textAlign='center';
+ const pop=RMO.matches?1:f.cr||f.bg?(age<8?1+(8-age)/8*.8:1):age<6?1+(6-age)/6*.5:1;ctx.save();ctx.translate(f.x,f.bg?Math.max(f.y-f.z,frame-CBOT.f<3?CBOT.y+f.s*1.15:HTOP+76):f.y-f.z);if(f.cr)ctx.rotate(-.08);ctx.scale(pop,pop);ctx.globalAlpha=Math.min(1,a*2.4);ctx.textAlign='center';
  if(f.cr){txt(String(f.v),0,0,f.s,vgr(-f.s,0,'#fff6c8','#ff9a2a'));txt('CRITICAL',0,-f.s+1,11,'#ffd34a',{w:3})}
  else if(f.bg)txt(f.v,0,0,f.s,vgr(-f.s,2,'#ffffff',f.c),{w:f.s*.24});else txt(String(f.v),0,0,f.s,f.c,{w:4});
  ctx.restore()}
@@ -3067,13 +3067,13 @@ function drawCenter(bot){const y=PORTG?Math.max(bot+30,HTOP+72):Math.max(bot+24,
 function ultPort(a,b,t,e,k){const P=(c,top,p)=>{const m=LH*.5,col=CLS[c].ic,im=CUTI[c]||PORT[c]||softFace(c),dx=(top?-1:1)*LW*1.1*(1-p);ctx.save();ctx.translate(dx,0);ctx.beginPath();if(top){ctx.moveTo(0,0);ctx.lineTo(LW,0);ctx.lineTo(LW,m-26);ctx.lineTo(0,m+26)}else{ctx.moveTo(0,m+26);ctx.lineTo(LW,m-26);ctx.lineTo(LW,LH);ctx.lineTo(0,LH)}ctx.closePath();
   const g=ctx.createLinearGradient(0,top?0:m,0,top?m:LH);g.addColorStop(0,shade(col,-.45));g.addColorStop(1,'#0a0610');ctx.fillStyle=g;ctx.fill();ctx.save();ctx.clip();const cy=top?LH*.27:LH*.76,cx=LW*(top?.42:.56);add(()=>gl(cx,cy,LH*.5,col,.5));if(im){const H=LH*(CUTI[c]?.92:.8),W=H*im.width/im.height;ctx.imageSmoothingQuality='high';ctx.drawImage(im,cx-W/2+(top?1:-1)*t*.5,cy-H*(CUTI[c]?.44:.36),W,H)}ctx.restore();ctx.restore()};
  P(a,true,e(t/12));P(b,false,e((t-4)/12));const w=LW*Math.min(1,t/10);add(()=>{ctx.globalAlpha=k;ctx.strokeStyle='#ffe27a';ctx.lineWidth=5+Math.sin(t*.6)*2;ctx.beginPath();ctx.moveTo(0,LH*.5+26);ctx.lineTo(w,LH*.5+26-52*w/LW);ctx.stroke()})}
-function bossIntro(B){const t=B.t,a=t<8?t/8:t>100?Math.max(0,(120-t)/20):1,sl=RMO.matches?1:1-Math.pow(1-Math.min(1,t/10),3),y0=PORTG?HTOP+128:138;ctx.save();ctx.globalAlpha=a;
+function bossIntro(B){const t=B.t,a=t<8?t/8:t>100?Math.max(0,(120-t)/20):1,sl=RMO.matches?1:1-Math.pow(1-Math.min(1,t/10),3),y0=PORTG?HTOP+128:138;CBOT.f=frame;CBOT.y=y0+34;ctx.save();ctx.globalAlpha=a;
  ctx.fillStyle='rgba(10,4,8,.86)';ctx.beginPath();ctx.moveTo(-40+LW*(1-sl),y0-30);ctx.lineTo(LW+40,y0-38);ctx.lineTo(LW+40,y0+24);ctx.lineTo(-40+LW*(1-sl),y0+32);ctx.fill();
  const g0=ctx.createLinearGradient(0,0,LW,0);g0.addColorStop(0,'rgba(0,0,0,0)');g0.addColorStop(.5,B.c);g0.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g0;ctx.fillRect(LW*(1-sl),y0+28,LW,3);ctx.fillRect(LW*(1-sl),y0-35,LW,2);ctx.textAlign='center';
  const im=RMI.elite,px=fitPx(B.n,36,LW-90);ctx.font=px+'px "Black Han Sans",sans-serif';txt('보스 등장',LW/2+(1-sl)*200,y0-13,14,'#ffb3a0',{w:3});txt(B.n,LW/2+(1-sl)*260,y0+20,px,vgr(y0-10,y0+22,'#ffffff',B.c),{w:7});if(okI(im)&&LW>430)for(const s of[-1,1])ctx.drawImage(im,LW/2+s*(Math.min(LW*.36,190))-19,y0-22,38,38);ctx.restore()}
 /* 체력이 낮으면 가장자리가 붉게 뛴다 */
 let LVG=null;function drawLowHp(){const h=A();if(!h||h.st==='dead'||h.hp/h.S.maxHp>=.3||run.done)return;if(!LVG){LVG=document.createElement('canvas');LVG.width=128;LVG.height=64;const x=LVG.getContext('2d');x.scale(2,1);const g=x.createRadialGradient(32,32,23,32,32,46);g.addColorStop(0,'rgba(200,0,24,0)');g.addColorStop(.45,'rgba(200,0,24,.22)');g.addColorStop(1,'rgba(200,0,24,.95)');x.fillStyle=g;x.fillRect(0,0,64,64)}
- ctx.globalAlpha=RMO.matches?.5:.5+.28*Math.sin(frame*.11);ctx.drawImage(LVG,-HL,0,LW+HL+HR,LH);ctx.globalAlpha=1}
+ ctx.globalAlpha=(PORTG?.72:1)*(RMO.matches?.5:.5+.28*Math.sin(frame*.11));ctx.drawImage(LVG,-HL,0,LW+HL+HR,LH);ctx.globalAlpha=1}
 function drawHUD0(){const G=hudGeo();drawLowHp();
  if(!(run.ult&&run.ult.t<82)&&!run.cut){const bot=drawTopInfo(G),mid=drawCenter(bot);if(run.cm&&PORTG&&mid&&run.cm.t<20)run.cm.t=Math.max(0,run.cm.t-1);drawCombo(G,bot,mid)}
  if(JU.fl>0&&!run.cut){ctx.fillStyle=`rgba(255,240,200,${JU.fl*.028})`;ctx.fillRect(-HL,0,LW+HL+HR,LH)}
