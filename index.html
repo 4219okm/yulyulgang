@@ -631,7 +631,9 @@ const itemById=id=>save.items.find(i=>i.id===id);
 for(const c of CK){save.eq[c]=save.eq[c]||{};if(!save.eq[c].w||!itemById(save.eq[c].w)){const it=newItem('w',c,0,1,c==='sword'?Math.min(15,old.wep||0):0);save.items.push(it);save.eq[c].w=it.id}}
 
 save.v=2;delete save.wep;
-function persist(){if(window.__noSave)return;save.ls=offHold||Date.now();try{checkAch()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function persist(){if(window.__noSave)return;save.ls=offHold||Date.now();try{checkAch()}catch(e){}const j=JSON.stringify(save);try{localStorage.setItem(KEY,j)}catch(e){saveFail(j)}}
+/* 저장 실패: 덜 중요한 기록을 지우고 한 번 더 시도, 그래도 안 되면 한 번만 알려요 */
+function saveFail(j){try{localStorage.removeItem('yyg.an');localStorage.removeItem(KEY+'.bad');localStorage.setItem(KEY,j);return}catch(e){}if(window.__svWarn)return;window.__svWarn=1;setTimeout(()=>{toast('이 브라우저에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,6000)},1500)}
 /* 깨졌거나 필드가 빠진 세이브를 열 수 있게 고쳐요. 정상 세이브의 값은 바꾸지 않아요 */
 function fixSave(){const S=save,isO=o=>!!o&&typeof o==='object'&&!Array.isArray(o),num=(v,d,a,b)=>{if(v===null||v===''||typeof v==='boolean')v=NaN;v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d},int=(v,d,a,b)=>Math.floor(num(v,d,a,b)),BIG=1e15;
  for(const k of['exp','gold','hpPot','mpPot','stone','guard','feather','tower'])S[k]=int(S[k],SAVE0[k],0,BIG);S.lv=int(S.lv,1,1,40);
