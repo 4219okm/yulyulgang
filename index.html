@@ -802,7 +802,9 @@ const RBP=[{k:'atk',n:'공격의 맹세',d:'모든 영웅 공격',u:5,ic:'⚔️
 const RB=()=>save.rb||(save.rb={n:0,pt:0,p:{}}),rbL=k=>RB().p[k]|0,rbF=k=>{const P=RBP.find(q=>q.k===k);return 1+rbL(k)*P.u/100};
 const rbCost=k=>1+Math.floor(rbL(k)/3);
 const rbGain=()=>Math.floor((SG().max-(SG().s0|0))/10)+Math.max(0,save.lv-25)+(save.lv>=40?5:0);
-const rbOk=()=>save.lv>=30&&rbGain()>=3;
+/* 환생할수록 이번 생에 돌파해야 하는 스테이지가 늘어난다 (Lv 30만 찍고 바로 환생하는 반복 방지) */
+const rbReq=()=>Math.min(200,RB().n*20),rbSt=()=>SG().max-(SG().s0|0);
+const rbOk=()=>save.lv>=30&&rbGain()>=3&&rbSt()>=rbReq();
 function rbUp(k){const P=RBP.find(q=>q.k===k),c=rbCost(k);if(!P||rbL(k)>=P.max||RB().pt<c)return;RB().pt-=c;RB().p[k]=rbL(k)+1;persist();sfx('lv');track('rb_up',{k,l:rbL(k)});showRb()}
 let rbArm=0;
 function doRb(){if(!rbOk())return;if(!rbArm){rbArm=1;showRb();return}rbArm=0;const g=rbGain(),R0=RB(),was={lv:save.lv,st:SG().max};
@@ -812,9 +814,9 @@ function doRb(){if(!rbOk())return;if(!rbArm){rbArm=1;showRb();return}rbArm=0;con
 function showRb(){const R0=RB(),g=rbGain(),ok=rbOk();
  $('rbBody').innerHTML=`<p class="note">레벨·스테이지·스킬 포인트가 처음으로 돌아가는 대신, <b style="color:#ffd76a">환생 포인트</b>로 영구 특성을 올려요. 장비·골드·영웅·별·던전 기록은 그대로예요.</p>
  <div class="rbs"><div><small>환생 횟수</small><b>${R0.n}회</b></div><div><small>보유 포인트</small><b style="color:#ffd76a">${R0.pt}</b></div><div><small>지금 환생하면</small><b style="color:#7fe8a0">+${g}</b></div></div>
- <p class="note" style="margin:4px 0 8px">포인트 = 최고 스테이지 ÷ 10 + (레벨 − 25) ${save.lv>=40?'+ 만렙 보너스 5':''} · 조건: Lv 30 이상, 포인트 3 이상</p>`+
+ <p class="note" style="margin:4px 0 8px">포인트 = 이번 생에 돌파한 스테이지 ÷ 10 + (레벨 − 25) ${save.lv>=40?'+ 만렙 보너스 5':''} · 조건: Lv 30 이상, ${rbReq()?`이번 생에 스테이지 ${rbReq()}개 돌파 (지금 ${rbSt()}개)`:'포인트 3 이상'}</p>`+
  RBP.map(P=>{const l=rbL(P.k),mx=l>=P.max,c=rbCost(P.k),can=!mx&&R0.pt>=c;return`<div class="hrow rbr"><i>${P.ic}</i><div><b>${P.n}</b> <span class="lvl">Lv ${l}/${P.max}</span><small>${P.d} ${P.lv?'Lv +'+l*P.u:'+'+l*P.u+'%'}${mx?'':` → ${P.lv?'Lv +'+(l+1)*P.u:'+'+(l+1)*P.u+'%'}`}</small></div><button class="btn sm${can?'':' alt'}" data-rbp="${P.k}" ${can?'':'disabled'}>${mx?'최대':'강화 '+c+'P'}</button></div>`}).join('')+rbMsHtml()+
- `<button class="btn${rbArm?' warn':''}" id="rbGo" ${ok?'':'disabled'}>${!ok?(save.lv<30?`Lv 30부터 환생할 수 있어요 (지금 Lv ${save.lv})`:'포인트가 3 이상이어야 해요'):rbArm?`정말 환생할까요? Lv ${1+rbL('start')*2}부터 다시 · 한 번 더 누르기`:`환생하기 (+${g} 포인트)`}</button>`;
+ `<button class="btn${rbArm?' warn':''}" id="rbGo" ${ok?'':'disabled'}>${!ok?(save.lv<30?`Lv 30부터 환생할 수 있어요 (지금 Lv ${save.lv})`:rbSt()<rbReq()?`스테이지를 ${rbReq()-rbSt()}개 더 돌파하면 환생할 수 있어요`:'포인트가 3 이상이어야 해요'):rbArm?`정말 환생할까요? Lv ${1+rbL('start')*2}부터 다시 · 한 번 더 누르기`:`환생하기 (+${g} 포인트)`}</button>`;
  $('ovRb').classList.remove('hide')}
 function heroStats(c){const s=heroStats0(c),t=ACHM[save.title];
  applyGear(s,c);
@@ -1002,6 +1004,8 @@ function uqDraw(){for(const h of heroes){if(h.st==='dead')continue;const U=uqU(h
 const AB=()=>save.aby||(save.aby={max:0,sel:1}),abM=n=>48*Math.pow(1.25,n),abIL=n=>36+Math.round(n*4.5),abOpen=()=>openF('aby');
 let abQ=0;const abG=()=>({n:'심연 '+run.aby,c:'#b46bff',m:1,g:2.6+run.aby*.12,il:0,dr:2});
 function startAby(i,n){n=clamp(n|0,1,AB().max+1);AB().sel=n;AB().dg=i;abQ=n;startRun(i)}
+/* 만렙 전에는 심연·미궁의 경험치를 지금 레벨 수준으로 맞춘다 (환생 직후 몇 분 만에 만렙이 되는 지름길 방지) */
+const abXp=n=>save.lv<MAXLV&&run&&(run.aby||run.dg.chal)?n*Math.min(1,(1+mOfLv(save.lv)*5)/(1+run.m*.9)):n;
 /* startRun이 run을 만든 직후에 부른다 */
 function abInit(){run.fc0=save.dclr[run.i]|0;if(run.i===-4)run.diff=0;if(!abQ)return;const n=abQ;abQ=0;if(run.i<0||run.dg.tower)return;run.aby=n;run.diff=2;run.m=abM(n);run.dg=Object.assign({},DG[run.i],{n:DG[run.i].n+' · 심연 '+n,m:run.m,req:abIL(n)})}
 /* ################ 변덕의 미궁: 매일 규칙이 바뀌는 도전 던전 ################ */
@@ -1048,6 +1052,7 @@ function boxFill(rank){const d=run.dg,out=[],push=it=>{addItem(it);run.loot.push
  else if(rank==='S'||rank==='A')push(rollItem(il,rank==='S'?.35:.2));
  if(run.aby){const G=AB(),n=run.aby;if(n>G.max){G.max=n;const st=6+n*2,sh=3+(n>>1);save.stone+=st;run.stone=(run.stone||0)+st;gainShard(sh);if(n%5===0)push(makeItem(il+2,.35,4));save.st.aby=n;run.abN=n}push(rollItem(il,.35));if(rbM(10))push(rollItem(il,.35))}
  run.box=out}
+const boxShow=()=>{if(run&&run.box&&run.box.length)openBox(run.box,run.abN?`심연 ${run.abN}단계 첫 클리어!`:run.boxF?'첫 클리어 보상 상자':'')};
 let BX=null;
 function openBox(items,title){closeBox(1);const sh=items.filter(it=>it),bestR=sh.reduce((a,i)=>Math.max(a,i.r),0);BX={items:sh,best:bestR,t:[],o:0,auto:!!save.auto};const L=(f,ms)=>BX.t.push(setTimeout(f,ms));BX.L=L;
  $('bxT').textContent=title||'클리어 보상 상자';$('bxG').innerHTML='';$('bxS').textContent=BX.auto?'':'상자를 눌러 열어 보세요';$('bxOk').classList.add('hide');$('ovBox').className='';$('ovBox').style.setProperty('--c','#cbbfd8');$('bxC').className='bxc';$('bxI').src='sprites/obj_chest.webp';L(()=>sfx('boxS'),120);if(BX.auto)L(openBox2,650)}
@@ -1190,10 +1195,10 @@ function eqPost(P){const c=eqSel;if(!c)return;const base=heroPower(c);
   let b='';if(use&&who!==c&&cur&&cur.e>it.e){const ic=inhCost(cur.e,it.il);b+=`<button class="btn lx2" data-lx="inh:${it.id}" ${save.gold>=ic?'':'disabled'}>+${cur.e} 옮겨 장착<small>${ic.toLocaleString()} G</small></button>`}
   if(it.r>=2&&!it.rp){if(rbM(1))for(const k of it.r>=3?['o','u']:['o']){const q=rfCost(it,k);b+=`<button class="btn alt lx2" data-lx="rf${k}:${it.id}" ${save.gold>=q.g&&save.stone>=q.s?'':'disabled'}>${k==='o'?'옵션 재련':'고유 효과 재련'}<small>${q.g>=1e5?(q.g/1e4).toFixed(0)+'만':q.g.toLocaleString()} G · 돌 ${q.s}</small></button>`}else h+='<p class="opi">🔒 첫 환생 뒤에 옵션을 다시 굴릴 수 있어요 (재련)</p>'}
   b+=`<button class="btn alt lx2" data-lx="lk:${it.id}">${it.lk?'🔒 잠금 풀기':'🔓 잠그기'}</button>`;
-  if(it.r>=2&&rbM(1)){const p=uqPool(it);h+=`<p class="odd">재련 확률 · 보조 옵션 ${OPK.length}종이 모두 같은 확률${it.r>=3?` · 고유 효과 ${p.cl.length?`직업 전용 40%, 나머지 ${p.cm.length}종 각 ${pct(.6/p.cm.length)}`:`${p.cm.length}종 각 ${pct(1/p.cm.length)}`}`:''} · 수치는 ${it.r>=4?'40~100%':it.r===3?'0~75%':'0~60%'} 사이에서 고르게</p>`}
+  if(it.r>=2&&rbM(1)){const p=uqPool(it);h+=`<p class="odd">재련 확률 · 보조 옵션 ${OPK.length}종이 모두 같은 확률${it.r>=3?` · 고유 효과 ${p.cl.length?`직업 전용 40%, 나머지 ${p.cm.length}종 각 ${pct(.6/p.cm.length)}`:`${p.cm.length}종 각 ${pct(1/p.cm.length)}`}${it.r>=4&&rbM(4)&&!it.u2?' · 두 번째 효과 30%':''}`:''} · 수치는 ${it.r>=4?'40~100%':it.r===3?'0~75%':'0~60%'} 사이에서 고르게</p>`}
   if(row){row.insertAdjacentHTML('beforebegin',h);row.insertAdjacentHTML('beforeend',b);if(it.lk){const s=row.querySelector('[data-act="sell"]');if(s)s.remove()}}else D.insertAdjacentHTML('beforeend',h+`<div class="row">${b}</div>`)}
  const n=ucN();P.insertAdjacentHTML('beforeend',`<div class="hdr"><span>고유 효과 도감 ${n} / ${UQK.length} · 전체 공격력·체력 +${(n*.5).toFixed(1)}%</span></div><p class="note">영웅·전설 장비에만 붙는 특별한 힘이에요. 처음 얻을 때마다 모든 영웅이 강해져요.</p><div class="uqg">${UQK.map(k=>{const U=UQ[k],q=save.uc&&save.uc[k];return`<div class="uqc${q!=null?' on':''}" style="--uc:${U.c2}"><b>${q!=null?'✦ '+U.n:'✧ '+U.n}</b><small>${q!=null?uqTx([k,q]):U.d('?')}</small><em>${U.c?CLS[U.c].n+' 무기':[...U.s].map(s=>SN[s]).join('·')}${q!=null?' · 최고 '+Math.round(q*100)+'%':''}</em></div>`}).join('')}</div>${oddsBox()}`)}
-function oddsBox(){const lk=luckP(),g=Math.round((save.lg||0)*100);return`<div class="odb"><b>장비 등급 확률</b><div class="lgb"><i style="width:${g}%"></i><em>전설 행운 게이지 ${g}% · 가득 차면 다음 장비가 전설</em></div><p>일반 몬스터 — ${oddsTx(0,lk)}</p><p>보물 상자 — ${oddsTx(.2,lk)}</p><p>보스·S랭크 상자 — ${oddsTx(.35,lk)}</p><small>장비 행운 +${lk}% 반영 · 전설이 안 나올 때마다 게이지가 차요 · 고유 효과는 영웅·전설에 항상 1개, 보조 옵션은 희귀 1 · 영웅 2 · 전설 3개</small></div>`}
+function oddsBox(){const lk=luckP(),g=Math.round((save.lg||0)*100);return`<div class="odb"><b>장비 등급 확률</b><div class="lgb"><i style="width:${g}%"></i><em>전설 행운 게이지 ${g}% · 가득 차면 다음 장비가 전설</em></div><p>일반 몬스터 — ${oddsTx(0,lk)}</p><p>보물 상자 — ${oddsTx(.2,lk)}</p><p>장비의 날 던전 — ${oddsTx(.4,lk)}</p><p>보스·S랭크 상자 — ${oddsTx(.35,lk)}</p><small>장비 행운 +${lk}% 반영 · 전설이 안 나올 때마다 게이지가 차요 · 고유 효과는 영웅·전설에 항상 1개 (무기는 40% 확률로 직업 전용)${rbM(4)?' · 전설은 30% 확률로 1개 더':''}, 보조 옵션은 희귀 1 · 영웅 2 · 전설 3개</small></div>`}
 /* ---- 던전 탭 카드 ---- */
 function chalCard(){const C=CH(),D=chDay();return`<button class="dg chl${C.done?'':' on'}" data-lx="chal"><i class="emi">🌀</i><b>변덕의 미궁</b><span>오늘: ${[...D.bad,D.good].map(k=>chR(k).ic+' '+chR(k).n).join(' · ')}</span><em>${C.done?'완주 '+(C.best||0).toLocaleString():'첫 완주 보상!'}</em></button>`}
 function abCard(){const G=AB(),n=clamp(G.sel|0||1,1,G.max+1);return`<div class="abx"><div class="abh"><i class="emi">🕳️</i><div><b>심연 난이도</b><small>최고 ${G.max}단계 · 적 ×${abM(n).toFixed(0)} · 장비 Lv ${abIL(n)}+ · ${n>G.max?(n%5?`첫 클리어: 강화석 ${6+n*2} · 증표 ${3+(n>>1)}`:'<b style="color:#f5c84b">첫 클리어: 전설 장비 확정!</b>'):'이미 깬 단계'}</small></div><div class="abn"><button data-lx="abs:-1" aria-label="단계 낮추기" ${n<=1?'disabled':''}>−</button><strong>${n}</strong><button data-lx="abs:1" aria-label="단계 높이기" ${n>G.max?'disabled':''}>＋</button></div></div><div class="abg">${DG.map((d,i)=>d.tower?'':`<button data-lx="abd:${i}" style="--sc:${SETS[i].c}"><i style="background:url(${dgThumb(THEMES[d.th].deco)}) center/cover"></i><b>${d.n}</b><small>${SETS[i].n} 세트</small></button>`).join('')}</div></div>`}
@@ -1233,6 +1238,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(a==='inh'&&it){const cur=slotOf(eqSel,it.s);if(!cur||cur.e<=it.e)return;const g=inhCost(cur.e,it.il);if(save.gold<g)return;save.gold-=g;const q=it.e;it.e=cur.e;cur.e=q;const who=equippedBy(it.id);if(who)delete save.eq[who][it.s];save.eq[eqSel][it.s]=it.id;msg=`<span style="color:#f5c84b">강화 +${it.e}을(를) 옮기고 장착했어요</span>`;sfx('lv');re()}
  else if((a==='rfo'||a==='rfu')&&it&&!it.rp&&rbM(1)){const k=a[2],c=rfCost(it,k);if(save.gold<c.g||save.stone<c.s)return;save.gold-=c.g;save.stone-=c.s;it.rf=(it.rf||0)+1;if(k==='o')it.rp={o:rollO(it)};else{it.rp={u:rollU(it)};if(it.r>=4&&(it.u2||(rbM(4)&&Math.random()<.3)))it.rp.u2=rollU(it,it.rp.u[0])}sfx('item');re()}
  else if(a==='rfy'&&it&&it.rp){if(it.rp.o)it.o=it.rp.o;if(it.rp.u){it.u=it.rp.u;if(it.rp.u2)it.u2=it.rp.u2;uqReg(it)}delete it.rp;msg='새 옵션으로 바꿨어요';sfx('lv');re()}else if(a==='rfn'&&it){delete it.rp;msg='원래 옵션을 지켰어요';re()}},true);
+/* 영웅·전설 장비는 두 번 눌러야 팔린다 */
+let selArm=0;$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-act="sell"]');if(!b){selArm=0;return}const it=itemById(itSel);if(!it||(it.r<3&&it.e<5)||selArm===it.id){selArm=0;return}selArm=it.id;e.stopPropagation();b.textContent='한 번 더 누르면 판매';sfx('coin')},true);
 document.body.insertAdjacentHTML('beforeend',`<div id="ovBox" class="hide"><div class="bxr"></div><div class="bxw"><h2 id="bxT"></h2><div id="bxC" class="bxc"><img id="bxI" src="sprites/obj_chest.webp" alt="보물 상자"></div><div id="bxG" class="bxg"></div><p id="bxS"></p><button class="btn hide" id="bxOk">확인</button></div></div>
 <div id="ovNew" class="ov hide"><div class="card"><h2 id="nwT"></h2><div id="nwG"></div><button class="btn" data-lx="x:ovNew">좋아요!</button></div></div>
 <div id="ovChal" class="ov hide"><div class="card rbc"><h2>변덕의 미궁</h2><div id="chB"></div><button class="btn alt" data-lx="x:ovChal">닫기</button></div></div>
@@ -1251,7 +1258,7 @@ function offCalc(ms){const min=Math.min(rbM(5)?1080:720,ms/6e4);if(!(min>=10))re
  return{min,sm,gold:Math.round(min*(3+top*1.2+save.lv*.6)*sb),exp:Math.round(expNeed(save.lv)*min/720*.6*(save.rb?rbF('off'):1)),stone:Math.floor(min/90*(1+sm/60)),kills:Math.round(min*(3+top/3))}}
 function showOff(ms){if(!save.clear[0])return false;const q=offCalc(ms);if(!q)return false;offQ=q;const h=q.min/60|0,m=q.min%60|0;
  const who=save.party.map(c=>CLS[c].n).join('와 ');
- $('offTxt').textContent=`자리를 비운 ${h?h+'시간 ':''}${m}분 동안 ${who}가 근처 던전에서 몬스터 ${q.kills.toLocaleString()}마리를 물리쳤어요.`+(q.min>=720?' (최대 12시간까지 쌓여요)':' 최대 12시간까지 쌓여요.')+(q.sm?` 최고 스테이지 ${stLb(q.sm)} 기준 · 보상 +${Math.round(q.sm*1.2)}%`:' 스테이지 모드를 올리면 보상이 커져요!');
+ $('offTxt').textContent=`자리를 비운 ${h?h+'시간 ':''}${m}분 동안 ${who}가 근처 던전에서 몬스터 ${q.kills.toLocaleString()}마리를 물리쳤어요.`+(q.min>=(rbM(5)?1080:720)?` (최대 ${rbM(5)?18:12}시간까지 쌓여요)`:` 최대 ${rbM(5)?18:12}시간까지 쌓여요.`)+(q.sm?` 최고 스테이지 ${stLb(q.sm)} 기준 · 보상 +${Math.round(q.sm*1.2)}%`:' 스테이지 모드를 올리면 보상이 커져요!');
  $('offG').innerHTML=[['co6','골드',q.gold],['co3','경험치',q.exp],['co8','강화석',q.stone]].filter(r=>r[2]>0).map(r=>`<div>${UII?`<img src="${uiURL(r[0],48)}" alt="">`:''}${r[1]}<b>+${r[2].toLocaleString()}</b></div>`).join('');
  $('ovOff').classList.remove('hide');track('offline',{min:Math.round(q.min)});return true}
 function claimOff(){if(!offQ){$('ovOff').classList.add('hide');return}const q=offQ;offQ=null;save.gold+=q.gold;save.stone+=q.stone;townExp(q.exp);
@@ -1833,7 +1840,7 @@ function hurtH(h,raw,dir,big){
  if(h.hp<=0){h.hp=0;h.st='dead';h.t=0;h.vz=5;addTxt(h.x,h.y,h.z+70,h.C.n+' 쓰러짐','#ff8a96',14);return true}
  if(h.st==='skill'){h.inv=24;return true}
  h.st='hurt';h.t=0;h.vx=dir*4;h.inv=55;if(big)h.vz=5.5;return true}
-function gainExp(n){n=Math.round(n*expMul());save.exp+=n;run.exp+=n;let up=false;
+function gainExp(n){n=Math.round(abXp(n)*expMul());save.exp+=n;run.exp+=n;let up=false;
  while(save.lv<40&&save.exp>=expNeed(save.lv)){save.exp-=expNeed(save.lv);save.lv++;up=true;track('level_up',{to:save.lv});
   const nw=heroes.map(h=>h.C.skills.find(s=>s.lv===save.lv)).filter(Boolean),ev=heroes.map(h=>(EVO[h.c]||[]).find(v=>v[0]===save.lv)).filter(Boolean);banner={t:0,txt:ev.length?'스킬 진화!':'LEVEL UP!',sub:ev.length?ev.map(v=>v[2]).join(', '):nw.length?'새 스킬: '+nw.map(s=>s.n).join(', '):`Lv ${save.lv}`,gold:1}}
  if(up)for(const h of heroes)h.C=buildC(h.c);
@@ -3186,8 +3193,8 @@ function endRun(win){if(run.done)return;if(run.dg.chal){chalEnd(win);return}run.
  const rows=[['파티',heroes.map(h=>h.C.n).join(' + ')],['시간',`${sec/60|0}분 ${sec%60}초`],['처치',run.kills+'마리'],['최대 콤보',run.maxCombo+' HIT'],['획득 경험치',run.exp],['획득 골드',run.gold+' G'+(bonus?` (보너스 ${bonus})`:'')],['레벨',run.lv0===save.lv?'Lv '+save.lv:`Lv ${run.lv0} → ${save.lv}`],['획득 장비',run.loot.length+'개']];
  $('rRows').innerHTML=rows.map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('')+(d.tower&&run.bf&&Object.keys(run.bf).length?`<span style="grid-column:1/-1;text-align:center;color:#d9b8ff;font-weight:800">획득 버프 · ${BF.filter(b=>run.bf[b.k]).map(b=>b.n+(run.bf[b.k]>1?' ×'+run.bf[b.k]:'')).join(', ')}</span>`:'')+(win&&run.starRow?`<span style="grid-column:1/-1;text-align:center;color:#ffd76a;font-weight:800">별 도전 ${run.starRow}</span>`:'')+(win&&run.difOpen?`<span style="grid-column:1/-1;color:#ff9a3d;font-weight:900;text-align:center">새 난이도 열림 — ${run.difOpen}</span>`:'')+(run.msN?`<span style="grid-column:1/-1;color:#7fe8a0;font-weight:900;text-align:center">완료한 미션 ${run.msN}개 — 마을 미션 탭에서 보상 받기</span>`:'')+(win&&DG[run.i+1]&&run.newOpen?`<span style="grid-column:1/-1;color:#f5c84b;font-weight:900;text-align:center">새 던전 열림 — ${DG[run.i+1].n}</span>`:'');
  $('rLoot').innerHTML=(run.dl||[]).join('')+(run.shd?`<span style="color:#ff9df5">◆ 영웅의 증표 +${run.shd}</span>`:'')+(run.stone?`<span style="color:#d9b8ff">${UII?`<img class="ic sm" src="${uiURL('co8',48)}" alt="">`:''}강화석 +${run.stone}</span>`:'')+(run.fe?`<span style="color:#ffe27a">${UII?`<img class="ic sm" src="${uiURL('co5',48)}" alt="">`:''}부활 깃털 +${run.fe}</span>`:'')+run.loot.slice(-10).map(it=>`<span style="color:${RC[it.r]}"><img class="ic sm" src="${iconURL(it)}" alt="">${RN[it.r]} ${itemName(it)}${it._a==='eq'&&equippedBy(it.id)?' <i class="tg eq">장착</i>':it._a==='sold'?' <i class="tg">판매</i>':''}</span>`).join('');
- $('ovRes').classList.remove('hide');paused=true;stopAgain();if(run.box&&run.box.length&&!(run.i===7&&!save.seen.end))openBox(run.box,run.abN?`심연 ${run.abN}단계 첫 클리어!`:run.boxF?'첫 클리어 보상 상자':'');
- if(win&&run.i===7&&!save.seen.end){save.seen.end=1;persist();$('ovRes').classList.add('hide');story(ENDING,()=>{$('ovRes').classList.remove('hide');if(run&&run.box&&run.box.length)openBox(run.box,'첫 클리어 보상 상자')});return}
+ $('ovRes').classList.remove('hide');paused=true;stopAgain();if(!(run.i===7&&!save.seen.end))boxShow();
+ if(win&&run.i===7&&!save.seen.end){save.seen.end=1;persist();$('ovRes').classList.add('hide');story(ENDING,()=>{$('ovRes').classList.remove('hide');boxShow()});return}
  if(save.auto&&win&&!d.tower&&!d.daily){let n=5;$('rAgain').textContent=`다시 도전 (${n})`;againT=setInterval(()=>{if(--n<=0){stopAgain();$('rAgain').click()}else $('rAgain').textContent=`다시 도전 (${n})`},1000)}}
 let againT=null;
 function stopAgain(){if(againT){clearInterval(againT);againT=null}$('rAgain').textContent='다시 도전'}
