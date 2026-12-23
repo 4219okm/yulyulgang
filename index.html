@@ -619,8 +619,8 @@ const save={v:2,lv:1,exp:0,gold:200,hpPot:3,mpPot:2,stone:3,guard:0,feather:1,da
 let old={};{let raw=null;try{raw=localStorage.getItem(KEY);old=JSON.parse(raw)||{}}catch(e){if(raw)try{localStorage.setItem(KEY+'.bad',raw)}catch(_){}}}
 const SAVE0=JSON.parse(JSON.stringify(save));
 const OFF0=+(old&&old.ls)||0;
-if(old&&typeof old==='object'&&!Array.isArray(old))Object.assign(save,old);fixSave();if(!save.seen)save.seen={};if(save.clear&&save.clear[0]){save.seen.intro=1;save.seen.tut=1}
-if(!Array.isArray(save.items))save.items=[];if(!save.eq||typeof save.eq!=='object')save.eq={};if(!Array.isArray(save.party))save.party=[];
+if(old&&typeof old==='object')Object.assign(save,old);if(!save.seen)save.seen={};if(save.clear&&save.clear[0]){save.seen.intro=1;save.seen.tut=1}
+fixSave();if(!Array.isArray(save.items))save.items=[];if(!save.eq||typeof save.eq!=='object')save.eq={};if(!Array.isArray(save.party))save.party=[];
 if(!save.unl||typeof save.unl!=='object')save.unl={};if(!save.codex||typeof save.codex!=='object')save.codex={};if(save.unl.shadow){save.unl.archer=1;delete save.unl.shadow}
 save.party=save.party.filter((c,i,a)=>CLS[c]&&(!LOCKC.includes(c)||save.unl[c])&&a.indexOf(c)===i).slice(0,2);for(const c of CK)if(save.party.length<2&&!save.party.includes(c)&&(!LOCKC.includes(c)||save.unl[c]))save.party.push(c);
 for(const k in save.eq)if(!CLS[k])delete save.eq[k];
@@ -630,36 +630,7 @@ const itemById=id=>save.items.find(i=>i.id===id);
 for(const c of CK){save.eq[c]=save.eq[c]||{};if(!save.eq[c].w||!itemById(save.eq[c].w)){const it=newItem('w',c,0,1,c==='sword'?Math.min(15,old.wep||0):0);save.items.push(it);save.eq[c].w=it.id}}
 
 save.v=2;delete save.wep;
-/* 같은 게임을 두 창에서 열면 나중에 연 창만 저장해요. 먼저 연 창은 멈추고 안내를 보여 줘요 */
-const TABID=Math.random().toString(36).slice(2);try{localStorage.setItem('yyg.tab',TABID)}catch(e){}
-function tabLost(){if(window.__noSave)return!!window.__tabLost;let t=null;try{t=localStorage.getItem('yyg.tab')}catch(e){}if(!t||t===TABID)return false;
- window.__noSave=window.__tabLost=1;try{paused=true;mus.duck=1;applyVol();for(const t of[pathIv,bfIv,revIv,againT])clearInterval(t)}catch(e){}
- const d=document.createElement('div');d.className='ov';d.id='ovTab';d.style.zIndex=99;d.innerHTML='<div class="card"><h2>다른 창에서 열렸어요</h2><p>기록이 꼬이지 않도록 이 창은 멈췄어요. 여기서 하려면 아래 버튼을 눌러요.</p><button class="btn">여기서 계속하기</button></div>';
- d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return true}
-addEventListener('storage',e=>{if(e.key==='yyg.tab')tabLost()});addEventListener('pageshow',e=>{if(e.persisted)tabLost()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)tabLost()});
-function persist(){if(window.__noSave||tabLost())return;save.ls=Date.now();try{checkAch()}catch(e){}const j=JSON.stringify(save);try{localStorage.setItem(KEY,j)}catch(e){saveFail(j)}}
-/* 저장 실패: 덜 중요한 기록을 지우고 한 번 더 시도, 그래도 안 되면 한 번만 알려요 */
-function saveFail(j){try{localStorage.removeItem('yyg.an');localStorage.removeItem(KEY+'.bad');localStorage.setItem(KEY,j);return}catch(e){}if(window.__svWarn)return;window.__svWarn=1;setTimeout(()=>{toast('이 브라우저에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,6000)},1500)}
-/* 깨졌거나 필드가 빠진 세이브를 열 수 있게 고쳐요. 정상 세이브의 값은 바꾸지 않아요. 최대치가 나중에 늘어날 수 있으니 여기서 상한으로 깎지 않아요 */
-function fixSave(){const S=save,isO=o=>!!o&&typeof o==='object'&&!Array.isArray(o),num=(v,d,a,b)=>{if(v===null||v===''||typeof v==='boolean')v=NaN;v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d},int=(v,d,a,b)=>Math.floor(num(v,d,a,b)),BIG=1e15;
- for(const k of['exp','gold','hpPot','mpPot','stone','guard','feather','tower'])S[k]=int(S[k],SAVE0[k],0,BIG);S.lv=int(S.lv,1,1,999);
- for(const k of['shard','dsel','autoSell','inst','ls'])if(S[k]!=null)S[k]=int(S[k],0,0,k==='dsel'?2:k==='autoSell'?9:BIG);
- for(const k of['bgmV','sfxV'])if(S[k]!=null){const v=num(S[k],-1,0,1);if(v<0)delete S[k];else S[k]=v}
- for(const k of['daily','att','tree','st','ach','achN','seen','clear','eq'])if(!isO(S[k])&&!(k==='clear'&&Array.isArray(S[k])))S[k]=JSON.parse(JSON.stringify(SAVE0[k]));if(Array.isArray(S.clear))S.clear=Object.assign({},S.clear);
- S.att.n=int(S.att.n,0,0,1e6);S.daily.n=int(S.daily.n,0,0,1e6);for(const k in SAVE0.st)S.st[k]=int(S.st[k],0,0,BIG);if(S.st.raid!=null)S.st.raid=int(S.st.raid,0,0,BIG);
- for(const k of['clear','ach','achN'])for(const q in S[k])S[k][q]=int(S[k][q],0,0,k==='clear'?BIG:99);
- for(const c in S.tree){const T=S.tree[c];if(!isO(T)){S.tree[c]={};continue}for(const q in T){const v=int(T[q],0,0,99),N=TREE[c]&&TREE[c][parseInt(q)];if(!v||(/c$/.test(q)&&!(N&&N[2]&&N[2][v-1])))delete T[q];else T[q]=v}}
- for(const k of['dclr','star','hs'])if(S[k]!=null){if(!isO(S[k]))S[k]={};for(const q in S[k])S[k][q]=int(S[k][q],0,0,1e6)}
- if(S.stg!=null)S.stg=Object.assign(isO(S.stg)?S.stg:{},{max:int(S.stg&&S.stg.max,0,0,1e6)});
- if(S.rb!=null){if(!isO(S.rb))S.rb={};const R=S.rb;R.n=int(R.n,0,0,BIG);R.pt=int(R.pt,0,0,BIG);if(!isO(R.p))R.p={};for(const q in R.p)R.p[q]=int(R.p[q],0,0,999)}
- if(S.b7!=null){if(!isO(S.b7))S.b7={f:0};if(!isO(S.b7.g))S.b7.g={}}
- if(S.ms!=null&&!isO(S.ms))delete S.ms;
- if(S.tw!=null&&!(isO(S.tw)&&Array.isArray(S.tw.got)&&Number.isFinite(S.tw.best)))delete S.tw;
- if(S.raid!=null){if(!isO(S.raid))delete S.raid;else for(const k of['best','got','n'])S.raid[k]=int(S.raid[k],0,0,BIG)}
- if(typeof S.title!=='string')S.title='';if(!Array.isArray(S.items))S.items=[];
- S.items=S.items.filter(i=>isO(i)&&typeof i.s==='string'&&i.s);const ids=new Set();let mx=0;for(const i of S.items){i.r=int(i.r,0,0,RM.length-1);i.il=int(i.il,1,1,1e4);i.e=int(i.e,0,0,99);if(Number.isFinite(i.id))mx=Math.max(mx,i.id)}
- S.uid=Math.max(int(S.uid,1,1,BIG),Math.floor(mx)+1);for(const i of S.items){if(!Number.isFinite(i.id)||ids.has(i.id))i.id=S.uid++;ids.add(i.id)}
- const by=new Map(S.items.map(i=>[i.id,i])),us=new Set();for(const c in S.eq){const E=S.eq[c];if(!isO(E)){S.eq[c]={};continue}for(const s in E){const i=by.get(E[s]);if(!i||('wac'.includes(s)&&i.s!==s)||(s==='w'&&i.c!==c)||us.has(i.id))delete E[s];else us.add(i.id)}}}
+function persist(){if(window.__noSave)return;save.ls=Date.now();try{checkAch()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 /* ================= story ================= */
 const WHO={sword:['검사','#ff8a96'],mage:['마법사','#d9b8ff'],nar:['',''],boss:['','#ffb36b']};
 const INTRO=[['nar','오래전, 대륙 아래 잠들어 있던 심연이 깨어났다.'],['nar','광산과 묘지, 요새와 화산… 심연의 기운이 닿은 곳마다 괴물이 들끓기 시작했다.'],
@@ -1212,7 +1183,7 @@ const rdH=()=>ET[rdBoss()].hp*mOfLv(save.lv);
 const rdTier=dm=>{const H=run&&run.rdH||rdH();let k=0;while(k<RDU.length&&dm>=RDU[k]*H)k++;return k};
 const rwTx=rw=>rwS(rw).map(([k,n])=>(RWN2[k]||k)+' '+n.toLocaleString()).join(' + ');
 function raidDg(){const d=rdDg();return{n:'주간 레이드',raid:1,th:d.th,req:save.lv,m:mOfLv(save.lv),col:'#ff5a8a',rooms:[[]]}}
-function raidEnd(why){if(run.done)return;sweepDrops();run.done=true;setMusic(null);setTimeout(()=>sfx('clear'),450);const b=run.rdB,dm=Math.round(run.rdD||0),tier=rdTier(dm),G=RG(),was=G.got,out=[];
+function raidEnd(why){if(run.done)return;sweepDrops();run.done=true;setMusic(null);setTimeout(()=>sfx('clear'),450);const b=run.rdB,dm=Math.round(run.rdD||0),tier=rdTier(dm),G=RG(),was=G.got,out=[];if(run.stone)out.push(`<span style="color:#d9b8ff">강화석 +${run.stone}</span>`);for(const it of run.loot.slice(-10))out.push(`<span style="color:${RC[it.r]}">${RN[it.r]} ${itemName(it)}</span>`);
  G.best=Math.max(G.best,dm);for(let k=was;k<tier;k++){for(const[q,n]of rwS(RDR[k])){save[q]=(save[q]||0)+n;if(q==='gold')run.gold+=n}out.push(`<span style="color:#ffd76a">${k+1}단계 · ${rwTx(RDR[k])}</span>`)}G.got=Math.max(was,tier);
  save.st.raid=(save.st.raid|0)+1;mprog('raid');track('raid_end',{tier,dm,lv:save.lv,why});persist();
  $('rTitle').textContent=why==='kill'?'레이드 · 보스 격파!':why==='wipe'?'레이드 · 전멸':'레이드 종료';$('rAgain').style.display=rdLeft()>0?'':'none';
@@ -1220,7 +1191,7 @@ function raidEnd(why){if(run.done)return;sweepDrops();run.done=true;setMusic(nul
  const nx=tier<RDU.length?`${tier+1}단계까지 ${Math.max(0,Math.round(RDU[tier]*run.rdH-dm)).toLocaleString()}`:'모든 단계 달성!';
  const rows=[['보스',b?b.T.n:'-'],['피해량',dm.toLocaleString()],['이번 주 최고',G.best.toLocaleString()+` (${rdTier(G.best)}단계)`],['다음 단계',nx],['남은 도전',`오늘 ${rdLeft()}/${RD_MAX}회`],['획득 골드',run.gold+' G']];
  $('rRows').innerHTML=rows.map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('')+(tier>was?'':`<span style="grid-column:1/-1;text-align:center;color:#a99bb6">새로 달성한 단계가 없어요 · 강해지면 더 높은 단계에 도전하세요</span>`);
- $('rLoot').innerHTML=out.join('')+(run.shd?`<span style="color:#ff9df5">◆ 영웅의 증표 +${run.shd}</span>`:'')+(run.stone?`<span style="color:#d9b8ff">강화석 +${run.stone}</span>`:'')+run.loot.slice(-10).map(it=>`<span style="color:${RC[it.r]}">${RN[it.r]} ${itemName(it)}</span>`).join('');$('ovRes').classList.remove('hide');paused=true;stopAgain()}
+ $('rLoot').innerHTML=out.join('')+(run.shd?`<span style="color:#ff9df5">◆ 영웅의 증표 +${run.shd}</span>`:'');$('ovRes').classList.remove('hide');paused=true;stopAgain()}
 function raidUpd(){const b=run.rdB;if(!b||run.done)return;const dm=Math.min(b.max,b.max-Math.max(0,b.hp));if(dm>(run.rdD||0)){const k0=rdTier(run.rdD||0);run.rdD=dm;const k1=rdTier(dm);if(k1>k0){sfx('lv');pmsg={t:0,txt:`${k1}단계 달성!`,sub:k1<RDU.length?`다음 ${k1+1}단계까지 ${Math.round(RDU[k1]*run.rdH-dm).toLocaleString()}`:'최고 단계!',c:'#ffd76a'}}}
  const left=RDT-(run.t-run.rt0);if(left<=0&&!cleared)raidEnd('time')}
 function stageDg(N){const t=stT(N),D=DG[t];return{n:D.n,stage:1,th:D.th,req:stReq(N),m:stM(N),col:D.col,rooms:[[]]}}
@@ -1460,7 +1431,7 @@ function dmgE(h,e,o){
  {const dd=o.dir??(e.x>=(o.ox??h.x)?1:-1);e.hq=9;e.hd=dd;if(h===A()){punch(dd,crit?5:fin?4:sk?3:1.6);if(crit||fin)zoomP(e.x,e.y,e.z+e.h*.5,crit&&fin?.09:.05);if(crit)JU.fl=Math.max(JU.fl||0,fin||sk?6:4);buzz(crit?28:fin?18:8)}}
  if(crit)shards(e.x,e.y,e.z+e.h*.55,'#ffd34a',8);
  sfx(crit?'crit':h.c==='mage'?'mhit':'hit');
- combo++;comboT=110;run.maxCombo=Math.max(run.maxCombo,combo);if(combo>save.st.combo)save.st.combo=combo;if(combo===50)mprog('combo');
+ combo++;comboT=110;run.maxCombo=Math.max(run.maxCombo,combo);if(combo===50)mprog('combo');
  if(!o.ult&&!run.ult){const r0=run.res;run.res=Math.min(100,r0+.6*(1+.3*(run.bf?.res||0)));if(r0<100&&run.res>=100){toast('결의 MAX! 합동 필살기 [결의] 사용 가능');sfx('lv')}}
  if(CMS[combo]){run.cm={t:0,n:combo,s:CMS[combo]};const g=Math.max(5,Math.round(combo*(1+run.m)*1.2));for(let i=0;i<5;i++)drops.push({k:'g',v:Math.max(1,Math.round(g/5)),x:e.x,y:clamp(e.y+R(-10,10),FT,FB),z:e.z+20,vx:R(-3,3),vz:R(4,7),t:0});run.res=Math.min(100,run.res+8);sfx('coin')}
  if(o.cut)fx.push({k:'cut',x:e.x,y:e.y,z:e.z+e.h*.5,a:R(-.9,.9),l:10,m:10,c:o.cut});
@@ -1473,8 +1444,6 @@ function dmgE(h,e,o){
  if(e.T.fly)return;
  if(o.l||e.z>0||e.vz>0){e.vz=Math.max(e.vz,Math.max(1.6,(o.l||3.4)-e.jug*.3));e.jug++}
 }
-/* 방을 다 깬 뒤(또는 동시에) 쓰러졌으면 패배가 아니라 다음 방 규칙처럼 체력 30%로 일어나요 */
-function clrRise(){run.wipe=0;for(const h of heroes){h.st='idle';h.t=0;h.z=0;h.vz=0;h.vx=0;h.inv=90;h.hp=Math.round(h.S.maxHp*.3);fx.push({k:'rg',x:h.x,y:h.y,l:26,m:26,r:70,c:'#7dff9a'})}sfx('lv')}
 function kill(e,dir){killFx(e,dir);
  if(e.gob){const tot=Math.round((60+run.dg.req*25)*(1+run.m*.5)*dOf().g);coins(e.x,e.y,24,tot/24);drops.push({k:'st',x:e.x,y:e.y,z:24,vx:-2,vz:6,t:0},{k:'st',x:e.x,y:e.y,z:24,vx:2,vz:6,t:0});pmsg={t:0,txt:'보물 고블린 처치!',sub:`골드 약 ${tot} · 강화석 2개`,c:'#ffd34a',ic:RMI.gob};sfx('coin')}
  if(run.gim==='bone'&&!e.T.boss&&!e.rev&&!e.el&&!e.gob&&!e.spl&&Math.random()<.6)objs.push(mkObj('bones',e.x,clamp(e.y,FT,FB),{ek:e.k}));
@@ -1866,8 +1835,6 @@ function updProjs(){
   else for(const h of heroes)if(h.st!=='dead'&&Math.abs(q.x-h.x)<12&&Math.abs(q.y-h.y)<14&&h.z<q.z+8&&h.z+56>q.z){if(hurtH(h,q.dmg,Math.sign(q.vx)))q.l=0;break}
   if(q.x<-50||q.x>RW+50)q.l=0}
  projs=projs.filter(q=>q.l>0)}
-/* 방을 나가거나 던전이 끝나기 직전, 바닥에 남은 전리품을 모두 주워요 */
-function sweepDrops(){const L=A().st!=='dead'?A():P();if(!L||L.st==='dead'||!drops.length)return;for(const q of drops){q.x=L.x;q.y=L.y;q.vx=0;q.z=0;q.vz=0;q.t=Math.max(q.t,30)}updDrops()}
 function updDrops(){const L=A();
  for(const d of drops){d.t++;if(d.z>0||d.vz>0){d.vz-=.4;d.z+=d.vz;if(d.z<=0){d.z=0;d.vz=d.vz<-2?-d.vz*.35:0}}d.x+=d.vx;d.vx*=.9;
   let nh=null,nd=1e9;for(const h of heroes)if(h.st!=='dead'){const dd=Math.hypot(h.x-d.x,(h.y-d.y)*1.5);if(dd<nd){nd=dd;nh=h}}
@@ -1907,7 +1874,7 @@ function step(){frame++;
  if(O&&O.st!=='dead'&&A().st!=='dead'&&Math.abs(O.x-A().x)>LW*.75){O.x=A().x-A().dir*40;O.y=A().y;dust(O.x,O.y)}
  if(!(run.tut&&run.tut.hold))updEnemies();else updWarns();updTut();updProjs();updDrops();updObjs();updFx();
  for(const p of pend)if(--p.t===0)p.f();pend=pend.filter(p=>p.t>0);
- if(comboT>0&&--comboT===0)combo=0;
+ if(comboT>0&&--comboT===0)combo=0;if(run.maxCombo>save.st.combo)save.st.combo=run.maxCombo;
  if(shake>0)shake=Math.max(0,shake*.86-.05);JU.kx*=.72;JU.ky*=.72;JU.zm*=.9;if(JU.zm<.002)JU.zm=0;if(JU.spl>0)JU.spl--;
  cam=clamp(lerp(cam,A().x-LW*.42,.12),0,Math.max(0,RW-LW));
  if(banner&&++banner.t>130)banner=null;
@@ -2760,7 +2727,7 @@ addEventListener('resize',resize);addEventListener('orientationchange',()=>{setT
 let last=0,acc=0;
 let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(100,ts-last||16);last=ts;if(mode==='game'&&!paused){FPSA=FPSA*.97+dt*.03;if(!LOWFX&&FPSA>26){LOWFX=1;FXMAX=220}else if(LOWFX&&FPSA<19){LOWFX=0;FXMAX=420}}
  ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
- if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP&&!paused&&mode==='game'){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}const fn=fx.length;drawWorld();if(paused&&fx.length>fn)fx.length=fn;drawHUD();updBtns()}
+ if(mode==='game'){if(!paused){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60&&n<5*SP){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;}drawWorld();drawHUD();updBtns()}
  else{frame++;drawTown()}}
 requestAnimationFrame(loop);
 const ICO={},SKI={sword:['upper','dash','wave','spin','awkS'],mage:['fire','ice','bolt','meteor','snow']};SKI.archer=['ar0','ar1','ar2','ar3','ar4'];for(const c in XH)SKI[c]=[0,1,2,3,4].map(i=>XH[c].p+i);
@@ -2832,6 +2799,45 @@ function drawUlt(u){const t=u.t,k=t<6?t/6:t>66?Math.max(0,(82-t)/16):1,e=x=>1-Ma
   ctx.font='15px "Black Han Sans",sans-serif';ctx.lineWidth=5;ctx.strokeText('합동 필살기',0,-50);ctx.fillStyle='#ffd2d8';ctx.fillText('합동 필살기',0,-50);ctx.restore()}
  if(t<10){ctx.fillStyle=`rgba(255,250,230,${(10-t)/10*.8})`;ctx.fillRect(0,0,LW,LH)}
  ctx.restore()}
+
+/* ================= 안정성: 세이브 정리 · 두 창 감지 · 전리품 회수 ================= */
+/* 같은 게임을 두 창에서 열면 나중에 연 창만 저장해요. 먼저 연 창은 멈추고 안내를 보여 줘요 */
+function tabLost(){if(window.__noSave)return!!window.__tabLost;let t=null;if(!window.__tab){window.__tab=Math.random().toString(36).slice(2);try{localStorage.setItem('yyg.tab',window.__tab)}catch(e){}return false}
+ try{t=localStorage.getItem('yyg.tab')}catch(e){}if(!t||t===window.__tab)return false;
+ window.__noSave=window.__tabLost=1;try{paused=true;mus.duck=1;applyVol();for(const t of[pathIv,bfIv,revIv,againT])clearInterval(t)}catch(e){}
+ const d=document.createElement('div');d.className='ov';d.id='ovTab';d.style.zIndex=99;d.innerHTML='<div class="card"><h2>다른 창에서 열렸어요</h2><p>기록이 꼬이지 않도록 이 창은 멈췄어요. 여기서 하려면 아래 버튼을 눌러요.</p><button class="btn">여기서 계속하기</button></div>';
+ d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return true}
+addEventListener('storage',e=>{if(e.key==='yyg.tab')tabLost()});addEventListener('pageshow',e=>{if(e.persisted)tabLost()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)tabLost()});tabLost();
+/* 저장이 실제로 되고 있는지 확인: 안 되면 덜 중요한 기록을 지우고 한 번 더 시도, 그래도 안 되면 한 번만 알려요 */
+function saveChk(){if(window.__noSave||window.__svWarn||tabLost())return;try{const j=localStorage.getItem(KEY);if(j&&j.includes('"ls":'+save.ls))return;localStorage.removeItem('yyg.an');localStorage.removeItem(KEY+'.bad');localStorage.setItem(KEY,JSON.stringify(save));return}catch(e){}
+ window.__svWarn=1;toast('이 브라우저에 저장할 수 없어요. 창을 닫으면 기록이 사라져요');clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,6000)}
+setTimeout(saveChk,1800);setInterval(saveChk,60000);
+/* 깨졌거나 필드가 빠진 세이브를 열 수 있게 고쳐요. 정상 세이브의 값은 바꾸지 않아요. 최대치가 나중에 늘어날 수 있으니 여기서 상한으로 깎지 않아요 */
+function fixSave(){const S=save,isO=o=>!!o&&typeof o==='object'&&!Array.isArray(o),num=(v,d,a,b)=>{if(v===null||v===''||typeof v==='boolean')v=NaN;v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d},int=(v,d,a,b)=>Math.floor(num(v,d,a,b)),BIG=1e15;
+ for(const k of['exp','gold','hpPot','mpPot','stone','guard','feather','tower'])S[k]=int(S[k],SAVE0[k],0,BIG);S.lv=int(S.lv,1,1,999);
+ for(const k of['shard','dsel','autoSell','inst','ls'])if(S[k]!=null)S[k]=int(S[k],0,0,k==='dsel'?2:k==='autoSell'?9:BIG);
+ for(const k of['bgmV','sfxV'])if(S[k]!=null){const v=num(S[k],-1,0,1);if(v<0)delete S[k];else S[k]=v}
+ for(const k of['daily','att','tree','st','ach','achN','seen','clear','eq'])if(!isO(S[k])&&!(k==='clear'&&Array.isArray(S[k])))S[k]=JSON.parse(JSON.stringify(SAVE0[k]));if(Array.isArray(S.clear))S.clear=Object.assign({},S.clear);
+ S.att.n=int(S.att.n,0,0,1e6);S.daily.n=int(S.daily.n,0,0,1e6);for(const k in SAVE0.st)S.st[k]=int(S.st[k],0,0,BIG);if(S.st.raid!=null)S.st.raid=int(S.st.raid,0,0,BIG);
+ for(const k of['clear','ach','achN'])for(const q in S[k])S[k][q]=int(S[k][q],0,0,k==='clear'?BIG:99);
+ for(const c in S.tree){const T=S.tree[c];if(!isO(T)){S.tree[c]={};continue}for(const q in T){const v=int(T[q],0,0,99),N=TREE[c]&&TREE[c][parseInt(q)];if(!v||(/c$/.test(q)&&!(N&&N[2]&&N[2][v-1])))delete T[q];else T[q]=v}}
+ for(const k of['dclr','star','hs'])if(S[k]!=null){if(!isO(S[k]))S[k]={};for(const q in S[k])S[k][q]=int(S[k][q],0,0,1e6)}
+ if(S.stg!=null)S.stg=Object.assign(isO(S.stg)?S.stg:{},{max:int(S.stg&&S.stg.max,0,0,1e6)});
+ if(S.rb!=null){if(!isO(S.rb))S.rb={};const R=S.rb;R.n=int(R.n,0,0,BIG);R.pt=int(R.pt,0,0,BIG);if(!isO(R.p))R.p={};for(const q in R.p)R.p[q]=int(R.p[q],0,0,999)}
+ if(S.b7!=null){if(!isO(S.b7))S.b7={f:0};if(!isO(S.b7.g))S.b7.g={}}
+ if(S.ms!=null&&!isO(S.ms))delete S.ms;
+ if(S.tw!=null&&!(isO(S.tw)&&Array.isArray(S.tw.got)&&Number.isFinite(S.tw.best)))delete S.tw;
+ if(S.raid!=null){if(!isO(S.raid))delete S.raid;else for(const k of['best','got','n'])S.raid[k]=int(S.raid[k],0,0,BIG)}
+ if(typeof S.title!=='string')S.title='';if(!Array.isArray(S.items))S.items=[];
+ S.items=S.items.filter(i=>isO(i)&&typeof i.s==='string'&&i.s);const ids=new Set();let mx=0;for(const i of S.items){i.r=int(i.r,0,0,RM.length-1);i.il=int(i.il,1,1,1e4);i.e=int(i.e,0,0,99);if(Number.isFinite(i.id))mx=Math.max(mx,i.id)}
+ S.uid=Math.max(int(S.uid,1,1,BIG),Math.floor(mx)+1);for(const i of S.items){if(!Number.isFinite(i.id)||ids.has(i.id))i.id=S.uid++;ids.add(i.id)}
+ const by=new Map(S.items.map(i=>[i.id,i])),us=new Set();for(const c in S.eq){const E=S.eq[c];if(!isO(E)){S.eq[c]={};continue}for(const s in E){const i=by.get(E[s]);if(!i||('wac'.includes(s)&&i.s!==s)||(s==='w'&&i.c!==c)||us.has(i.id))delete E[s];else us.add(i.id)}}}
+/* 방을 나가거나 던전이 끝나기 직전, 바닥에 남은 전리품을 모두 주워요 */
+function sweepDrops(){const L=A().st!=='dead'?A():P();if(!L||L.st==='dead'||!drops.length)return;for(const q of drops){q.x=L.x;q.y=L.y;q.vx=0;q.z=0;q.vz=0;q.t=Math.max(q.t,30)}updDrops()}
+/* 방을 다 깬 뒤(또는 동시에) 쓰러졌으면 패배가 아니라 다음 방 규칙처럼 체력 30%로 일어나요 */
+function clrRise(){run.wipe=0;for(const h of heroes){h.st='idle';h.t=0;h.z=0;h.vz=0;h.vx=0;h.inv=90;h.hp=Math.round(h.S.maxHp*.3);fx.push({k:'rg',x:h.x,y:h.y,l:26,m:26,r:70,c:'#7dff9a'})}sfx('lv')}
+/* 멈춘 동안에는 updFx가 돌지 않으므로, 그리기 함수가 매 프레임 넣는 이펙트가 끝없이 쌓이지 않게 잘라요 */
+let fxP=-1;function fxTrim(){requestAnimationFrame(fxTrim);if(mode!=='game'||!paused)fxP=-1;else if(fxP<0||fx.length<fxP)fxP=fx.length;else fx.length=fxP}requestAnimationFrame(fxTrim);
 
 /* ================= run end ================= */
 function endRun(win){if(run.done)return;run.done=true;setMusic(null);setTimeout(()=>sfx(win?'clear':'hurt'),450);
