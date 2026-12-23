@@ -3365,7 +3365,7 @@ function bgStrip(im,off,y,h){const q=SC*DPR,o=((off%BGW)+BGW)%BGW;for(let x=-o;x
 function drawBA(d,cx){const B=BGA[d]||bgLoad(d);if(!B||B.bad)return false;if(B.n<3){const T=THEMES.find(t=>t.deco===d);ctx.fillStyle=T.sky[1];ctx.fillRect(0,0,LW,LH);ctx.fillStyle=T.fl[1];ctx.fillRect(0,FT,LW,LH-FT);return true}
  const rm=(run&&run.room||0)*337,o0=cx*.1+rm*.5,o1=cx*.35+rm,o2=cx+rm*0;
  bgStrip(B.im.far,o0,0,222);bgLive(d,0,cx);bgStrip(B.im.mid,o1,0,222);bgLive(d,1,cx);bgStrip(B.im.gnd,o2,BGY,260);bgLive(d,2,cx);
- const L=BGLT[d];if(L)add(()=>{for(const l of L){const off=l.l==='mid'?o1:o2,w=((l.x-off)%BGW+BGW)%BGW;for(const x of[w,w-BGW])if(x>-l.r&&x<LW+l.r){const k=l.fl?.88+.1*Math.sin(frame*.23+l.x)+.06*Math.sin(frame*.57+l.y):1;gl(x,l.y,l.r*k,l.c,l.a*k)}}});
+ const L=BGLT[d];if(L)add(()=>{for(const l of L){const off=l.l==='mid'?o1:o2,w=((l.x-off)%BGW+BGW)%BGW;for(const x of[w,w-BGW])if(x>-l.r&&x<LW+l.r){const k=l.fl?.88+.1*Math.sin(frame*.23+l.x)+.06*Math.sin(frame*.57+l.y):1;gl(x,l.y,l.r*k,l.c,l.a*k*.75)}}});
  const nw=performance.now()-B.t0;if(nw<450){ctx.globalAlpha=1-nw/450;ctx.fillStyle='#08050c';ctx.fillRect(0,0,LW,LH);ctx.globalAlpha=1}
  return true}
 /* 배경 속 움직임: 안개, 빛줄기, 오로라, 용암 숨결, 소용돌이 */
@@ -3376,7 +3376,7 @@ const BFOG={mine:['#d8a060',.16],grave:['#a9b8ff',.34],fort:['#ff9a60',.2],abyss
 const BRAY={mine:'#ffcf8a',tower:'#c9a8ff',forest:'#bfffa8',desert:'#ffe0a0'};
 function bgLive(d,l,cx){if(LOWFX&&l!==1)return;const F=BFOG[d];
  if(l===0&&d==='snow')add(()=>{const c=['#4fe0b0','#6fb0ff','#b48cff'];for(let k=0;k<3;k++){ctx.globalAlpha=.16;const im=rayTint(c[k]);for(let i=0;i<7;i++){const x=((i*170+k*60-cx*.06)%(LW+300)+LW+300)%(LW+300)-150;ctx.globalAlpha=.1+.08*Math.sin(frame*.012+i*1.7+k);ctx.drawImage(im,x+Math.sin(frame*.007+i+k)*24,8+k*8,150,110)}}ctx.globalAlpha=1});
- if(l===1&&F){const im=softTint(F[0]);ctx.save();for(let i=0;i<4;i++){const sp=LW+520,x=((i*330-cx*.55+frame*(.12+i*.05))%sp+sp)%sp-400;ctx.globalAlpha=F[1]*(.75+.25*Math.sin(frame*.01+i));ctx.drawImage(im,x,FT-58-(i%2)*16,400,76)}ctx.restore();
+ if(l===1&&F){const im=softTint(F[0]);ctx.save();for(let i=0;i<4;i++){const sp=LW+520,x=((i*330-cx*.55+frame*(.12+i*.05))%sp+sp)%sp-400;ctx.globalAlpha=F[1]*.6*(.75+.25*Math.sin(frame*.01+i));ctx.drawImage(im,x,FT-58-(i%2)*16,400,76)}ctx.restore();
   if(BRAY[d]&&!LOWFX)add(()=>{const q=rayTint(BRAY[d]);for(let i=0;i<4;i++){const sp=LW+360,x=((i*290-cx*.3)%sp+sp)%sp-180;ctx.globalAlpha=.3+.16*Math.sin(frame*.013+i*2.1);ctx.drawImage(q,x,0,170,FT+18)}ctx.globalAlpha=1})}
  if(l===2&&d==='void')add(()=>{for(let i=0;i<4;i++){const x=((i*260-cx)%BGW+BGW)%BGW;gl(x,FT+30+hash(i+7)*90,26,'#a45cff',.12+.1*Math.sin(frame*.04+i*2))}});
  if(l===2&&d==='abyss')add(()=>{for(let i=0;i<6;i++){const x=((i*173-cx)%BGW+BGW)%BGW;gl(x,FT+20+hash(i+31)*110,34,'#ff5a24',.1+.1*Math.sin(frame*.035+i*1.7))}})}
@@ -3910,6 +3910,8 @@ let VGS=null;function drawVig(k){if(GQ.on)return;if(!VGS||VGS.t!==GTH){const c=m
 const GQ={lv:3,on:0,gl:null,c:null,w:null,x:null,dead:0,chk:0,n:0,s:0,wk:0,hold:0,bad:{},t0:0,prev:0,up:0};
 const GGR={mine:[[.020,.010,.022],[1.05,1.0,.93],1.10,1.05],grave:[[.010,.016,.050],[.97,1.0,1.06],1.08,1.06],fort:[[.026,.008,.014],[1.06,1.0,.92],1.10,1.05],abyss:[[.030,.004,.010],[1.07,.98,.90],1.12,1.07],tower:[[.018,.008,.045],[1.0,.98,1.06],1.10,1.06],camp:[[.012,.008,.030],[1.04,1.0,.96],1.08,1.03],
  snow:[[.006,.016,.040],[1.0,1.01,1.04],1.10,1.05],forest:[[.004,.022,.016],[1.02,1.04,.94],1.10,1.06],desert:[[.030,.012,.026],[1.06,1.01,.92],1.10,1.05],void:[[.022,.004,.050],[1.02,.97,1.07],1.14,1.08]};
+/* 렌더 배경에는 이미 테마 색과 빛이 들어 있으므로 색보정과 안개를 덜어 캐릭터 본래 색을 살린다 */
+{const mx=(c,k)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(c.substr(i,2),16),255,k)).toString(16).padStart(2,'0')).join('');for(const d of BGK){const G=GGR[d],L=GLT[d],A=ATM[d];G[0]=G[0].map(v=>v*.45);G[1]=G[1].map(v=>1+(v-1)*.5);G[2]=1+(G[2]-1)*.7;G[3]=1+(G[3]-1)*.3;L.t=mx(L.t,.6);L.b=mx(L.b,.28);A.fa*=.5}}
 const gWant=()=>save.gq==='high'?3:save.gq==='normal'?1:GQ.dead?1:3;
 const VSH='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}',PRE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;uniform sampler2D a;uniform vec2 d;';
 const FSH={br:PRE+'void main(){vec2 u=vec2(v.x,1.-v.y);vec3 c=(texture2D(a,u+d*vec2(-1.,-1.)).rgb+texture2D(a,u+d*vec2(1.,-1.)).rgb+texture2D(a,u+d*vec2(-1.,1.)).rgb+texture2D(a,u+d).rgb)*.25;float M=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b)),k=smoothstep(.56,.98,M);gl_FragColor=vec4(c*k*(.42+.85*(M-m)/(M+.001)),1.);}',
