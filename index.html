@@ -2678,14 +2678,14 @@ function doActX(h,a,k,def){const la=def.acts[def.acts.length-1],c={h,aid:h.aid,k
  HA=c;doAct(h,a,k);for(let i=n0;i<projs.length;i++)projs[i].at=c;for(let i=p0;i<pend.length;i++){const f=pend[i].f;pend[i].f=()=>{HA=c;f();HA=null}}HA=null}
 function cbSwap(pv,h){IB.roll=IB.jump=IB.atk=IB.skT=0;tipDone('tag');
  if(rl('t2')){pend.push({t:2,f:()=>{tagCd=Math.min(tagCd,170)}});h.rl2=180}
- if(rl('t1')&&pv.st!=='dead')run.cl.push({c:pv.c,C:pv.C,h:pv,x:pv.x,y:pv.y,dir:pv.dir,t:0,T:rf('bond')>=3?500:300}),run.cl.length>2&&run.cl.shift();
+ if(rl('t1')&&pv.st!=='dead')run.cl.push({c:pv.c,C:pv.C,h:pv,x:pv.x,y:pv.y,dir:pv.dir,t:0,T:rf('bond')>=3?430:300}),run.cl.length>2&&run.cl.shift();
  if(rf('bond')>=2)pend.push({t:3,f:()=>{pullIn(h.x+h.dir*30,h.y,230)}})}
 function pullIn(x,y,r){for(const e of enemies)if(!e.dead&&!e.T.boss&&!(e.el&&e.br>0)&&Math.abs(e.x-x)<r){e.vx=clamp((x-e.x)*.13,-11,11);e.y=lerp(e.y,y,.5);if(e.st==='idle'){e.st='hurt';e.t=0;e.stun=16}}fx.push({k:'rg',x,y,l:18,m:18,r:r*.6,c:'#c9b6ff'})}
 
 /* ---- 저스트 회피 ---- */
 const jdW=()=>14+(spdN()-1)*2+(rl('w3')?4:0);
-function cbRoll(h){h.jd=0;h.rox=h.x;h.roy=h.y;if(rf('wind')>=2)h.wb=120;if(rl('w2')&&!h.r2){h.r2=1;h.rcd=0}else if(rl('w2')){h.r2=0}
- if(rf('wind')>=3)for(let i=0;i<5;i++)h.cds[i]=Math.max(0,h.cds[i]-30);
+function cbRoll(h){h.jd=0;h.rox=h.x;h.roy=h.y;if(rf('wind')>=2)h.wb=180;if(rl('w2')&&!h.r2){h.r2=1;h.rcd=0}else if(rl('w2')){h.r2=0}
+ if(rf('wind')>=3)for(let i=0;i<5;i++)h.cds[i]=Math.max(0,h.cds[i]-45);
  if(isMan(h)){csN('roll');save.seen.rl=Math.min(9,(save.seen.rl|0)+1)}
  if(rl('w1')){const x=h.x,y=h.y;run.zp.push({k:'gh',x,y,c:h.c,dir:h.dir,l:28,m:28});pend.push({t:28,f:()=>{fx.push({k:'ex',x,y,z:16,r:70,c:RNF.wind.c,l:22,m:22});rArea(h,x,y,92,3.6*lf('w1'),{l:6,stun:30,kb:3});shake=Math.max(shake,4);sfx('boom')}})}}
 /* 구르는 중에 맞을 뻔했으면 true. 피한 자리(구르기 시작 위치)에 남아 있었어도 인정한다 */
@@ -2704,7 +2704,7 @@ function just(h){const me=isMan(h);h.jd=1;h.inv=Math.max(h.inv,32);h.cnt=(me?105
 function rnCap(e,m){if(frame-(e.rwT||-99)>30){e.rwT=frame;e.rwS=0}e.rwS+=m;return e.rwS>5?Math.max(.2,5/e.rwS):1}
 function cbMul(h,e,o){let k=1;const rn=rnHit(o);if(rn)k=rnCap(e,o.m);if(HA&&HA.cnt&&!rn)k*=1.5;if(h===A()&&run.sty)k*=1+run.sty.rk*.07;if(!run.rn)return k;
  if(rl('h1'))k*=1+(1-Math.max(0,h.hp)/h.S.maxHp)*(.35+.25*rl('h1'));if(rl('h3')&&e.hp<e.max*.35)k*=1.4+.3*rl('h3');
- if(h.wb>0)k*=1.25;if(h.rl2>0)k*=1.15+.15*rl('t2');if(rl('h2')&&HA&&!rn&&HA.kd[0]==='s')k*=1.1+.12*rl('h2');return k}
+ if(h.wb>0)k*=1.35;if(h.rl2>0)k*=1.12+.12*rl('t2');if(rl('h2')&&HA&&!rn&&HA.kd[0]==='s')k*=1.1+.12*rl('h2');return k}
 const cbDef=h=>h.bsv>0?.5:1,cbRM=o=>(rnHit(o)?.35:1)*(1+(run.sty?run.sty.rk*.06:0))*(run.rf&&run.rf.bond>=3?1.5:1);
 /* 방패병: 앞에서 온 공격을 막는다. 강한 공격으로 방패를 깨거나, 뒤로 돌아가거나, 공격하려고 방패를 내린 순간을 노린다 */
 function cbGuard(h,e,o,dir){if(e.bh!=='guard'||!(e.gd>0)||e.st!=='idle'||e.z>4||o.ult||rnHit(o))return false;if(dir===e.dir)return false;
@@ -2772,8 +2772,8 @@ function drawStyle(x,y0){const S=run&&run.sty;if(!S||(S.v<8&&!S.rk)||combo<1&&!S
 /* ================= 룬 ================= */
 const RNF={fire:{n:'화염',c:'#ff7a3a',s2:'화상 피해가 2배가 돼요',s3:'스킬이 화상을 한꺼번에 터뜨려요'},
  volt:{n:'번개',c:'#8fd0ff',s2:'번개가 두 번 더 튀어요',s3:'번개 맞은 적이 감전돼 멈추고 무력화가 깎여요'},
- wind:{n:'질풍',c:'#7dffcf',s2:'구른 뒤 2초 동안 피해 +25%',s3:'구를 때마다 스킬 재사용이 빨라져요'},
- bond:{n:'결속',c:'#ffe27a',s2:'교대하면 주변 적을 끌어모아요',s3:'결의가 1.5배 빨리 차고 분신이 2배 오래 남아요'},
+ wind:{n:'질풍',c:'#7dffcf',s2:'구른 뒤 3초 동안 피해 +35%',s3:'구를 때마다 스킬 재사용이 빨라져요'},
+ bond:{n:'결속',c:'#ffe27a',s2:'교대하면 주변 적을 끌어모아요',s3:'결의가 1.5배 빨리 차고 분신이 더 오래 남아요'},
  blood:{n:'선혈',c:'#ff5a7a',s2:'적을 쓰러뜨리면 체력 3%를 회복해요',s3:'위급할 때 피가 폭발하고 4초간 피해가 절반이 돼요'},
  earth:{n:'대지',c:'#e0a860',s2:'충격 범위가 40% 넓어져요',s3:'평타 마지막 타가 적을 끌어당겨요'},
  star:{n:'별빛',c:'#c58bff',s2:'유도탄과 별이 하나씩 늘어요',s3:'유도탄이 맞은 자리에서 터져요'}};
