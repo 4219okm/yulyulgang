@@ -363,7 +363,7 @@ h4{margin:14px 0 6px;font-size:15px}
 .abn{display:flex;align-items:center;gap:4px}.abn button{width:44px;height:44px;border-radius:12px;border:1px solid #b46bff88;background:#0005;color:#fff;font-size:20px;font-weight:900}.abn button:disabled{opacity:.3}.abn strong{min-width:34px;text-align:center;font:26px/1 "Black Han Sans",sans-serif;color:#ffd76a}
 .abg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.abg button{border:1px solid #ffffff22;border-radius:10px;background:#0005;padding:0 0 5px;overflow:hidden;color:#fff;font:inherit}.abg i{display:block;height:34px}.abg b{display:block;font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}.abg small{font-size:11px;color:var(--sc)}.abg button:active{transform:scale(.96)}
 .opl{grid-column:1/-1!important;display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px!important;color:#cfc3dc!important}.opl span:first-child{font-weight:800}.dl{font-style:normal;font-weight:900;font-size:12px}.dl.up{color:#7dff9a}.dl.dn{color:#ff8a96}.dl.eqv{color:#a99bb6}.lkc{font-style:normal;font-size:11px;margin-right:2px}
-.opx{margin:6px 0;padding:8px 10px;border-radius:10px;background:#0005;border:1px solid #ffffff18}.det .uqx{margin:0 0 6px;color:#eee;font-size:13px;line-height:1.45}.uqx b{color:var(--uc);font-size:14px}.det .opi{margin:2px 0;color:#d8cce6}.oq{font-style:normal;font-size:11px;color:var(--dim);background:#ffffff14;border-radius:6px;padding:0 5px;margin-left:5px}.oq.p{color:#3a2400;background:#ffd76a;font-weight:800;text-shadow:none;-webkit-text-stroke:0}.det .pwd{color:var(--ink)}.item .odd b,.odb p b{display:inline;font-size:inherit;margin:0}.odd{font-size:11px!important;color:var(--dim);line-height:1.5;display:block}.det .row .btn small{display:block;font-size:11px;line-height:1.2;opacity:.9;font-weight:700}.det .row .btn.lx2{font-size:13px;line-height:1.2;min-height:54px;padding:4px 6px}
+.opx{margin:6px 0;padding:8px 10px;border-radius:10px;background:#0005;border:1px solid #ffffff18}.det .uqx{margin:0 0 6px;color:#eee;font-size:13px;line-height:1.45}.uqx b{color:var(--uc);font-size:14px}.det .opi{margin:2px 0;color:#d8cce6}.oq{font-style:normal;font-size:11px;color:var(--dim);background:#ffffff14;border-radius:6px;padding:0 5px;margin-left:5px;display:inline-block;line-height:1.6}.oq.p{color:#3a2400;background:#ffd76a;font-weight:800;text-shadow:none;-webkit-text-stroke:0}.det .pwd{color:var(--ink)}.item .odd b,.odb p b{display:inline;font-size:inherit;margin:0}.odd{font-size:11px!important;color:var(--dim);line-height:1.5;display:block}.det .row .btn small{display:block;font-size:11px;line-height:1.2;opacity:.9;font-weight:700}.det .row .btn.lx2{font-size:13px;line-height:1.2;min-height:54px;padding:4px 6px}
 .rfb{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid #ffd76a88;background:#ffd76a14}.rfb>b{color:#ffd76a;font-size:13px}
 .uqg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.uqc{padding:7px 8px;border-radius:10px;background:#1a1228;border:1px solid #ffffff14;opacity:.55}.uqc.on{opacity:1;border-color:var(--uc)}.uqc b{display:block;font-size:12px;color:#8a7e98}.uqc.on b{color:var(--uc)}.uqc small{display:block;font-size:11px;color:#cfc3dc;line-height:1.35}.uqc em{font-style:normal;font-size:10px;color:var(--dim)}
 .odb{padding:10px 12px;border-radius:12px;background:#0004;border:1px solid #ffffff16;margin-bottom:10px}.odb>b{font-size:13px}.odb p{margin:4px 0;font-size:11px;color:var(--dim)}.odb p b,.odd b{font-weight:800}.odb small{font-size:11px;color:var(--dim);line-height:1.45;display:block}.lgb{position:relative;height:18px;border-radius:9px;background:#0007;overflow:hidden;margin:6px 0;border:1px solid #f5c84b55}.lgb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#a3701a,#ffd76a)}.lgb em{position:relative;display:block;text-align:center;font-style:normal;font-size:11px;line-height:17px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -858,11 +858,11 @@ const UQ={
  thorn:{n:'가시 갑옷',s:'a',a:[120,280],p:11,c2:'#c9d0a0',d:v=>`맞으면 주변 적을 밀쳐내고 공격력 ${v}% 피해를 되돌려줘요`},
  ward:{n:'새벽의 수호막',s:'a',a:[8,20],p:12,c2:'#7fd6ff',d:v=>`방에 들어설 때와 12초마다 최대 체력 ${v}%의 보호막이 생겨요`},
  shadow:{n:'그림자 걸음',s:'a',a:[18,42],p:11,c2:'#b08cff',d:v=>`방에 들어설 때와 구른 뒤 4초 동안 주는 피해 +${v}%`},
- moon:{n:'만월검기',s:'w',c:'sword',a:[110,230],p:16,c2:'#9fe1ff',d:v=>`3타 마무리마다 적을 꿰뚫는 검기, 공격력 ${v}% 피해`},
+ moon:{n:'만월검기',s:'w',c:'sword',a:[110,230],p:16,c2:'#9fe1ff',d:v=>`기본 공격 3번마다 적을 꿰뚫는 검기, 공격력 ${v}% 피해`},
  wisp:{n:'별무리 지팡이',s:'w',c:'mage',a:[55,115],p:16,c2:'#d9b8ff',d:v=>`스킬을 쓰면 유도 마탄 3발이 더 나가요, 발당 공격력 ${v}% 피해`},
- fan:{n:'갈래 화살',s:'w',c:'archer',a:[40,85],p:16,c2:'#8fffb0',d:v=>`3타 마무리마다 부채꼴 화살 5발, 발당 공격력 ${v}% 피해`},
+ fan:{n:'갈래 화살',s:'w',c:'archer',a:[40,85],p:16,c2:'#8fffb0',d:v=>`기본 공격 3번마다 부채꼴 화살 5발, 발당 공격력 ${v}% 피해`},
  sanct:{n:'성역의 망치',s:'w',c:'paladin',a:[120,240],p:16,c2:'#fff3b0',d:v=>`스킬을 쓰면 주위에 빛이 솟아 공격력 ${v}% 피해, 두 사람 체력 3% 회복`},
- breath:{n:'용의 숨결',s:'w',c:'lancer',a:[110,230],p:16,c2:'#ff6a2a',d:v=>`3타 마무리마다 앞쪽에 불길이 터져 공격력 ${v}% 피해`},
+ breath:{n:'용의 숨결',s:'w',c:'lancer',a:[110,230],p:16,c2:'#ff6a2a',d:v=>`기본 공격 3번마다 앞쪽에 불길이 터져 공격력 ${v}% 피해`},
  hundred:{n:'백열권',s:'w',c:'brawler',a:[24,60],p:16,c2:'#ffd56a',d:v=>`같은 적을 때릴수록 피해 +3%씩, 최대 +${v}%`},
  mag:{n:'폭렬 탄창',s:'w',c:'gunner',a:[110,230],p:16,c2:'#e2b8ff',d:v=>`8번째 맞힌 탄환마다 폭발해 주변에 공격력 ${v}% 피해`},
  reap:{n:'영혼 수확',s:'w',c:'reaper',a:[80,170],p:16,c2:'#c9a8ff',d:v=>`적을 쓰러뜨리면 망령이 나와 다음 적을 쫓아가요, 공격력 ${v}% 피해`}};
@@ -978,10 +978,10 @@ function uqTick(){if(!run||run.done)return;const nr=run.rt0+'_'+run.room+'_'+(ru
   if(live.length){
    if(U.star&&--h.stc<=0){h.stc=420;const t=live.reduce((a,b)=>b.hp>a.hp?b:a),x=t.x,y=t.y;fx.push({k:'me',x,y,l:32,m:32,r:84});pend.push({t:32,f:()=>uqBoom(h,x,y,84,U.star/100,'#ffb347','star')})}
    if(U.orbit)for(let i=0;i<3;i++){const a=frame*.075+i*2.094,ox=h.x+Math.cos(a)*56,oy=h.y+Math.sin(a)*22;for(const e of live)if(!e.dead&&!(e.obt>frame)&&Math.abs(e.x-ox)<16*(e.T.sc||1)&&Math.abs(e.y-oy)<16&&e.z<60){e.obt=frame+24;dmgE(h,e,{set:new Set(),m:U.orbit/100,kb:1,stun:8,ox:h.x,uq:1,hs:0,sh:0})}}}
-  if(h.st==='atk'&&(U.moon||U.fan||U.breath)){const L=h.C.combo.length-1,c=h.C.combo[L];if(h.combo===L&&h.t===c.acts[0].t&&h.uqf!==frame){h.uqf=frame;
+  if(h.st==='atk'&&(U.moon||U.fan||U.breath)){const c=h.C.combo[h.combo];/* 콤보가 끊겨도 세 번째 휘두르기마다 나간다 */if(c&&h.t===c.acts[0].t&&h.uqf!==frame){h.uqf=frame;h.uqn=(h.uqn||0)+1;if(h.uqn>=3){h.uqn=0;
     if(U.moon)uqShot(h,{k:'wave',vx:h.dir*8,m:U.moon/100,pierce:1,l:60,kb:3});
     if(U.fan)for(const dy of[-28,-14,0,14,28])uqShot(h,{k:'harrow',y:h.y+dy*.6,z:h.z+44,vx:h.dir*10,m:U.fan/100,l:55});
-    if(U.breath){const x=h.x+h.dir*74,y=h.y;pend.push({t:3,f:()=>uqBoom(h,x,y,74,U.breath/100,'#ff6a2a')})}}}}
+    if(U.breath){const x=h.x+h.dir*74,y=h.y;pend.push({t:3,f:()=>uqBoom(h,x,y,74,U.breath/100,'#ff6a2a')})}}}}}
  for(const e of live)if(e.fz>0){e.fz--;e.svx=e.svy=0;if(e.z<=0||e.T.fly){e.st='hurt';e.t=0;e.stun=Math.max(e.fz,1);e.vx*=.5}}
  for(const d of drops)if(d.k==='it'&&!d.ld&&d.t>16){d.ld=1;lootLand(d)}
  if(run.dg.chal)chalTick(live)}
@@ -1298,6 +1298,7 @@ goals=goals2;goalCard=goalCard2;
 {const f=drawProj;drawProj=q=>{if(q.uqd)uqDraw();else f(q)}}
 {const f=drawHUD;drawHUD=()=>{chalDraw();f()}}
 document.addEventListener('click',e=>{if(e.target.id==='rAgain'){closeBox(1);if(run&&run.aby)abQ=run.abN?run.aby+1:run.aby}},true);
+Object.assign(window,{goals,goalCard,msOk,showAtt,showRb});/* 바깥에서 이름으로 부르는 경우에도 덧댄 쪽이 불리게 */
 lootMigrate();setTimeout(()=>uiGo(()=>setTimeout(showNew,300)),0);
 function checkUnl(){if(!HAS('archer')&&save.tower>=15)unlockShadow('tower');for(const c in XH)if(!HAS(c)&&save.clear[XH[c].dg])unlockHero(c)}
 const shFace=()=>'sprites/face_archer.png';
