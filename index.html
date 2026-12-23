@@ -2811,7 +2811,7 @@ function cbOffer(){if(!run||run.done||!run.rn||run.dg.raid)return false;if(run.r
 function ofTake(i){const q=run&&run.rq;if(!q)return;const r=q.L[i]||q.L[q.best]||q.L[0];run.rq=null;ofHide();if(q.md){$('ovBuff').classList.add('hide');paused=false}if(r.bf)takeBuff(r.bf,1);else rnPut(r.k);if(run.rnX){run.rnX=0;run.pickT=30}}
 $('bfG').addEventListener('click',e=>{const b=e.target.closest('[data-of]');if(b)ofTake(+b.dataset.of)});
 rnS.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-of]');if(b){e.preventDefault();e.stopPropagation();ofTake(+b.dataset.of)}});
-addEventListener('keydown',e=>{if(run&&run.rq&&/^Digit[123]$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();ofTake(+e.code[5]-1)}},true);
+addEventListener('keydown',e=>{if(mode==='game'&&run&&run.rq&&/^Digit[123]$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();ofTake(+e.code[5]-1)}},true);
 function rnRows(){return Object.keys(run&&run.rn||{}).map(k=>RNM[k])}
 function rnPause(){let p=$('pRn');if(!p){p=document.createElement('div');p.id='pRn';$('pResume').after(p)}const L=rnRows();p.innerHTML=L.length?L.map(r=>`<div style="--c:${RNF[r.f].c}"><img src="${rnURL(r)}" alt=""><span><b>${r.n}${rl(r.k)>1?' '+rl(r.k)+'단계':''}</b> ${r.d}</span></div>`).join('')+Object.keys(run.rf).filter(f=>rf(f)>1).map(f=>`<p>${RNF[f].n} ${rf(f)}장 조합 · ${RNF[f].s2}${rf(f)>2?' · '+RNF[f].s3:''}</p>`).join(''):'';p.style.display=L.length?'':'none'}
 /* 결과 화면에 붙이는 한 줄들 */
