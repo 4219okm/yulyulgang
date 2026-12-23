@@ -1578,7 +1578,7 @@ let evQ=null,evN=null;const evOK=d=>!d.tower&&!d.raid&&!d.chal&&!cbNew();
 /* 방을 만들기 전에: 이번 방의 사건과 손님을 정한다 */
 function evList(d,r,t,l){evQ=null;run.ev=null;if(!evOK(d))return l;const st=!!d.stage,boss=l.some(k=>ET[k].boss);if(boss){return l}
  /* 사건은 보통 방에서만. 같은 사건이 한 판에 두 번 나오지 않는다 */
- const seen=run.evs||(run.evs={});if(t==='fight'&&Math.random()<(st?.16:.55)){const ks=Object.keys(EVR).filter(k=>!seen[k]&&!(k==='rift'&&d.th===9)&&!(k==='duel'&&(run.diff|0)<1&&d.req<4));let s=ks.reduce((a,k)=>a+EVR[k].w,0)*Math.random();for(const k of ks)if((s-=EVR[k].w)<=0){evQ=k;break}if(evQ&&!st)seen[evQ]=1}
+ const seen=run.evs||(run.evs={});if(t==='fight'&&Math.random()<(st?.12:.55)){const ks=Object.keys(EVR).filter(k=>!seen[k]&&!(k==='rift'&&d.th===9)&&!(k==='duel'&&(run.diff|0)<1&&d.req<4));let s=ks.reduce((a,k)=>a+EVR[k].w,0)*Math.random();for(const k of ks)if((s-=EVR[k].w)<=0){evQ=k;break}if(evQ&&!st)seen[evQ]=1}
  evN=ET[l[0]];if(evQ==='duel')return l.slice(0,2);
  /* 이웃 지역의 적이 섞여 온다 */
  if(t!=='rest'&&t!=='gob'&&Math.random()<.45){const i=DG.findIndex(q=>q.th===d.th),nb=[DG[i-1],DG[i+1]].filter(q=>q&&!q.tower),D=pick(nb);if(D){const p=[...new Set(D.rooms.flat().filter(k=>!ET[k].boss))],n=1+(Math.random()*Math.min(3,l.length/2)|0),g=pick(p);l=l.slice();for(let j=0;j<n;j++)l[(j*2+1)%l.length]=g}}
@@ -2231,7 +2231,7 @@ h.hp-=d;run.dmg+=d;
  if(h.hp<=0){h.hp=0;h.st='dead';h.t=0;h.vz=5;addTxt(h.x,h.y,h.z+70,h.C.n+' 쓰러짐','#ff8a96',14);return true}
  if(h.st==='skill'){h.inv=24;return true}
  h.st='hurt';h.t=0;h.vx=dir*4;h.inv=55;if(big)h.vz=5.5;return true}
-function gainExp(n){n=Math.round(abXp(n)*expMul()*styB());save.exp+=n;run.exp+=n;let up=false;
+function gainExp(n){n=Math.round(abXp(n)*expMul()*styB()*(run.dg.stage?.85:1));/* 스테이지는 전보다 빨리 깨지는 만큼 한 마리 경험치를 조금 줄여 성장 속도를 전과 같게 맞춘다 */save.exp+=n;run.exp+=n;let up=false;
  while(save.lv<40&&save.exp>=expNeed(save.lv)){save.exp-=expNeed(save.lv);save.lv++;up=true;track('level_up',{to:save.lv});
   const nw=heroes.map(h=>h.C.skills.find(s=>s.lv===save.lv)).filter(Boolean),ev=heroes.map(h=>(EVO[h.c]||[]).find(v=>v[0]===save.lv)).filter(Boolean);banner={t:0,txt:ev.length?'스킬 진화!':'LEVEL UP!',sub:ev.length?ev.map(v=>v[2]).join(', '):nw.length?'새 스킬: '+nw.map(s=>s.n).join(', '):`Lv ${save.lv}`,gold:1}}
  if(up)for(const h of heroes)h.C=buildC(h.c);
@@ -2872,7 +2872,7 @@ function cbEnemy(e){const b=BH[e.k];if(e.T.boss){e.bm=e.bm0=e.br=run.dg.raid?210
  if(!run.dg.raid&&!cbNew()){e.hp=e.max=Math.round(e.max*mobK());e.atk*=atkK()}
  if(b&&!run.dg.raid&&!(cbNew()&&run.room<2)&&!(run.th===0&&!run.dg.tower&&run.room<1)&&Math.random()<b[1]){e.bh=b[0];e.bc=R(40,150)|0;if(e.bh==='guard')e.gd=4;if(e.bh==='bomb')e.T=Object.assign({},e.T,{spd:e.T.spd*1.4,n:e.T.n})}return e}
 /* 체력·공격 보정: 한 판 40~70초, 보스전 12~25초가 되도록 방식별로 맞춘 값 */
-const bossK=()=>{const d=run.dg;return cbNew()?3.2:d.tower?2.8:d.stage?3.4:d.chal?4:run.aby?6:8},mobK=()=>{const d=run.dg;return d.tower?1.12+Math.min(.9,run.room*.025):d.stage?1.45:d.chal?1.3:run.aby?1.7:2.1},atkK=()=>run.dg.stage||run.dg.tower||run.dg.chal||run.aby?1:run.dg.req<8?1.1:1.35;
+const bossK=()=>{const d=run.dg;return cbNew()?3.2:d.tower?2.8:d.stage?3.4:d.chal?4:run.aby?6:8},mobK=()=>{const d=run.dg;return d.tower?1.12+Math.min(.9,run.room*.025):d.stage?1.75:d.chal?1.3:run.aby?1.7:2.1},atkK=()=>run.dg.stage||run.dg.tower||run.dg.chal||run.aby?1:run.dg.req<8?1.1:1.35;
 function cbElite(e){e.bm=e.bm0=e.br=55}
 function bhTip(k){tip('b_'+k,BHT[k],1)}
 function bhStart(e,tg){const k=e.bh,dx=tg.x-e.x,ad=Math.abs(dx),ady=Math.abs(tg.y-e.y),d=dx>0?1:-1;if(e.ba){e.ba=null;e.bc=Math.max(e.bc|0,70)}
