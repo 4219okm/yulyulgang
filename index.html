@@ -1099,7 +1099,7 @@ const rbReq=()=>Math.min(200,RB().n*20),rbSt=()=>SG().max-(SG().s0|0);
 const rbOk=()=>save.lv>=30&&rbGain()>=3&&rbSt()>=rbReq();
 function rbUp(k){const P=RBP.find(q=>q.k===k),c=rbCost(k);if(!P||rbL(k)>=P.max||RB().pt<c)return;RB().pt-=c;RB().p[k]=rbL(k)+1;persist();sfx('lv');track('rb_up',{k,l:rbL(k)});showRb()}
 let rbArm=0;
-function doRb(){if(!rbOk())return;if(!rbArm){rbArm=1;showRb();return}rbArm=0;const g=rbGain(),R0=RB(),was={lv:save.lv,st:SG().max};
+function doRb(){if(!rbOk())return;if(!rbArm){rbArm=performance.now();showRb();return}if(performance.now()-rbArm<600)return;/* 두 번 연달아 눌린 것은 확인으로 치지 않는다 */rbArm=0;const g=rbGain(),R0=RB(),was={lv:save.lv,st:SG().max};
  R0.pt+=g;R0.n++;R0.best=Math.max(R0.best||0,SG().max);save.lv=1+rbL('start')*2;save.exp=0;{const s0=rbM(2)?Math.floor(R0.best*.3):0;save.stg={max:s0,s0}}for(const c in save.tree)save.tree[c]={};
  persist();track('rebirth',{n:R0.n,g,lv:was.lv,st:was.st});sfx('clear');$('ovRb').classList.add('hide');renderTown();
  toast(`${R0.n}번째 환생! 환생 포인트 +${g} · Lv ${save.lv}부터 다시 시작해요`);setTimeout(showNew,700)}
@@ -1333,8 +1333,8 @@ function chalEnd(win){if(run.done)return;run.done=true;setMusic(null);setTimeout
  save.st.combo=Math.max(save.st.combo,run.maxCombo);track('chal_end',{win:win?1:0,sc,sec,lv:save.lv});persist();
  $('rTitle').textContent=win?'변덕의 미궁 완주!':'변덕의 미궁 · 실패';$('rAgain').style.display='';const g=win?chGr(sc):'-';$('rRank').textContent=g;$('rRank').style.backgroundImage=win?`url(sprites/rank_${g}.webp)`:'none';$('rRank').style.color=win?'#f5c84b':'#a99bb6';$('rRank').style.fontSize='';
  const rows=[['점수',sc.toLocaleString()],['오늘 최고',C.best.toLocaleString()],['역대 최고',(C.all||0).toLocaleString()],['시간',`${sec/60|0}분 ${sec%60}초`],['최대 콤보',run.maxCombo+' HIT'],['이번 주 완주',C.n+' / 7일']];
- $('rRows').innerHTML=rows.map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('')+`<span style="grid-column:1/-1;text-align:center;color:#a99bb6">${win?`시간 ${run.chSc[0].toLocaleString()} + 덜 맞기 ${run.chSc[1].toLocaleString()} + 콤보 ${run.chSc[2].toLocaleString()}`:'오늘 안에는 몇 번이든 다시 도전할 수 있어요'}</span>`;
- $('rLoot').innerHTML=out.join('')+lootSpans(run.loot);$('ovRes').classList.remove('hide');paused=true;stopAgain();if(it.length)openBox(it,'미궁의 보물 상자')}
+ $('rRows').innerHTML=rows.map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('')+`<span style="grid-column:1/-1;text-align:center;color:#a99bb6">${win?`시간 ${run.chSc[0].toLocaleString()} + 덜 맞기 ${run.chSc[1].toLocaleString()} + 콤보 ${run.chSc[2].toLocaleString()}`:'오늘 안에는 몇 번이든 다시 도전할 수 있어요'}</span>`;cbResult();
+ $('rLoot').innerHTML=out.join('')+lootSpans(run.loot);$('ovRes').classList.remove('hide');paused=true;stopAgain();resFx(win?'win':'lose');if(it.length)openBox(it,'미궁의 보물 상자')}
 const lootSpans=L=>L.slice(-10).map(it=>`<span style="color:${RC[it.r]}"><img class="ic sm" src="${iconURL(it)}" alt="">${RN[it.r]} ${itemName(it)}${it._a==='eq'&&equippedBy(it.id)?' <i class="tg eq">장착</i>':it._a==='sold'?' <i class="tg">판매</i>':''}</span>`).join('');
 /* ################ 클리어 보상 상자 ################ */
 const FCR=[1,2,3,2,3,3,3,4];/* 던전 첫 클리어 확정 등급 */
@@ -1351,7 +1351,7 @@ function openBox(items,title){closeBox(1);const sh=items.filter(it=>it),bestR=sh
 function openBox2(){const B=BX;if(!B||B.o)return;B.o=1;sfx('boxS');$('bxC').className='bxc shk';$('ovBox').style.setProperty('--c',RC[B.best]);$('bxS').textContent='';B.L(()=>{$('bxC').className='bxc opn';$('bxI').src='sprites/obj_chesto.webp';$('ovBox').className='opn r'+B.best;sfx('boxO');buzz(B.best>=3?[30,40,90]:25);
   B.items.forEach((it,i)=>B.L(()=>{boxCard(it);sfx('drop'+Math.max(2,it.r))},320+i*(B.auto?300:420)));B.L(()=>{B.o=2;$('bxOk').classList.remove('hide');if(B.auto)B.L(()=>closeBox(),B.best>=3?1500:900)},420+B.items.length*(B.auto?300:420))},B.best>=3?650:380)}
 function boxCard(it){const nw=it._nu;delete it._nu;const d=document.createElement('div');d.className='bxk r'+it.r;d.style.setProperty('--rc',RC[it.r]);d.innerHTML=`<img src="${iconURL(it)}" alt=""><b>${RN[it.r]}</b><span>${itemName(it)}</span><small>${statLine(iStat(it))}</small>${it.u?`<em style="color:${UQ[it.u[0]].c2}">✦ ${UQ[it.u[0]].n}${nw?' <i>새 효과!</i>':''}</em>`:''}${it._a==='eq'?'<u>자동 장착</u>':it._a==='sold'?'<u class="s">자동 판매</u>':''}`;$('bxG').appendChild(d)}
-function closeBox(q){if(!BX)return;for(const t of BX.t)clearTimeout(t);BX=null;$('ovBox').className='hide';if(!q)sfx('coin')}
+function closeBox(q){if(!BX)return;for(const t of BX.t)clearTimeout(t);BX=null;$('ovBox').className='hide';if(!q){sfx('coin');ovT=performance.now()/* 상자를 연타로 닫은 손가락이 뒤쪽 결과 버튼을 누르지 않게 */}}
 function tapBox(){if(!BX)return;if(!BX.o)openBox2();else if(BX.o===2)closeBox();else if(BX.o===1&&BX.fast===undefined&&$('ovBox').classList.contains('opn')){const B=BX;B.fast=1;for(const t of B.t)clearTimeout(t);$('bxG').innerHTML='';B.items.forEach(boxCard);sfx('drop'+Math.max(2,B.best));B.o=2;$('bxOk').classList.remove('hide');if(B.auto)B.L(()=>closeBox(),1200)}}
 /* ================= retention: events · sets · missions · offline · analytics ================= */
 const HAS=c=>!LOCKC.includes(c)||!!(save.unl&&save.unl[c]);
@@ -1553,7 +1553,7 @@ function showTr(){const T=TR(),l=trLeft();$('trB').innerHTML=`<p class="note">Lv
 function rbMsHtml(){const n=RB().n;return`<div class="rbx"><b>환생할 때마다 열려요</b> <small>환생 1회마다 경험치 획득 +25% (최대 6번)</small>${RBX.map(x=>`<div class="${n>=x[0]?'on':n+1===x[0]?'nx':''}"><i>${n>=x[0]?'✓':x[0]+'회'}</i><span>${x[1]}<small>${x[2]}</small></span></div>`).join('')}</div>`}
 /* ---- 누르기 처리 ---- */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lx]');if(!b)return;e.stopPropagation();if(b.disabled)return;initAudio();const[a,v,w]=b.dataset.lx.split(':'),rest=b.dataset.lx.slice(a.length+1),it=v&&itemById(+v),re=()=>{persist();renderTown()};
- if(a==='go')goTo(rest);else if(a==='chal')showChal();else if(a==='chgo'){$('ovChal').classList.add('hide');startRun(-4)}else if(a==='x'){$(v).classList.add('hide');if(v==='ovNew'&&attCan()&&(save.opn.all||save.att.n>0))setTimeout(()=>{if(mode!=='town')return;if(typeof townPop==='function')townPop();else showAtt()},250)}
+ if(a==='go')goTo(rest);else if(a==='chal')showChal();else if(a==='chgo'){$('ovChal').classList.add('hide');startRun(-4)}else if(a==='x'){$(v).classList.add('hide');if(v==='ovNew'&&(offMs>0||attCan()&&(save.opn.all||save.att.n>0)))setTimeout(()=>{if(mode!=='town')return;if(typeof townPop==='function')townPop();else showAtt()},250)}
  else if(a==='abs'){const G=AB();G.sel=clamp((G.sel|0||1)+(+v),1,G.max+1);re()}else if(a==='abd'){if(save.party.length>=2)startAby(+v,AB().sel|0||1)}
  else if(a==='tr')showTr();else if(a==='tra'){const p=TRP.find(x=>x.k===v),n=Math.min(+w,trLeft(),p.max-trL(v));if(n>0){TR().p[v]=trL(v)+n;sfx('coin');persist();showTr();renderTown()}}
  else if(a==='alt'){const n=altUp(+v);if(n){sfx('lv');persist();showTr();renderTown()}}
@@ -1565,7 +1565,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if((a==='rfo'||a==='rfu')&&it&&!it.rp&&rbM(1)){const k=a[2],c=rfCost(it,k);if(save.gold<c.g||save.stone<c.s)return;save.gold-=c.g;save.stone-=c.s;it.rf=(it.rf||0)+1;if(k==='o')it.rp={o:rollO(it)};else{it.rp={u:rollU(it)};if(it.r>=4&&(it.u2||(rbM(4)&&Math.random()<.3)))it.rp.u2=rollU(it,it.rp.u[0])}sfx('item');re()}
  else if(a==='rfy'&&it&&it.rp){if(it.rp.o)it.o=it.rp.o;if(it.rp.u){it.u=it.rp.u;if(it.rp.u2)it.u2=it.rp.u2;uqReg(it)}delete it.rp;msg='새 옵션으로 바꿨어요';sfx('lv');re()}else if(a==='rfn'&&it){delete it.rp;msg='원래 옵션을 지켰어요';re()}},true);
 /* 영웅·전설 장비는 두 번 눌러야 팔린다 */
-let selArm=0;$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-act="sell"]');if(!b){selArm=0;return}const it=itemById(itSel);if(!it||(it.r<3&&it.e<5)||selArm===it.id){selArm=0;return}selArm=it.id;e.stopPropagation();b.textContent='한 번 더 누르면 판매';sfx('coin')},true);
+let selArm=0,selAT=0;$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-act="sell"]');if(!b){selArm=0;return}const it=itemById(itSel);if(it&&selArm===it.id&&performance.now()-selAT<600){e.stopPropagation();return}if(!it||(it.r<3&&it.e<5)||selArm===it.id){selArm=0;return}selArm=it.id;selAT=performance.now();e.stopPropagation();b.textContent='한 번 더 누르면 판매';sfx('coin')},true);
 document.body.insertAdjacentHTML('beforeend',`<div id="ovBox" class="hide"><div class="bxr"></div><div class="bxw"><h2 id="bxT"></h2><div id="bxC" class="bxc"><img id="bxI" src="sprites/obj_chest.webp" alt="보물 상자"></div><div id="bxG" class="bxg"></div><p id="bxS"></p><button class="btn hide" id="bxOk">확인</button></div></div>
 <div id="ovNew" class="ov hide"><div class="card"><h2 id="nwT"></h2><div id="nwG"></div><button class="btn" data-lx="x:ovNew">좋아요!</button></div></div>
 <div id="ovChal" class="ov hide"><div class="card rbc"><h2>변덕의 미궁</h2><div id="chB"></div><button class="btn alt" data-lx="x:ovChal">닫기</button></div></div>
@@ -1583,8 +1583,8 @@ goals=goals2;goalCard=goalCard2;
 {const f=startRoom;startRoom=()=>{if(!run.ab0){run.ab0=1;abInit();if(run.dg.chal)chalInit()}f();if(run.dg.chal)chalRoom()}}
 {const f=dmgE;dmgE=(h,e,o)=>f(h,e,uqPre(h,e,o))}
 {const f=kill;kill=(e,dir)=>{f(e,dir);uqKill(e)}}
-{const f=hurtH,B=1e9;hurtH=(h,raw,dir,big)=>{if(h.inv>0||h.st==='dead'||(h.st==='skill'&&h.sk.inv))return f(h,raw,dir,big);raw=uqHurt(h,raw);if(!uqU(h).phoenix||h.phx===uqRm)return f(h,raw,dir,big);
- h.hp+=B;const r=f(h,raw,dir,big);h.hp-=B;if(h.hp<=0)uqSave(h);return r}}
+{const f=hurtH,B=1e9;hurtH=(h,raw,dir,big)=>{if(h.inv>0||h.st==='dead'||(h.st==='skill'&&h.sk.inv))return f(h,raw,dir,big);if(cleared||cbJust(h))return false;/* 안 맞는 공격에 보호막·가시를 쓰지 않는다 */raw=uqHurt(h,raw);if(!uqU(h).phoenix||h.phx===uqRm)return f(h,raw,dir,big);
+ h.hp+=B;const r=f(h,raw,dir,big);h.hp-=B;if(h.hp<=0)uqSave(h);else if(r)cbLow(h);/* 위에서 체력을 부풀려 둔 동안에는 판정되지 않으므로 다시 본다 */return r}}
 {const f=endRun;endRun=win=>{const r=run;if(r.done)return;if(r.dg.chal){chalEnd(win);return}f(win);if(!r.done)return;if(r.aby)$('rTitle').textContent=(win?'던전 클리어':'파티 전멸…')+' · 심연 '+r.aby;
  const w=()=>{if(run!==r||mode!=='game')return;if($('ovRes').classList.contains('hide'))setTimeout(w,300);else boxShow()};if(r.box&&r.box.length)w()}}
 {const f=drawProj;drawProj=q=>{if(q.uqd)uqDraw();else f(q)}}
@@ -1859,7 +1859,7 @@ function startRun(i){
  if(i===0&&!save.seen.intro){save.seen.intro=1;persist();story(INTRO,()=>startRun(0));return}
  if(i===-1){if(dailyLeft()<1){toast('오늘 입장 횟수를 다 썼어요');return}save.daily.n++;persist()}
  if(i===-3){if(rdLeft()<1){toast('오늘 레이드 도전 횟수를 다 썼어요');return}RG().n++;persist()}
- const sN0=SG().max+1,d=i===-4?chalDg():i===-3?raidDg():i===-2?stageDg(sN0):i===-1?dailyDg():DG[i];heroes=save.party.map(newHero);if(i===-2&&!save.auto){save.auto=true;updAutoBtn()}track('run_start',{dg:i,diff:save.dsel|0});
+ if(run)run.bf=null;/* 지난 판(탑)의 버프가 새 판의 능력치에 섞이지 않게 */const sN0=SG().max+1,d=i===-4?chalDg():i===-3?raidDg():i===-2?stageDg(sN0):i===-1?dailyDg():DG[i];heroes=save.party.map(newHero);if(i===-2&&!save.auto){save.auto=true;updAutoBtn()}track('run_start',{dg:i,diff:save.dsel|0});
  tagCd=0;run={res:0,ult:null,cm:null,lockNext:i>=0&&!!DG[i+1]&&!dgOpen(i+1),i,dg:d,room:0,m:d.m,t:0,kills:0,maxCombo:0,exp:0,gold:0,dmg:0,lv0:save.lv,fade:0,fadeFn:null,endT:0,done:false,act:0,wipe:0,loot:[]};
  run.diff=(i>=0&&!d.tower)?Math.min(save.dsel|0,difOpen(i)):0;run.m*=DIF[run.diff].m;run.path=null;objs=[];if(d.stage){run.sN=sN0;run.farm=0}cbStart();
  mode='game';paused=false;manualT=0;updAutoBtn();$('town').classList.add('hide');$('ctl').classList.remove('hide');$('tutBox').classList.add('hide');tutHi(null);hintT=0;startRoom();
@@ -2714,8 +2714,9 @@ function styAdd(k,h,e,aid){const S=run.sty;if(!S)return;let g=STYB[k]||(k[0]==='
  let r=0;for(let i=1;i<6;i++)if(S.v>=STYT[i])r=i;if(r>S.rk){S.rk=r;S.mx=Math.max(S.mx,r);S.pop=12;if(!(S.pd&&S.pd[r]>run.t)){(S.pd=S.pd||{})[r]=run.t+1100;const n=STYG[r],L=e||A(),gv=Math.max(5,Math.round(n*(1+run.m)*1.2));run.cm={t:0,n:combo,s:STYN[r],tx:'스타일 보너스 · 골드 + 결의'};
    for(let i=0;i<5;i++)drops.push({k:'g',v:Math.max(1,Math.round(gv/5)),x:L.x,y:clamp(L.y+R(-10,10),FT,FB),z:L.z+20,vx:R(-3,3),vz:R(4,7),t:0});run.res=Math.min(100,run.res+3+r*2);sfx('coin');if(r>=2&&save.seen.tp_just)tip('sty','여러 공격을 섞어 쓰면 스타일이 올라요. 높을수록 골드와 결의를 더 줘요',1)}}}
 function styTick(){const S=run.sty;if(S.pop>0)S.pop--;if(S.dl>0){S.dl--;return}if(S.v<=0)return;S.v=Math.max(0,S.v-(cleared?.02:.1+S.v*.0011));if(S.rk&&S.v<STYT[S.rk]*.86)S.rk--}
-function cbHurt(h,d){if(h===A()&&run.sty){run.sty.v*=.62;run.sty.dl=0;while(run.sty.rk&&run.sty.v<STYT[run.sty.rk])run.sty.rk--}
- if(rf('blood')>=3&&h.hp>0&&h.hp<h.S.maxHp*.3&&!(h.bcd>0)){h.bcd=1200;h.bsv=240;fx.push({k:'ex',x:h.x,y:h.y,z:24,r:110,c:RNF.blood.c,l:26,m:26});rArea(h,h.x,h.y,130,3,{l:7,kb:6,stun:40});addTxt(h.x,h.y,h.z+90,'피의 각성!',RNF.blood.c,18);sfx('boom')}}
+function cbHurt(h,d){if(h===A()&&run.sty){run.sty.v*=.62;run.sty.dl=0;while(run.sty.rk&&run.sty.v<STYT[run.sty.rk])run.sty.rk--}cbLow(h)}
+/* 선혈 3장: 체력이 30% 아래로 내려간 순간 */
+function cbLow(h){if(rf('blood')>=3&&h.hp>0&&h.hp<h.S.maxHp*.3&&!(h.bcd>0)){h.bcd=1200;h.bsv=240;fx.push({k:'ex',x:h.x,y:h.y,z:24,r:110,c:RNF.blood.c,l:26,m:26});rArea(h,h.x,h.y,130,3,{l:7,kb:6,stun:40});addTxt(h.x,h.y,h.z+90,'피의 각성!',RNF.blood.c,18);sfx('boom')}}
 function drawStyle(x,y0){const S=run&&run.sty;if(!S||(S.v<8&&!S.rk)||combo<1&&!S.rk)return 0;const r=S.rk,lo=STYT[r],hi=STYT[r+1],f=clamp((S.v-lo)/(hi-lo),0,1),y=y0+3,w=76,c=['#b9c4d8','#7de0ff','#7dffb0','#ffe27a','#ff9a3a','#ff5a8a'][r];
  ctx.save();ctx.fillStyle='rgba(14,8,20,.78)';rr(x-w-2,y-2,w+4,8,3);ctx.fillStyle=c;ctx.fillRect(x-w,y,w*f,4);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(x-w,y,w*f,1.2);
  if(r&&!run.cm&&CBI){const g=CBM[CMI[STYN[r]]],k=1+(S.pop||0)*.03,H=17*k,W=g[2]*H/g[3];ctx.globalAlpha=.95;ctx.drawImage(CBI,g[0],g[1],g[2],g[3],x-W,y+7,W,H)}ctx.restore();return r&&!run.cm&&CBI?28:10}
@@ -3114,7 +3115,7 @@ const VER='1.0.0';
   let j;try{j=decodeURIComponent(escape(atob(m[1])))}catch(_){toast('코드를 읽을 수 없어요');return}
   if(hs(j)!==m[2]){toast('코드가 일부 잘렸어요 · 전체를 다시 복사해 주세요');return}
   let o;try{o=JSON.parse(j)}catch(_){o=null}if(!o||typeof o.lv!=='number'||!Array.isArray(o.items)){toast('저장 데이터가 아니에요');return}
-  if(!$('svOk').dataset.arm){$('svOk').dataset.arm=1;$('svOk').textContent='정말 복원할까요? 한 번 더 누르기';setTimeout(()=>{delete $('svOk').dataset.arm;if(svMode==='imp')$('svOk').textContent='복원하기'},4000);return}
+  if(performance.now()-(+$('svOk').dataset.arm||-1e4)<600)return;if(!$('svOk').dataset.arm){$('svOk').dataset.arm=performance.now()+.1;$('svOk').textContent='정말 복원할까요? 한 번 더 누르기';setTimeout(()=>{delete $('svOk').dataset.arm;if(svMode==='imp')$('svOk').textContent='복원하기'},4000);return}
   try{localStorage.setItem(KEY,j)}catch(_){toast('저장 공간이 부족해서 복원하지 못했어요');return}window.__noSave=1;toast('복원했어요 · 다시 불러오는 중');setTimeout(()=>location.reload(),600)};
 })();
 const ldi=(src,f,k)=>{const im=new Image(),cr=!UIOK&&CRIT.test('/'+src);let dn=0,tr=0;const done=()=>{if(cr&&!dn){dn=1;if(--CRN<=0)uiOpen()}};
@@ -4310,7 +4311,16 @@ function fixSave(){const S=save,isO=o=>!!o&&typeof o==='object'&&!Array.isArray(
  if(S.tw!=null&&!(isO(S.tw)&&Array.isArray(S.tw.got)&&Number.isFinite(S.tw.best)))delete S.tw;
  if(S.raid!=null){if(!isO(S.raid))delete S.raid;else for(const k of['best','got','n'])S.raid[k]=int(S.raid[k],0,0,BIG)}
  if(typeof S.title!=='string')S.title='';if(!Array.isArray(S.items))S.items=[];
- S.items=S.items.filter(i=>isO(i)&&typeof i.s==='string'&&i.s);const ids=new Set();let mx=0;for(const i of S.items){i.r=int(i.r,0,0,RM.length-1);i.il=int(i.il,1,1,1e4);i.e=int(i.e,0,0,99);if(Number.isFinite(i.id))mx=Math.max(mx,i.id)}
+ /* 성장 개편에서 생긴 필드 */
+ if(S.tr!=null){if(!isO(S.tr))S.tr={};S.tr.l=int(S.tr.l,0,0,1e6);if(!isO(S.tr.p))S.tr.p={};for(const q in S.tr.p)S.tr.p[q]=int(S.tr.p[q],0,0,1e6)}
+ if(S.uc!=null){if(!isO(S.uc))S.uc={};for(const q in S.uc)S.uc[q]=num(S.uc[q],0,0,1)}
+ for(const k of['opn','gift','bx'])if(S[k]!=null&&!isO(S[k]))delete S[k];if(S.gift){S.gift.u=int(S.gift.u,0,0,1e6);S.gift.t=int(S.gift.t,0,0,1e6)}if(S.bx)S.bx.n=int(S.bx.n,0,0,1e4);
+ if(S.alt!=null)S.alt=int(S.alt,0,0,1e5);if(S.lg!=null)S.lg=num(S.lg,0,0,1);if(S.rb&&S.rb.best!=null)S.rb.best=int(S.rb.best,0,0,1e6);if(S.stg&&S.stg.s0!=null)S.stg.s0=int(S.stg.s0,0,0,S.stg.max);
+ if(S.aby!=null){if(!isO(S.aby))S.aby={};S.aby.max=int(S.aby.max,0,0,1e4);S.aby.sel=int(S.aby.sel,1,1,S.aby.max+1)}
+ if(S.chal!=null){if(!isO(S.chal))delete S.chal;else{const C=S.chal;for(const k of['best','done','all','tot','n'])C[k]=int(C[k],0,0,BIG);if(!Array.isArray(C.got))C.got=[]}}
+ if(S.gq!=null&&S.gq!=='high'&&S.gq!=='normal')delete S.gq;if(S.gqL!=null)S.gqL=int(S.gqL,3,0,3);
+ S.items=S.items.filter(i=>isO(i)&&typeof i.s==='string'&&i.s);const ids=new Set();let mx=0;for(const i of S.items){i.r=int(i.r,0,0,RM.length-1);i.il=int(i.il,1,1,1e4);i.e=int(i.e,0,0,99);if(Number.isFinite(i.id))mx=Math.max(mx,i.id);
+  const ok=q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])&&q[1]>=0&&q[1]<=1,opt=T=>{if(T.o!=null&&!(Array.isArray(T.o)&&T.o.every(ok)))delete T.o;for(const k of['u','u2'])if(T[k]!=null&&!ok(T[k]))delete T[k]};opt(i);if(i.rf!=null)i.rf=int(i.rf,0,0,99);if(i.rp!=null){if(isO(i.rp))opt(i.rp);if(!isO(i.rp)||!(i.rp.o||i.rp.u))delete i.rp}}
  S.uid=Math.max(int(S.uid,1,1,BIG),Math.floor(mx)+1);for(const i of S.items){if(!Number.isFinite(i.id)||ids.has(i.id))i.id=S.uid++;ids.add(i.id)}
  const by=new Map(S.items.map(i=>[i.id,i])),us=new Set();for(const c in S.eq){const E=S.eq[c];if(!isO(E)){S.eq[c]={};continue}for(const s in E){const i=by.get(E[s]);if(!i||('wac'.includes(s)&&i.s!==s)||(s==='w'&&i.c!==c)||us.has(i.id))delete E[s];else us.add(i.id)}}}
 /* 방을 나가거나 던전이 끝나기 직전, 바닥에 남은 전리품을 모두 주워요 */
@@ -4404,7 +4414,7 @@ function resFx(k){const O=$('ovRes'),d=run.dg,rk=$('rRank');for(const c of['win'
  R.replaceChildren(F);
  const L=$('rLoot'),C=[...L.children],its=run.loot.slice(-10),off=C.length-its.length;let sold=0;if(k!=='raid')its.forEach((it,i)=>{const e=C[off+i];if(!e)return;if(it._a==='sold'){sold++;e.remove()}else if(it.r>=2)e.classList.add('hi')});
  if(sold)L.insertAdjacentHTML('beforeend',`<span style="color:#a99bb6">${UII?`<img class="ic sm" src="${uiURL('co6',48)}" alt="">`:''}장비 ${sold}개 자동 판매</span>`);[...L.children].forEach((e,i)=>{e.style.setProperty('--i',i);const h=e.firstChild;if(h&&h.nodeType===3&&h.textContent.startsWith('◆ '))e.innerHTML=`<img class="ic sm" src="${SHDI}" alt="">`+e.innerHTML.slice(2)});
- const T=$('rTip');let tip=null;if(k==='lose'){const lf=save.party.find(c=>tLeft(c)>0);tip=save.lv<d.req?[`권장 레벨은 ${d.req}이에요. 앞 던전에서 조금 더 성장하면 훨씬 수월해요`,'dg','던전 보기']:lf?[`${CLS[lf].n}에게 쓰지 않은 스킬 포인트 ${tLeft(lf)}개가 있어요`,'skill','스킬 강화']:['장비를 강화하면 다음 도전이 훨씬 수월해요. 위험 표시가 뜨면 구르기로 피해 보세요','eq','장비 강화']}
+ const T=$('rTip');let tip=null;if(k==='lose'){const lf=save.party.find(c=>tLeft(c)>0);tip=save.lv<d.req&&!d.chal?[`권장 레벨은 ${d.req}이에요. 앞 던전에서 조금 더 성장하면 훨씬 수월해요`,'dg','던전 보기']:lf?[`${CLS[lf].n}에게 쓰지 않은 스킬 포인트 ${tLeft(lf)}개가 있어요`,'skill','스킬 강화']:['장비를 강화하면 다음 도전이 훨씬 수월해요. 위험 표시가 뜨면 구르기로 피해 보세요','eq','장비 강화']}
  T.classList.toggle('hide',!tip);if(tip){T.innerHTML=`<span>${tip[0]}</span><button class="btn sm alt" data-go="${tip[1]}">${tip[2]}</button>`}
  $('rLoot').parentElement.scrollTop=0;if(k==='win'||k==='raid')setTimeout(()=>{if(!O.classList.contains('hide'))sfx('item')},RMO.matches?0:420)}
 $('rTip').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;stopAgain();$('ovRes').classList.add('hide');toTown();const t=document.querySelector(`#tabs [data-t="${b.dataset.go}"]`);if(t)t.click()});
@@ -4412,7 +4422,7 @@ $('rTip').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
 let gtT=0;
 function uiGet(it,again){const G=$('gtBox'),st=iStat(it),who=equippedBy(it.id);G.style.setProperty('--rc',RC[it.r]);$('gtI').src=iconURL(it);$('gtN').textContent=RN[it.r]+' '+itemName(it);$('gtS').textContent=statLine(st);
  $('gtC').textContent=it._a==='eq'&&who?`${CLS[who].n}에게 바로 장착했어요`:it._a==='sold'?`자동 판매 · +${sellPrice(it).toLocaleString()} G`:'가방에 넣었어요';$('gtC').style.color=it._a==='eq'?'#7dff9a':it._a==='sold'?'#ffd76a':'#e9def2';
- const m=$('gtMore');m.classList.toggle('hide',!again);if(again){m.disabled=save.gold<again;m.innerHTML=`또 열기<i class="px">${again.toLocaleString()}</i>`}
+ const m=$('gtMore');m.classList.toggle('hide',!again);if(again){again=+(document.querySelector('#pane [data-box]')||{dataset:{}}).dataset.box||again;/* 여러 개 사면 값이 오르므로 지금 값을 보여 준다 */m.disabled=save.gold<again;m.innerHTML=`또 열기<i class="px">${again.toLocaleString()}</i>`}
  $('ovGet').classList.remove('hide');clearTimeout(gtT);G.classList.remove('shut');void G.offsetWidth;if(RMO.matches){sfx('item');return}G.classList.add('shut');sfx('coin');gtT=setTimeout(gtShow,540)}
 function gtShow(){clearTimeout(gtT);const G=$('gtBox');if(!G.classList.contains('shut'))return;G.classList.remove('shut');sfx('lv')}
 $('ovGet').addEventListener('click',e=>{if($('gtBox').classList.contains('shut')){gtShow();return}const b=e.target.closest('button');if(b&&b.id==='gtMore'){const q=document.querySelector('#pane [data-box]');if(q&&!q.disabled)q.click();return}if(b||e.target.id==='ovGet')$('ovGet').classList.add('hide')});
@@ -4555,10 +4565,11 @@ addEventListener('appinstalled',()=>{instEv=null;$('bInstall').classList.add('hi
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(TOPWIN&&IOS&&!STANDALONE)$('bInstall').classList.remove('hide');
 /* 뒤로가기(안드로이드 버튼·제스처, 브라우저 뒤로): 전투 중이면 멈춤, 팝업이 있으면 닫기, 마을에서 아무것도 없으면 안내 후 한 번 더 누를 때 나간다.
-   새 팝업(.ov)을 만들면 BACKB 에 '닫기 역할 버튼 id'를 적어 두면 된다. 고르기 전에는 닫히면 안 되는 팝업은 빈 문자열 */
-const BACKB={ovSv:'svX',ovRb:'rbX',ovAtt:'attGet',ovOff:'offGet',ovPause:'pResume',ovRes:'rOk',ovRev:'',ovBuff:'',ovPath:''};
-function backStep(){if(SQ){storyNext();return true}
- const o=[...document.querySelectorAll('.ov:not(.hide)')].pop();if(o){const b=BACKB[o.id]&&$(BACKB[o.id]);if(b)b.click();return true}
+   새 팝업(.ov)을 만들면 BACKB 에 '닫기 역할 버튼 id'를 적어 두면 된다. 고르기 전에는 닫히면 안 되는 팝업은 빈 문자열.
+   닫기 버튼이 data-lx="x:팝업id" 이면 적지 않아도 된다 */
+const BACKB={ovSv:'svX',ovRb:'rbX',ovAtt:'attGet',ovOff:'offGet',ovPause:'pResume',ovRes:'rOk',ovRev:'',ovBuff:'',ovPath:'',ovGet:'gtOk'};
+function backStep(){if(window.__tabLost)return false;if(SQ){storyNext();return true}if(BX){tapBox();return true}/* 보상 상자: 열기 → 모두 보기 → 닫기 */
+ const o=[...document.querySelectorAll('.ov:not(.hide)')].pop();if(o){const b=o.id in BACKB?BACKB[o.id]&&$(BACKB[o.id]):o.querySelector('[data-lx^="x:"]');if(b)b.click();return true}
  if(mode==='game'){if(!paused)togglePause();return true}
  return false}
 if(TOPWIN&&history.pushState){const arm=()=>{if(!(history.state&&history.state.yyg))try{history.pushState({yyg:1},'')}catch(e){}};
