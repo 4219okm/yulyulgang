@@ -1307,7 +1307,7 @@ const CHB={haste:{n:'쫓기는 밤',d:'적이 1.35배 빨라요',ic:'💨'},toug
 const chR=k=>CHB[k]||CHG[k],CHS=k=>save.chal[k];
 /* 같은 날이면 누구에게나 같은 규칙 */
 function chDay(off){let h=((dayN()+(off||0))*7919+104729)%2147483647;const nx=n=>{h=(h*48271)%2147483647;return h%n},bk=Object.keys(CHB),bad=[bk.splice(nx(bk.length),1)[0]];nx(7);bad.push(bk.splice(nx(bk.length),1)[0]);const gk=Object.keys(CHG),z=nx(TZ.length);return{bad,good:gk[nx(gk.length)],z,z2:(z+1+nx(TZ.length-1))%TZ.length}}
-function CH(){const w=wkey(),t=today();let C=save.chal;if(!C||typeof C!=='object')C=save.chal={d:'',best:0,done:0,all:0,tot:0,w:-1,n:0,got:[]};if(C.w!==w){C.w=w;C.n=0;C.got=[]}if(C.d!==t){C.d=t;C.best=0;C.done=0}return C}
+function CH(){const w=wkey(),t=today();let C=save.chal;if(!C||typeof C!=='object')C=save.chal={d:'',best:0,done:0,all:0,tot:0,w:-1,n:0,got:[]};if(!sameWk(C.w,w)){C.w=w;C.n=0;C.got=[]}if(!sameDay(C.d)){C.d=t;C.best=0;C.done=0}return C}
 const chOn=k=>{const r=run&&run.chr;return!!r&&(r.good===k||r.bad.includes(k))};
 /* 난이도는 내 힘에 맞춘다: 파티 평균 공격력과 레벨로 정해서 언제 와도 해 볼 만하다 */
 const chM=()=>{const p=save.party.map(c=>heroStats(c).atk),a=p.reduce((x,y)=>x+y,0)/Math.max(1,p.length);return Math.max(1,mOfLv(Math.max(1,save.lv-3))*.6,a/30)};
@@ -1518,8 +1518,8 @@ function eqPost(P){const c=eqSel;if(!c)return;for(const e of P.querySelectorAll(
  const n=ucN();P.insertAdjacentHTML('beforeend',`<div class="hdr"><span>고유 효과 도감 ${n} / ${UQK.length} · 전체 공격력·체력 +${(n*.5).toFixed(1)}%</span></div><p class="note">영웅·전설 장비에만 붙는 특별한 힘이에요. 처음 얻을 때마다 모든 영웅이 강해져요.</p><div class="uqg">${UQK.map(k=>{const U=UQ[k],q=save.uc&&save.uc[k];return`<div class="uqc${q!=null?' on':''}" style="--uc:${U.c2}"><b>${q!=null?'✦ '+U.n:'✧ '+U.n}</b><small>${q!=null?uqTx([k,q]):U.d('?')}</small><em>${U.c?CLS[U.c].n+' 무기':[...U.s].map(s=>SN[s]).join('·')}${q!=null?' · 최고 '+Math.round(q*100)+'%':''}</em></div>`}).join('')}</div>${oddsBox()}`)}
 function oddsBox(){const lk=luckP(),g=Math.round((save.lg||0)*100);return`<div class="odb"><b>장비 등급 확률</b><div class="lgb"><i style="width:${g}%"></i><em>전설 행운 게이지 ${g}% · 가득 차면 다음 장비가 전설</em></div>${shX()?`<button class="btn sm" data-lx="shx" ${(save.shard|0)>=SHX&&g<100?'':'disabled'}>증표 ${SHX}개 → 게이지 +5%</button><small>별을 모두 올린 뒤 남는 증표를 쓸 수 있어요 · 보유 ${save.shard|0}개</small>`:''}<p>일반 몬스터 — ${oddsTx(0,lk)}</p><p>보물 상자 — ${oddsTx(.2,lk)}</p><p>장비의 날 던전 — ${oddsTx(.4,lk)}</p><p>보스·S랭크 상자 — ${oddsTx(.35,lk)}</p><small>장비 행운 +${lk}% 반영 · 전설이 안 나올 때마다 게이지가 차요 · 고유 효과는 영웅·전설에 항상 1개 (무기는 40% 확률로 직업 전용)${rbM(4)?' · 전설은 30% 확률로 1개 더':''}, 보조 옵션은 희귀 1 · 영웅 2 · 전설 3개</small></div>`}
 /* 상자 값: 하루 5개까지 제값, 그 뒤로 10%씩. 쌓인 골드로 전설을 무한히 뽑는 것을 막는다 */
-const boxN=()=>save.bx&&save.bx.d===today()?save.bx.n|0:0,boxMul=()=>Math.pow(1.1,Math.max(0,boxN()-4));
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-box]');if(b&&!b.disabled&&save.gold>=+b.dataset.box)save.bx={d:today(),n:boxN()+1}},true);
+const boxN=()=>save.bx&&sameDay(save.bx.d)?save.bx.n|0:0,boxMul=()=>Math.pow(1.1,Math.max(0,boxN()-4));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-box]');if(b&&!b.disabled&&save.gold>=+b.dataset.box)save.bx={d:save.bx&&sameDay(save.bx.d)?save.bx.d:today(),n:boxN()+1}},true);
 /* 별을 다 올린 뒤 남는 증표는 전설 행운 게이지로 바꾼다 */
 const shX=()=>hOwned().every(c=>hStar(c)>=HSMAX),SHX=30;
 /* ---- 던전 탭 카드 ---- */
