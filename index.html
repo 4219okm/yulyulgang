@@ -1574,17 +1574,20 @@ $('ovBox').addEventListener('click',tapBox);
 /* ################ 방의 변화: 다른 지역에서 온 손님, 진형, 작은 사건. 이미 있는 적과 물건만 섞는다 ################ */
 const EVR={mine:{n:'화약 창고',d:'화약통을 때리면 주변 적이 한꺼번에 날아가요',c:'#ff8a3d',w:3},duel:{n:'두 정예의 도전',d:'정예 둘이 기다리고 있어요 · 한 명씩 떼어 놓고 싸워 보세요',c:'#ffd34a',w:2},jars:{n:'버려진 보물 방',d:'항아리와 상자를 깨서 골드를 챙기세요',c:'#ffe27a',w:2},
  rock:{n:'무너지는 천장',d:'떨어지는 돌은 적도 다쳐요 · 그림자 쪽으로 끌어들여 보세요',c:'#ffb347',w:2},drop:{n:'천장 기습',d:'적이 위에서 뛰어내려요',c:'#ff6b6b',w:3},gobin:{n:'고블린 난입',d:'싸움 중에 보물 고블린이 뛰어들어요',c:'#ffd34a',w:1.5},rift:{n:'공허 균열',d:'균열에 들어가면 반대편 균열로 순간이동해요',c:'#c58bff',w:1.5}};
-let evQ=null;const evOK=d=>!d.tower&&!d.raid&&!d.chal&&!cbNew();
+let evQ=null,evN=null;const evOK=d=>!d.tower&&!d.raid&&!d.chal&&!cbNew();
 /* 방을 만들기 전에: 이번 방의 사건과 손님을 정한다 */
 function evList(d,r,t,l){evQ=null;run.ev=null;if(!evOK(d))return l;const st=!!d.stage,boss=l.some(k=>ET[k].boss);if(boss){return l}
  /* 사건은 보통 방에서만. 같은 사건이 한 판에 두 번 나오지 않는다 */
  const seen=run.evs||(run.evs={});if(t==='fight'&&Math.random()<(st?.16:.55)){const ks=Object.keys(EVR).filter(k=>!seen[k]&&!(k==='rift'&&d.th===9)&&!(k==='duel'&&(run.diff|0)<1&&d.req<4));let s=ks.reduce((a,k)=>a+EVR[k].w,0)*Math.random();for(const k of ks)if((s-=EVR[k].w)<=0){evQ=k;break}if(evQ&&!st)seen[evQ]=1}
- if(evQ==='duel')return l.slice(0,2);
+ evN=ET[l[0]];if(evQ==='duel')return l.slice(0,2);
  /* 이웃 지역의 적이 섞여 온다 */
  if(t!=='rest'&&t!=='gob'&&Math.random()<.45){const i=DG.findIndex(q=>q.th===d.th),nb=[DG[i-1],DG[i+1]].filter(q=>q&&!q.tower),D=pick(nb);if(D){const p=[...new Set(D.rooms.flat().filter(k=>!ET[k].boss))],n=1+(Math.random()*Math.min(3,l.length/2)|0),g=pick(p);l=l.slice();for(let j=0;j<n;j++)l[(j*2+1)%l.length]=g}}
  return l}
 /* 방을 만든 뒤: 진형을 짜고 물건을 놓는다 */
-function evRoom(){const d=run.dg,k=evQ;evQ=null;if(!evOK(d)||enemies.some(e=>e.T.boss)||run.rtype==='rest'||run.rtype==='gob'||run.rtype==='horde')return;
+function evRoom(){const d=run.dg,k=evQ,N=evN;evQ=evN=null;
+ /* 손님도 이 지역 적과 같은 경험치·골드를 준다 (성장 속도가 들쭉날쭉하지 않게) */
+ if(N&&!d.tower){const th=new Set(DG.filter(q=>q.th===d.th&&!q.tower).flatMap(q=>q.rooms.flat()));for(const e of[...enemies,...(run.waves||[]).flat(),...(run.rfq||[])])if(!e.gob&&!e.T.boss&&!th.has(e.k)){const m=e.el?5:1;e.T=Object.assign({},e.T,{exp:Math.min(e.T.exp,N.exp*m),g:Math.min(e.T.g,N.g*m)})}}
+ if(!evOK(d)||enemies.some(e=>e.T.boss)||run.rtype==='rest'||run.rtype==='gob'||run.rtype==='horde')return;
  const L=enemies.filter(e=>!e.gob),n=L.length,f=k?'':pick(['wall','pack','two','two','']);run.fmn=f||k||'spread';
  if(f==='wall'){const a=L.filter(e=>!e.T.ranged),b=L.filter(e=>e.T.ranged);a.forEach((e,i)=>{e.x=RW*.43+R(-12,12);e.y=lerp(FT+14,FB-12,a.length>1?i/(a.length-1):.5)});b.forEach((e,i)=>{e.x=RW*.64+R(-20,20);e.y=lerp(FT+18,FB-16,b.length>1?i/(b.length-1):.5)})}
  else if(f==='pack'){const cx=RW*R(.46,.6),cy=(FT+FB)/2+R(-18,18);for(const e of L){e.x=cx+R(-70,70);e.y=clamp(cy+R(-30,30),FT+8,FB-8)}}
@@ -1592,11 +1595,13 @@ function evRoom(){const d=run.dg,k=evQ;evQ=null;if(!evOK(d)||enemies.some(e=>e.T
  if(!k)return;run.ev=k;run.evT=0;const E=EVR[k];
  if(k==='mine'){for(let i=0;i<6;i++)objs.push(mkObj('barrel',RW*(.34+i*.1)+R(-18,18),i%2?R(FT+10,FT+40):R(FB-40,FB-10)));L.forEach((e,i)=>{e.x=RW*(.44+(i%3)*.16)+R(-26,26)})}
  else if(k==='jars'){for(let i=0;i<7;i++)objs.push(mkObj(i%3?'jar':'crate',R(RW*.25,RW*.9),R(FT+8,FB-8)));objs.push(mkObj('chest',RW*.86,FT+16))}
- else if(k==='duel'){L.forEach((e,i)=>{if(!e.el&&i<2)makeElite(e);e.hp=e.max=Math.round(e.max*.62);if(e.sm)e.sh=e.sm=Math.round(e.max*.4);e.br=e.bm=e.bm0=40;e.x=RW*(i%2?.7:.5)});run.rfq=null}
+ else if(k==='duel'){L.forEach((e,i)=>{if(!e.el&&i<2)makeElite(e);e.hp=e.max=Math.round(e.max*.95);if(e.sm)e.sh=e.sm=Math.round(e.max*.4);e.br=e.bm=e.bm0=40;e.x=RW*(i%2?.7:.5)});run.rfq=null}
  else if(k==='drop'){L.forEach((e,i)=>{if(e.T.fly)return;e.x=clamp(120+i*(360/Math.max(1,n))+R(-30,30),40,RW-40);e.z=170+i*46;e.st='hurt';e.t=0;e.stun=20;e.vz=0})}
  else if(k==='rift'){const y=(FT+FB)/2;objs.push(mkObj('rift',RW*.26,y+R(-20,20),{pr:1}),mkObj('rift',RW*.74,y+R(-20,20),{pr:0}))}
- const r0=run,rm=run.room,sN=run.sN;setTimeout(()=>{if(run===r0&&!run.done&&run.room===rm&&run.sN===sN)pmsg={t:0,txt:E.n,sub:E.d,c:E.c}},k==='drop'?500:2350)}
+ run.evM=E}
 function evTick(){const k=run.ev;if(!k||cleared)return;const t=++run.evT;
+ /* 룬 고르기와 겹치지 않게 기다렸다가 알린다 */
+ if(run.evM&&t>(k==='drop'?24:120)&&!run.rq&&!(run.pickT>0)){const E=run.evM;run.evM=null;if(t<600&&k!=='gobin')pmsg={t:0,txt:E.n,sub:E.d,c:E.c}}
  if(k==='rock'&&t%95===0&&t<1500){const live=enemies.filter(e=>!e.dead),H=liveH();if(!live.length||!H)return;const e=t%190===0?H:pick(live);rockAt(clamp(e.x+R(-24,24),30,RW-30),clamp(e.y+R(-8,8),FT,FB),50,objDmg(),'#ffb347')}
  else if(k==='gobin'&&t===170){const g=mkEnemy('goblin',0,1);g.bh=null;g.gob=1;g.gt2=260;g.T=Object.assign({},g.T,{n:'보물 고블린',spd:2.7,g:0,exp:g.T.exp*3});g.hp=g.max=Math.round(g.max*2.4);edgeIn(g,1);pmsg={t:0,txt:'보물 고블린 난입!',sub:'도망치기 전에 잡으세요!',c:'#ffd34a',ic:RMI.gob};sfx('lv')}}
 
@@ -2867,7 +2872,7 @@ function cbEnemy(e){const b=BH[e.k];if(e.T.boss){e.bm=e.bm0=e.br=run.dg.raid?210
  if(!run.dg.raid&&!cbNew()){e.hp=e.max=Math.round(e.max*mobK());e.atk*=atkK()}
  if(b&&!run.dg.raid&&!(cbNew()&&run.room<2)&&!(run.th===0&&!run.dg.tower&&run.room<1)&&Math.random()<b[1]){e.bh=b[0];e.bc=R(40,150)|0;if(e.bh==='guard')e.gd=4;if(e.bh==='bomb')e.T=Object.assign({},e.T,{spd:e.T.spd*1.4,n:e.T.n})}return e}
 /* 체력·공격 보정: 한 판 40~70초, 보스전 12~25초가 되도록 방식별로 맞춘 값 */
-const bossK=()=>{const d=run.dg;return cbNew()?3.2:d.tower?2.8:d.stage?3:d.chal?4:run.aby?6:8},mobK=()=>{const d=run.dg;return d.tower?1.12+Math.min(.9,run.room*.025):d.stage?1.25:d.chal?1.3:run.aby?1.7:2.1},atkK=()=>run.dg.stage||run.dg.tower||run.dg.chal||run.aby?1:run.dg.req<8?1.1:1.35;
+const bossK=()=>{const d=run.dg;return cbNew()?3.2:d.tower?2.8:d.stage?3.4:d.chal?4:run.aby?6:8},mobK=()=>{const d=run.dg;return d.tower?1.12+Math.min(.9,run.room*.025):d.stage?1.45:d.chal?1.3:run.aby?1.7:2.1},atkK=()=>run.dg.stage||run.dg.tower||run.dg.chal||run.aby?1:run.dg.req<8?1.1:1.35;
 function cbElite(e){e.bm=e.bm0=e.br=55}
 function bhTip(k){tip('b_'+k,BHT[k],1)}
 function bhStart(e,tg){const k=e.bh,dx=tg.x-e.x,ad=Math.abs(dx),ady=Math.abs(tg.y-e.y),d=dx>0?1:-1;if(e.ba){e.ba=null;e.bc=Math.max(e.bc|0,70)}
