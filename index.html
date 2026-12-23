@@ -2292,7 +2292,7 @@ h.hp-=d;run.dmg+=d;
  if(h.hp<=0){h.hp=0;h.st='dead';h.t=0;h.vz=5;addTxt(h.x,h.y,h.z+70,h.C.n+' 쓰러짐','#ff8a96',14);return true}
  if(h.st==='skill'){h.inv=24;return true}
  h.st='hurt';h.t=0;h.vx=dir*4;h.inv=55;if(big)h.vz=5.5;return true}
-function gainExp(n){n=Math.round(abXp(n)*expMul()*styB()*(run.dg.stage?.85:1));/* 스테이지는 전보다 빨리 깨지는 만큼 한 마리 경험치를 조금 줄여 성장 속도를 전과 같게 맞춘다 */save.exp+=n;run.exp+=n;let up=false;
+function gainExp(n){n=Math.round(abXp(n)*expMul()*styB()*(run.dg.stage?save.lv<12?.9:.7:1));/* 스테이지는 전보다 빨리 깨지는 만큼 한 마리 경험치를 조금 줄여 성장 속도를 전과 같게 맞춘다 */save.exp+=n;run.exp+=n;let up=false;
  while(save.lv<40&&save.exp>=expNeed(save.lv)){save.exp-=expNeed(save.lv);save.lv++;up=true;track('level_up',{to:save.lv});
   const nw=heroes.map(h=>h.C.skills.find(s=>s.lv===save.lv)).filter(Boolean),ev=heroes.map(h=>(EVO[h.c]||[]).find(v=>v[0]===save.lv)).filter(Boolean);banner={t:0,txt:ev.length?'스킬 진화!':'LEVEL UP!',sub:ev.length?ev.map(v=>v[2]).join(', '):nw.length?'새 스킬: '+nw.map(s=>s.n).join(', '):`Lv ${save.lv}`,gold:1}}
  if(up)for(const h of heroes)h.C=buildC(h.c);
