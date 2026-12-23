@@ -2360,12 +2360,12 @@ function rnPut(k,q){const r=RNM[k];if(!r)return;const nw=!rl(k);run.rn[k]=rl(k)+
  if(set)pmsg={t:0,txt:`${F.n} 룬 ${n}장 조합!`,sub:set,c:F.c};else{const h=A();addTxt(h.x,h.y,h.z+108,`룬 · ${r.n}${rl(k)>1?` ${rl(k)}단계`:''}`,F.c,17)}}
 /* ---- 고르는 화면: 손으로 할 때는 멈추고 크게, 자동 사냥 중에는 멈추지 않고 작은 카드로 ---- */
 const rnS=document.createElement('div');rnS.id='rnS';rnS.className='hide';$('ctl').appendChild(rnS);
-{const s=document.createElement('style');s.textContent=`#rnS{position:absolute;left:50%;top:27%;transform:translateX(-50%);display:grid;gap:5px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 16px);z-index:3}
-#rnS.hide{display:none}#rnS>b{font-size:12px;color:#ffe9b8;text-shadow:0 1px 3px #000,0 0 6px #000}#rnS .r{display:flex;gap:6px}
-#rnS button{pointer-events:auto;position:relative;width:min(158px,31vw);min-height:56px;display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--c) 70%,#0000);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 24%,#160e20f2),#0e0816f2);color:#fff;font:inherit;text-align:left;cursor:pointer}
+{const s=document.createElement('style');s.textContent=`#rnS{position:absolute;left:50%;top:17%;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 16px);z-index:3}
+#rnS.hide{display:none}#rnS>b{font-size:11.5px;color:#ffe9b8;background:#0d0716d9;border-radius:10px;padding:1px 12px}#rnS .r{display:flex;gap:6px}
+#rnS button{pointer-events:auto;position:relative;width:min(136px,31vw);min-height:56px;display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--c) 70%,#0000);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 24%,#160e20f2),#0e0816f2);color:#fff;font:inherit;text-align:left;cursor:pointer}
 #rnS button.on{box-shadow:0 0 0 2px var(--c),0 0 14px var(--c)}#rnS img{width:32px;height:32px;flex:0 0 auto}#rnS button b{display:block;font-size:12px;color:var(--c);line-height:1.2}#rnS button small{display:block;font-size:10px;line-height:1.25;color:#e8def2}
 #rnS .t{width:120px;height:4px;border-radius:3px;background:#000a;overflow:hidden}#rnS .t i{display:block;height:100%;width:100%;background:#ffe27a;transform-origin:0 50%}
-body.portrait #rnS{top:calc(75vw + 74px)}body.portrait #rnS button{flex-direction:column;text-align:center;min-height:104px}
+body.portrait #rnS{top:calc(var(--cvt,0px) + 48px)}body.portrait.pshort #rnS{top:calc(var(--cvt,0px) + 112px)}body.portrait #rnS button{flex-direction:column;text-align:center;gap:2px;min-height:88px;word-break:keep-all}body.portrait #rnS img{width:26px;height:26px}#rnS button small{word-break:keep-all}
 .bfc.rn i img,#rnS img,#pRn img{border-radius:22%}.bfc.rn em{color:var(--c)}.bfc.rn b,.bfc.rn span,.bfc.rn em{word-break:keep-all}body.portrait .bfc.rn b{font-size:13px;letter-spacing:-.6px;white-space:nowrap}body.portrait .bfc.rn span{font-size:11.5px}.bfc.rn.set{box-shadow:0 0 0 2px var(--c),0 0 24px var(--c)}
 #pRn{display:grid;gap:4px;margin:6px 0;max-height:30vh;overflow:auto;text-align:left}#pRn div{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.3}#pRn img{width:26px;height:26px}#pRn b{color:var(--c)}#pRn p{margin:2px 0;font-size:11px;color:#a99bb6}`;document.head.appendChild(s)}
 function ofHide(){rnS.classList.add('hide')}
@@ -3741,7 +3741,7 @@ function ribbon(y,t,L,txtS,sub,o){const a=Math.max(0,t<8?t/8:t>L-18?(L-t)/18:1),
  if(ix){const tw2=ctx.measureText(txtS).width;ctx.drawImage(o.ic,-tw2/2-36,-21,38,38)}
  if(sub){const sp=fitPx(sub,PORTG?12.5:13,LW-24,1);ctx.font='900 '+sp+'px "Gothic A1",sans-serif';const sw=ctx.measureText(sub).width+26,g=ctx.createLinearGradient(-sw/2,0,sw/2,0);g.addColorStop(0,'rgba(13,7,22,0)');g.addColorStop(.14,'rgba(13,7,22,.8)');g.addColorStop(.86,'rgba(13,7,22,.8)');g.addColorStop(1,'rgba(13,7,22,0)');ctx.fillStyle=g;ctx.fillRect(-sw/2,22,sw,18);ctx.fillStyle=o.sc||'#ffe9d0';ctx.fillText(sub,0,35)}
  ctx.restore()}
-function drawCenter(bot){const y=PORTG?Math.max(bot+30,HTOP+72):Math.max(bot+24,104),b=run.bint;
+function drawCenter(bot){if(run.rq&&!run.rq.md&&!run.bint)return true;/* 룬 고르는 띠가 떠 있는 동안 가운데 자리를 비운다 */const y=PORTG?Math.max(bot+30,HTOP+72):Math.max(bot+24,104),b=run.bint;
  if(b){if(b.t<96&&b.t>24&&!enemies.some(e=>e.T.boss&&!e.dead))b.t=100;if(++b.t>120)run.bint=null;else{if(banner)banner.t=banner.t<14?0:Math.max(banner.t,116);bossIntro(b);return true}}
  const hot=pmsg&&banner&&enemies.some(e=>e.T.boss&&!e.dead&&e.pat);if(hot)banner.t=banner.t<14?0:Math.max(banner.t,114);
  if(banner&&!hot){const t=banner.t;if(/^WAVE/.test(banner.txt)&&t>62&&t<112)banner.t=112;ribbon(y,t,130,banner.txt,(banner.sub||'').replace(/^⚠ /,''),{gold:banner.gold,c:'#ffe9b8'});return true}
