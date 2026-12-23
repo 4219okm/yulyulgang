@@ -1499,15 +1499,14 @@ function unlockShadow(src){if(HAS('archer'))return;save.unl.archer=1;save.seen.s
 function unlockHero(c,src){if(HAS(c))return;save.unl[c]=1;save.seen.shp=0;persist();track('hero_unlock',{src:src||'dg',c});sfx('lv');const C=CLS[c];if(mode==='game'&&run)pmsg={t:0,txt:'새 영웅 합류!',sub:C.n+' · 파티 탭에서 데려가세요',c:C.ic};toast(`새 영웅 합류! 「${C.n}」 · 파티 탭에서 데려가세요`)}
 /* ################ 단계별 열림 · 다음 목표 · 마을 화면 덧붙이기 ################ */
 const cl=i=>!!save.clear[i];
-const FEAT=[{k:'eq',n:'장비',d:'주운 장비를 끼고 강화해요',ic:'🗡️',ok:()=>cl(0)},{k:'skill',n:'스킬',d:'레벨업 포인트로 스킬 모양을 바꿔요',ic:'✨',ok:()=>cl(0)},{k:'stg',n:'스테이지 모드',d:'자동으로 끝없이 나아가요',ic:'🚩',ok:()=>cl(0)},{k:'spd2',n:'×2 배속',d:'전투 중 위쪽 배속 버튼',ic:'⏩',ok:()=>cl(0)},
+const FEAT=[{k:'eq',n:'장비',d:'주운 장비를 끼고 강화해요',ic:'🗡️',ok:()=>cl(0)},{k:'skill',n:'스킬',d:'레벨업 포인트로 스킬 모양을 바꿔요',ic:'✨',ok:()=>cl(0)},{k:'stg',n:'스테이지 모드',d:'자동으로 끝없이 나아가요',ic:'🚩',ok:()=>cl(0)},
  {k:'ms',n:'미션 · 출석',d:'매일 새 보상이 기다려요',ic:'📜',ok:()=>cl(1)||SG().max>=5},{k:'shop',n:'상점',d:'물약·강화석·장비 상자',ic:'🛒',ok:()=>cl(1)||SG().max>=10},{k:'party',n:'파티',d:'새 영웅으로 바꿔 끼워요',ic:'👥',ok:()=>cl(1)||hOwned().length>2},
  {k:'daily',n:'오늘의 던전',d:'요일마다 다른 보상',ic:'📅',ok:()=>cl(1)&&save.lv>=8},{k:'dif',n:'어려움 난이도',d:'더 강한 적, 더 좋은 장비',ic:'💀',ok:()=>cl(2)},{k:'raid',n:'주간 레이드',d:'60초 동안 보스에게 피해 넣기',ic:'👹',ok:()=>cl(2)},{k:'ach',n:'업적',d:'칭호를 얻으면 능력치가 올라요',ic:'🏆',ok:()=>cl(2)},
- {k:'spd4',n:'×4 배속',d:'더 빠른 자동 사냥',ic:'⏭️',ok:()=>cl(3)},{k:'chal',n:'변덕의 미궁',d:'매일 규칙이 바뀌는 도전 던전',ic:'🌀',ok:()=>cl(3)||save.lv>=18},{k:'tower',n:'무한의 탑',d:'버프를 골라 끝없이 올라요',ic:'🗼',ok:()=>save.lv>=15||dgOpen(TWI())},
+ {k:'chal',n:'변덕의 미궁',d:'매일 규칙이 바뀌는 도전 던전',ic:'🌀',ok:()=>cl(3)||save.lv>=18},{k:'tower',n:'무한의 탑',d:'버프를 골라 끝없이 올라요',ic:'🗼',ok:()=>save.lv>=15||dgOpen(TWI())},
  {k:'rb',n:'환생',d:'처음부터 다시, 대신 영원히 강하게',ic:'♻️',ok:()=>save.lv>=25||!!(save.rb&&save.rb.n)},{k:'aby',n:'심연 난이도',d:'끝없이 깊어지는 던전 · 5단계마다 전설 장비',ic:'🕳️',ok:()=>rbM(1)},{k:'tr',n:'초월 · 황금 제단',d:'만렙 뒤에도 경험치와 골드가 힘이 돼요',ic:'🌠',ok:()=>save.lv>=MAXLV||TR().l>0}];
 const FEATM=Object.fromEntries(FEAT.map(f=>[f.k,f]));
 /* 이전부터 하던 사람(opn.all)은 처음부터 있던 메뉴가 모두 열려 있다. 새 콘텐츠만 조건을 본다 */
 const openF=k=>{const F=FEATM[k];if(!F)return true;if(save.opn&&save.opn.all&&!['aby','tr','chal'].includes(k))return true;return!!F.ok()};
-const spdMax=()=>openF('spd4')?4:openF('spd2')?2:1;
 const TABF={eq:'eq',skill:'skill',ms:'ms',shop:'shop',party:'party',ach:'ach'};
 function newFeat(){if(!save.opn)save.opn={};const L=FEAT.filter(f=>openF(f.k)&&!save.opn[f.k]&&(!save.opn.all||['aby','tr','chal'].includes(f.k)));return L}
 /* 마을로 돌아왔을 때 새로 열린 것들을 한 장에 모아 알려 준다 */
@@ -1904,7 +1903,7 @@ const jEnd=e=>{if(e.pointerId===jid)joyReset()};joy.addEventListener('pointerup'
 for(const[id,k]of[['bHp','hp'],['bMp','mp'],['bSwap','swap']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();down(k);setTimeout(()=>up(k),60)});
 $('bPause').addEventListener('click',()=>togglePause());
 $('bAuto').addEventListener('pointerdown',e=>{e.preventDefault();toggleAuto()});
-$('bSpd').addEventListener('pointerdown',e=>{e.preventDefault();const v=save.spd||1;save.spd=v===1?2:v===2?4:1;if(save.spd>spdMax()){const m=spdMax();save.spd=1;persist();updSpdBtn();toast(m===1?'첫 던전을 깨면 ×2 배속이 열려요':'「화염 심연」을 깨면 ×4 배속이 열려요');return}persist();updSpdBtn();toast('게임 속도 ×'+save.spd)});
+$('bSpd').addEventListener('pointerdown',e=>{e.preventDefault();const v=save.spd||1;save.spd=v===1?2:v===2?4:1;/* 배속은 첫 판부터 ×4까지 모두 열려 있다 */persist();updSpdBtn();toast('게임 속도 ×'+save.spd)});
 function updSpdBtn(){const v=save.spd||1;$('nSpd').textContent='×'+v;$('bSpd').classList.toggle('x2',v===2);$('bSpd').classList.toggle('x4',v===4);$('bSpd').setAttribute('aria-pressed',v>1)}
 function updAutoBtn(){updSpdBtn();const on=!!save.auto;$('bAuto').classList.toggle('on',on);$('bAuto').setAttribute('aria-pressed',on);$('nAuto').textContent=on?'ON':'OFF'}
 function toggleAuto(){save.auto=!save.auto;persist();updAutoBtn();toast(save.auto?'자동 사냥 켜짐':'자동 사냥 꺼짐')}
@@ -3012,9 +3011,11 @@ const TIPB={mv:'atk',sk:'s0',roll:'roll',tag:'swap'};
 function tipTick(){if(run.tut||(PORTG&&HSHORT&&run.rq&&!run.rq.md)){/* 짧은 세로 화면: 룬 고르는 동안은 안내를 미룬다 */run.tpt=Math.max(run.tpt||0,run.t+60);return}const T=run.tp;if(T){if(++T.t>T.T)run.tp=null;if(T.t===1&&TIPB[T.id]&&!save.auto)tutHi(TIPB[T.id]);if(!run.tp||T.t===T.T-24)tutHi(null)}
  else if(run.tq.length&&run.t>run.tpt){const q=run.tq.shift();if(!(q.now&&run.t-q.f>200)){save.seen['tp_'+q.id]=1;run.tp={id:q.id,x:q.x,t:0,T:Math.round(290*(1+(spdN()-1)*.7))};run.tpt=run.t+(save.lv<5?1300:900);persist()}}
  if(run.t%20||cleared)return;const h=A();if(h.st==='dead')return;
- if(cbNew()){/* 첫 판: 방마다 하나씩만 */const m=!save.auto,k=run.room;if(k===0&&m&&run.t>40)tip('mv',TCH?'왼쪽을 끌어 움직이고, 빨간 버튼으로 공격해요':'방향키로 움직이고 Z로 공격해요');
+ const spdTip=()=>{if(spdN()===1&&save.lv<12&&run.t>150)tip('spd','▶▶ 버튼을 누르면 4배속까지 빨라져요')};
+ if(cbNew()){/* 첫 판: 방마다 하나씩만 */const m=!save.auto,k=run.room;if(k<2&&!m)spdTip();if(k===0&&m&&run.t>40)tip('mv',TCH?'왼쪽을 끌어 움직이고, 빨간 버튼으로 공격해요':'방향키로 움직이고 Z로 공격해요');
   else if(k===1&&m&&h.C===CLS.sword)tip('sk',TCH?'「어퍼」 버튼으로 적을 하늘로 띄워 보세요':'A를 눌러 적을 하늘로 띄워 보세요');
   else if(k>=2&&enemies.some(e=>!e.dead&&e.st==='wind'&&Math.abs(e.x-h.x)<90))tip('roll','적이 공격을 준비하면 구르기로 피해 보세요',1);return}
+ spdTip();
  if(enemies.some(e=>!e.dead&&e.st==='wind'&&Math.abs(e.x-h.x)<90))tip('roll','적이 공격을 준비하면 구르기로 피해 보세요',1);
  if((save.seen.rl|0)>=2)tip('just','맞기 직전에 구르면 저스트 회피! 바로 이어 치는 공격이 훨씬 강해져요');
  if(save.seen.tp_just&&run.t>500)tip('up',TCH?'조이스틱을 위로 밀면서 공격하면 적을 띄워요. 점프해서 이어 때려 보세요':'위쪽 방향키와 공격을 함께 누르면 적을 띄워요. 점프해서 이어 때려 보세요');
