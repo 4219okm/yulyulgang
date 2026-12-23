@@ -1214,7 +1214,8 @@ const pwAt=(it,e)=>{const e0=it.e;it.e=e;const v=pw(it);it.e=e0;return v};
 const rfCost=(it,k)=>({g:Math.round((k==='u'?900:300)*(1+it.il/6)*(it.r-1)*Math.pow(1.22,it.rf||0)),s:(k==='u'?12:5)+it.r*3+(it.rf||0)});
 /* ---- 이전 저장 파일 올리기: 레벨·장비는 그대로, 없던 옵션만 붙여 준다 ---- */
 const EXC=L=>L<=13?1:1+Math.pow((L-13)/EXA,EXB);
-function lootMigrate(){const has=save.lv>1||Object.keys(save.clear||{}).length>0;
+function lootMigrate(){for(const i of save.items)for(const T of[i,i.rp])if(T)for(const k of['u','u2'])if(T[k]&&!UQ[T[k][0]])delete T[k];/* 모르는 고유 효과 이름은 지운다 */
+ const has=save.lv>1||Object.keys(save.clear||{}).length>0;
  if(!save.opn||typeof save.opn!=='object')save.opn=has?{all:1}:{};if(!save.uc||typeof save.uc!=='object')save.uc={};if(!save.tr||typeof save.tr!=='object'||!save.tr.p)save.tr={l:(save.tr&&save.tr.l)|0,p:{}};
  let nu=0;for(const it of save.items){if(it.r>=2&&!it.o)it.o=rollO(it);if(it.r>=3&&!(it.u&&UQ[it.u[0]])){it.u=rollU(it);nu++}if(it.u2&&!UQ[it.u2[0]])delete it.u2;uqReg(it)}
  if(!save.cv){save.cv=1;if(has){if(save.lv<MAXLV)save.exp=Math.min(expNeed(save.lv)-1,Math.round(save.exp*EXC(save.lv)));const g=trGain();if(nu||g)save.gift={u:nu,t:g}}}}
