@@ -702,8 +702,9 @@ q.ri{quotes:none;display:inline-flex;align-items:center;gap:3px;white-space:nowr
 .res .rTip{margin:0 0 7px}.res .rTip.ng{background:linear-gradient(100deg,#4a2f14,#24162f 70%);box-shadow:inset 0 0 0 1.5px #e7c47699}.rTip.ng i{flex:none;width:38px;height:38px}.rTip.ng i img{width:38px;height:38px;object-fit:contain}.rTip.ng small{display:block;font-size:11px;color:#ffd76a;font-weight:700}.rTip.ng b{display:block;font:15px/1.25 "Black Han Sans",sans-serif;color:#fff}.rTip.ng .btn.sm{width:auto;margin:0;min-height:42px;padding:0 14px;font:900 14px/1 "Gothic A1",sans-serif;border-image:none!important;border:0!important;border-radius:10px;background:linear-gradient(#ea5165,#a0192e)!important;box-shadow:inset 0 0 0 1.5px #f0cd84,inset 0 0 0 3px #4d0b18!important}
 /* 세로 화면의 고르기 카드: 좁은 세 칸 대신 한 줄에 하나씩 */
 @media(orientation:portrait){#bfG{grid-template-columns:minmax(0,1fr);gap:7px}#bfG .bfc{display:grid;grid-template-columns:58px minmax(0,1fr);gap:1px 12px;justify-items:start;align-items:center;align-content:center;text-align:left;min-height:88px;padding:12px 18px 12px 20px;border-image-width:16px}#bfG .bfc>i{grid-row:1/4;width:56px;height:56px;margin:0}#bfG .bfc>i img{width:56px;height:56px}#bfG .bfc b{font-size:16px!important;letter-spacing:0!important;align-self:end}#bfG .bfc span{font-size:12.5px!important;line-height:1.4}#bfG .bfc em{font-size:11.5px;margin:0;align-self:start}}
+@media(max-width:380px){#tStats .ps{padding-left:7px;padding-right:7px;column-gap:6px}#tStats .ps b,#tStats .ps em{letter-spacing:-.5px}#tStats .ps em{font-size:12px}#tStats .ps span{font-size:10.5px;letter-spacing:-.4px}#tStats .ps span i{margin-right:3px}.me .gold{gap:3px;letter-spacing:-.4px}.me .cur{padding-right:6px}.me .cur b{font-size:13px}#rHero b{letter-spacing:-.6px}#rHero em{font-size:10px}}
 /* 전투 */
-body.sty #rnS,#rnS.hold{visibility:hidden}body.portrait #rnS.bs{top:calc(var(--cvt,0px) + 76px)}body:not(.portrait) .b.lock:not(.lknx){visibility:hidden}
+body.sty #rnS,#rnS.hold{visibility:hidden}body.portrait #rnS.bs,body.portrait #rnS.dn{top:calc(var(--cvt,0px) + 76px)}body.portrait.pshort #rnS.dn{top:calc(var(--cvt,0px) + 134px)}body:not(.portrait) #rnS.dn{top:21%}body.portrait.pshort #rnS button{min-height:74px}body:not(.portrait) .b.lock:not(.lknx){visibility:hidden}
 @media(prefers-reduced-motion:reduce){#wipe,.ov,.ov *,.gt *{animation:none!important;transition:none!important}.res .spk{display:none}}
 </style>
 </head>
@@ -2932,13 +2933,13 @@ function cbAI(h,I){if(isMan(h)||h.rcd>0||h.z>0||h.st==='skill'||h.st==='dead')re
 
 /* ---- 매 프레임 진행 ---- */
 function cbStep(){if(!run.rn)return;styTick();rnUpd();tipTick();if(cleared&&!run.cbC){run.cbC=1;cbClear()}
- const q=run.rq;if(q&&!q.md){const bs=enemies.find(e=>e.T.boss&&!e.dead),hold=bs&&run.room>0&&(run.t-run.rt0<150||run.bint);rnS.classList.toggle('hold',!!hold);rnS.classList.toggle('bs',!!bs);if(hold)return;/* 보스 소개가 끝난 뒤에 고르게 한다 */q.t++;const b=rnS.querySelector('.t i');if(b)b.style.transform=`scaleX(${Math.max(0,1-q.t/q.T)})`;if(q.t>=q.T)ofTake(-1)}
+ const q=run.rq;if(q&&!q.md){const bs=enemies.find(e=>e.T.boss&&!e.dead),hold=bs&&run.room>0&&(run.t-run.rt0<150||run.bint);rnS.classList.toggle('hold',!!hold);rnS.classList.toggle('bs',!!bs);rnS.classList.toggle('dn',!bs&&!cleared&&!!(run.mod||run.rtype==='wave'));if(hold)return;/* 보스 소개가 끝난 뒤에 고르게 한다 */q.t++;const b=rnS.querySelector('.t i');if(b)b.style.transform=`scaleX(${Math.max(0,1-q.t/q.T)})`;if(q.t>=q.T)ofTake(-1)}
  if(save.auto&&manualT<=0&&(rl('t1')||rl('t2'))&&run.t%45===0&&!cleared&&tagReady())trySwap()}
 /* ---- 처음 겪을 때 한 번만 나오는 한 줄 안내. 한꺼번에 쏟아지지 않게 간격을 둔다 ---- */
 function tip(id,x,now){if(save.seen['tp_'+id]||!run.tq||run.tq.some(q=>q.id===id)||(run.tp&&run.tp.id===id))return;run.tq.push({id,x,f:run.t,now})}
 function tipDone(id){if(run.tp&&run.tp.id===id&&run.tp.t<run.tp.T-40)run.tp.t=Math.max(run.tp.t,run.tp.T-70)}
 const TIPB={mv:'atk',sk:'s0',roll:'roll',tag:'swap'};
-function tipTick(){if(run.tut){run.tpt=run.t+300;return}const T=run.tp;if(T){if(++T.t>T.T)run.tp=null;if(T.t===1&&TIPB[T.id]&&!save.auto)tutHi(TIPB[T.id]);if(!run.tp||T.t===T.T-24)tutHi(null)}
+function tipTick(){if(run.tut||(PORTG&&HSHORT&&run.rq&&!run.rq.md)){/* 짧은 세로 화면: 룬 고르는 동안은 안내를 미룬다 */run.tpt=Math.max(run.tpt||0,run.t+60);return}const T=run.tp;if(T){if(++T.t>T.T)run.tp=null;if(T.t===1&&TIPB[T.id]&&!save.auto)tutHi(TIPB[T.id]);if(!run.tp||T.t===T.T-24)tutHi(null)}
  else if(run.tq.length&&run.t>run.tpt){const q=run.tq.shift();if(!(q.now&&run.t-q.f>200)){save.seen['tp_'+q.id]=1;run.tp={id:q.id,x:q.x,t:0,T:Math.round(290*(1+(spdN()-1)*.7))};run.tpt=run.t+(save.lv<5?1300:900);persist()}}
  if(run.t%20||cleared)return;const h=A();if(h.st==='dead')return;
  if(cbNew()){/* 첫 판: 방마다 하나씩만 */const m=!save.auto,k=run.room;if(k===0&&m&&run.t>40)tip('mv',TCH?'왼쪽을 끌어 움직이고, 빨간 버튼으로 공격해요':'방향키로 움직이고 Z로 공격해요');
@@ -2949,9 +2950,9 @@ function tipTick(){if(run.tut){run.tpt=run.t+300;return}const T=run.tp;if(T){if(
  if(save.seen.tp_just&&run.t>500)tip('up',TCH?'조이스틱을 위로 밀면서 공격하면 적을 띄워요. 점프해서 이어 때려 보세요':'위쪽 방향키와 공격을 함께 누르면 적을 띄워요. 점프해서 이어 때려 보세요');
  if(tagReady()&&run.t>900)tip('tag','교대 버튼이 빛나면 눌러 보세요. 동료가 뛰어들며 공격해요',1);
  for(const e of enemies)if(!e.dead&&e.bm&&Math.abs(e.x-h.x)<300){if(intWin(e)&&save.seen.tp_brk)tip('int','금빛 고리가 뜰 때 스킬을 맞히면 큰 공격을 끊을 수 있어요',1);else tip('brk','발밑의 노란 게이지를 다 깎으면 무력화! 받는 피해가 늘어나요',1)}}
-function drawTip(){const T=run&&run.tp;if(!T||run.ult)return;const a=T.t<12?T.t/12:T.t>T.T-24?Math.max(0,(T.T-T.t)/24):1,pt=document.body.classList.contains('portrait');ctx.save();ctx.globalAlpha=a;ctx.font='bold 12px "Gothic A1",sans-serif';ctx.textAlign='center';
+function drawTip(){if(PORTG&&HSHORT&&run.rq&&!run.rq.md)return;const T=run&&run.tp;if(!T||run.ult)return;const a=T.t<12?T.t/12:T.t>T.T-24?Math.max(0,(T.T-T.t)/24):1,pt=document.body.classList.contains('portrait');ctx.save();ctx.globalAlpha=a;ctx.font='bold 12px "Gothic A1",sans-serif';ctx.textAlign='center';
  const mx=pt?LW-30:Math.min(330,LW*.46),wd=T.x.split(' ');if(!T.ln){T.ln=[];const tw=ctx.measureText(T.x).width,lm=tw>mx-24?Math.min(mx-24,tw/Math.ceil(tw/(mx-24))+24):mx;let s='';for(const w of wd){const n=s?s+' '+w:w;if(ctx.measureText(n).width>lm&&s){T.ln.push(s);s=w}else s=n}T.ln.push(s)}
- let w=0;for(const l of T.ln)w=Math.max(w,ctx.measureText(l).width);w+=26;const h=T.ln.length*16+9,x=pt?LW/2:LW*.42,y=LH-(pt?HSHORT?46:20:6)-h;ctx.fillStyle='rgba(12,7,18,.86)';rr(x-w/2,y,w,h,9);ctx.strokeStyle='#8ff0ff';ctx.lineWidth=1.2;rr2(x-w/2,y,w,h,9);ctx.fillStyle='#8ff0ff';ctx.fillRect(x-w/2+7,y+7,2.5,h-14);ctx.fillStyle='#f2ecff';T.ln.forEach((l,i)=>ctx.fillText(l,x+4,y+17+i*16));ctx.restore()}
+ let w=0;for(const l of T.ln)w=Math.max(w,ctx.measureText(l).width);w+=26;const h=T.ln.length*16+9,x=pt?LW/2:LW*.42,y=LH-(pt?HSHORT?66:20:6)-h;ctx.fillStyle='rgba(12,7,18,.86)';rr(x-w/2,y,w,h,9);ctx.strokeStyle='#8ff0ff';ctx.lineWidth=1.2;rr2(x-w/2,y,w,h,9);ctx.fillStyle='#8ff0ff';ctx.fillRect(x-w/2+7,y+7,2.5,h-14);ctx.fillStyle='#f2ecff';T.ln.forEach((l,i)=>ctx.fillText(l,x+4,y+17+i*16));ctx.restore()}
 
 /* ---- 그리기 (한 줄 호출용) ---- */
 let RNY={v:0,f:-99};function rnTop(){if(PORTG)return HTOP+(HSHORT?4:8)+((run.hd&&!run.hd.done&&!cleared)||enemies.some(e=>e.T.boss&&!e.dead)?56:0);if(frame-RNY.f>40){const a=$('hud').getBoundingClientRect(),c=cv.getBoundingClientRect();RNY={v:a.height?(a.bottom-c.top)/SC+9:106,f:frame}}return RNY.v}
@@ -4085,7 +4086,7 @@ function drawCut2(c,im){const t=c.t,k=t<6?t/6:t>58?Math.max(0,(76-t)/18):1,col=c
  const H=Math.min(LH*.86,LW*.43),W=H*im.width/im.height,cx=t<58?lerp(-W*.6,LW*.42,e(t/9))+t*.5:LW*.42+29+e((t-58)/14)*LW*.9,cy=LH*.46;
  add(()=>gl(cx,cy,H*.9,col,.35*k));ctx.globalAlpha=k;ctx.drawImage(im,cx-W/2,cy-H/2,W,H);
  if(t<5){ctx.fillStyle=`rgba(255,250,235,${(5-t)/5*.7})`;ctx.fillRect(0,0,LW,LH)}
- const tx=lerp(LW+200,LW*.62,e(t/12)),yc=LH*.24;ctx.textAlign='center';ctx.font='40px "Black Han Sans",sans-serif';ctx.lineJoin='round';ctx.lineWidth=8;ctx.strokeStyle='#120a14';ctx.strokeText(c.n,tx,yc);
+ ctx.font='40px "Black Han Sans",sans-serif';const cw=ctx.measureText(c.n).width,cs=Math.min(1,(LW-28)/(cw+10)),hw=cw*cs/2+12,tx=lerp(LW+200,Math.max(hw,Math.min(LW*.62,LW-hw)),e(t/12)),yc=LH*.24;ctx.textAlign='center';ctx.font=(40*cs|0)+'px "Black Han Sans",sans-serif';ctx.lineJoin='round';ctx.lineWidth=8;ctx.strokeStyle='#120a14';ctx.strokeText(c.n,tx,yc);
  const tg=ctx.createLinearGradient(0,yc-30,0,yc);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,col);ctx.fillStyle=tg;ctx.fillText(c.n,tx,yc);
  ctx.font='14px "Black Han Sans",sans-serif';ctx.lineWidth=4;ctx.strokeText(CLS[c.c].n+' 각성',tx,yc+22);ctx.fillStyle='#fff';ctx.fillText(CLS[c.c].n+' 각성',tx,yc+22);ctx.restore()}
 function drawCut(c){const ci=CUTI[c.c]||PORT[c.c];if(ci)return drawCut2(c,ci);const t=c.t,k=t<8?t/8:t>58?Math.max(0,(76-t)/18):1,col=c.col,yc=LH*.44;
@@ -4468,7 +4469,7 @@ function cpow(st){return Math.round(st.atk*6*(1+st.crit/100*.75)+st.maxHp*.5+st.
 function psCard(c){const q=heroStats(c);return`<div class="ps${q.maxHp>999?' lg':''}" style="--c:${CLS[c].ic}"><img src="sprites/face_${c}.png" alt=""><b>${CLS[c].n}<em><small>전투력</small>${cpow(q).toLocaleString()}</em></b><span><i style="font-style:normal">체력<b>${q.maxHp}</b></i><i style="font-style:normal">공격<b>${q.atk}</b></i><i style="font-style:normal">방어<b>${q.def}</b></i></span></div>`}
 /* 재화: 값이 바뀌면 숫자가 굴러간다 */
 const CURV={};function townCur(){const L=[['gold',uiURL('co6',48),save.gold,''],['stone',uiURL('co8',48),save.stone,'st'],['shard',SHDI,save.shard|0,'sh']],T=$('tGold');if(T.children.length!==3||!T._ok){T._ok=!!UII;T.innerHTML=L.map(r=>`<span class="cur ${r[3]}">${r[1]?`<img src="${r[1]}" alt="">`:''}<b></b></span>`).join('')}
- L.forEach((r,i)=>{const e=T.children[i],b=e.lastElementChild;if(CURV[r[0]]!==undefined&&CURV[r[0]]!==r[2]){roll(b,CURV[r[0]],r[2],420);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}else b.textContent=r[2].toLocaleString();CURV[r[0]]=r[2]})}
+ L.forEach((r,i)=>{const e=T.children[i],b=e.lastElementChild;if(r[2]>=1e7){b.textContent=Math.floor(r[2]/1e4).toLocaleString()+'만'}else if(CURV[r[0]]!==undefined&&CURV[r[0]]!==r[2]){roll(b,CURV[r[0]],r[2],420);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}else b.textContent=r[2].toLocaleString();CURV[r[0]]=r[2]})}
 function roll(el,a,b,ms,pre,suf){pre=pre||'';suf=suf||'';const id=el._r=(el._r||0)+1,t0=performance.now();if(RMO.matches){el.textContent=pre+b.toLocaleString()+suf;return}
  const f=t=>{if(el._r!==id)return;const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(a+(b-a)*e).toLocaleString()+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function uiWipe(){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
