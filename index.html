@@ -2208,7 +2208,7 @@ function kill(e,dir){cbKill(e,dir);killFx(e,dir);
  if(e.el==='split'&&!e.spl){for(const v of[-1,1]){const m=mkEnemy(e.k,0,1);m.spl=1;m.x=clamp(e.x+v*30,20,RW-20);m.y=clamp(e.y+R(-10,10),FT,FB);m.hp=m.max=Math.round(m.max*1.3);m.vx=v*4;m.vz=4;m.z=10;m.st='hurt';m.stun=30;m.cd=60;enemies.push(m)}addTxt(e.x,e.y,e.z+e.h+20,'분열!','#8fe05a',22,true)}
  if(e.el){for(let i=0;i<14;i++)fx.push({k:'sp',x:e.x,y:e.y,z:e.h*.6,vx:R(-4,4),vz:R(2,7),l:34,m:34,c:'#ffd34a'})}save.st.kills++;if(e.T.boss){save.st.boss++;if(!run.dg.raid)gainShard(run.dg.stage?1:run.dg.tower?2:run.dg.daily?3:2+2*(run.diff||0),e.x,e.y,e.z+e.h+46)}else if(e.el&&Math.random()<.25)gainShard(1,e.x,e.y,e.z+e.h+40);mprog('kill');if(e.T.boss)mprog('boss');if(e.el)mprog('elite');if(e.gob)mprog('gob');checkAch();if(!run.ult)run.res=Math.min(100,run.res+(e.T.boss?10:e.el?6:1.2)*(1+.3*(run.bf?.res||0)));e.dead=true;e.dt=0;e.vz=e.T.boss?5:6.5;e.vx=dir*(e.T.boss?3:4.6);e.fl=3;run.kills++;{if(frame-(run.kt||-999)<150)run.ks=(run.ks||0)+1;else run.ks=1;run.kt=frame;const KS={10:['10 KILL!','#ffe27a'],20:['20 KILL! 학살!','#ffb02a'],30:['30 KILL! 무쌍!','#ff5a3a'],50:['50 KILL! 전설!','#d9a8ff']}[run.ks];if(KS){const L=A();run.ksm={t:0,txt:KS[0],c:KS[1]};sfx('lv');shake=Math.max(shake,5);fx.push({k:'rg',x:L.x,y:L.y,l:24,m:24,r:110,c:KS[1]})}}if(VFXI)fx.push({k:'vf',r:3,x:e.x,y:e.y,z:e.z+e.h*.4,l:26,m:26,s:110*(e.T.sc||1),a:0});
  gainExp(Math.round(e.T.exp*(1+run.m*.9)*(run.mod==='haste'?1.3:1)*(e.fod?.6:1)));
- const tot=Math.round(e.T.g*(1+run.m*.8)*R(.8,1.2)*(run.mod==='gold'?2:run.mod==='nohp'?1.5:1)*(1+.25*(run.bf?.gold||0))*dOf().g*(run.rtype==='elite'?1.5:1)*(evk('gob')?1.3:1)*(1+partyGold())*(save.rb?rbF('gold'):1)*(e.fod?.6:1)*styB()),c=e.T.boss?8:1+(Math.random()*2|0);
+ const tot=Math.round(e.T.g*(1+run.m*.8)*R(.8,1.2)*(run.mod==='gold'?2:run.mod==='nohp'?1.5:1)*(1+.25*(run.bf?.gold||0))*dOf().g*(run.rtype==='elite'?1.5:1)*(evk('gob')?1.3:1)*(1+partyGold())*(save.rb?rbF('gold'):1)*(e.fod?.6:1)),c=e.T.boss?8:1+(Math.random()*2|0);
  for(let i=0;i<c;i++)drops.push({k:'g',v:Math.max(1,Math.round(tot/c)),x:e.x,y:clamp(e.y+R(-10,10),FT,FB),z:e.z+20,vx:R(-2,2),vz:R(3,6),t:0});
  const il=run.dg.tower?15+run.room*.5:run.dg.req+R(0,3)+dOf().il;
  if(e.el||Math.random()<(e.T.boss?1:.07*(e.fod?.6:1)*(run.mod==='armor'?2:1)*dOf().dr))dropItem(e.x,e.y,rollItem(il,e.T.boss?.35:0));
@@ -2702,7 +2702,7 @@ function just(h){const me=isMan(h);h.jd=1;h.inv=Math.max(h.inv,32);h.cnt=(me?105
 /* ---- 피해 보정 · 방패 · 타격감 ---- */
 /* 룬 피해가 한 적에게 짧은 순간 겹겹이 쌓이면(연쇄 폭발·유도탄 다발) 뒤쪽 피해부터 줄여 폭주를 막는다 */
 function rnCap(e,m){if(frame-(e.rwT||-99)>30){e.rwT=frame;e.rwS=0}e.rwS+=m;return e.rwS>5?Math.max(.2,5/e.rwS):1}
-function cbMul(h,e,o){let k=1;const rn=rnHit(o);if(rn)k=rnCap(e,o.m);if(HA&&HA.cnt&&!rn)k*=1.5;if(h===A()&&run.sty)k*=1+run.sty.rk*.07;if(!run.rn)return k;
+function cbMul(h,e,o){let k=1;const rn=rnHit(o);if(rn)k=rnCap(e,o.m);if(HA&&HA.cnt&&!rn)k*=1.5;if(h===A()&&run.sty)k*=1+run.sty.rk*(isMan(h)?.12:.07);if(!run.rn)return k;
  if(rl('h1'))k*=1+(1-Math.max(0,h.hp)/h.S.maxHp)*(.35+.25*rl('h1'));if(rl('h3')&&e.hp<e.max*.35)k*=1.4+.3*rl('h3');
  if(h.wb>0)k*=1.35;if(h.rl2>0)k*=1.12+.12*rl('t2');if(rl('h2')&&HA&&!rn&&HA.kd[0]==='s')k*=1.1+.12*rl('h2');return k}
 const cbDef=h=>h.bsv>0?.5:1,cbRM=o=>(rnHit(o)?.35:1)*(1+(run.sty?run.sty.rk*.06:0))*(run.rf&&run.rf.bond>=3?1.5:1);
@@ -2759,7 +2759,7 @@ function styAdd(k,h,e,aid){const S=run.sty;if(!S)return;let g=STYB[k]||(k[0]==='
  if(e&&e.z>10)g*=1.45;if(HA&&HA.cnt)g*=1.5;if(!isMan(h))g*=.55;S.v=Math.min(STYT[6],S.v+g);S.dl=40;
  let r=0;for(let i=1;i<6;i++)if(S.v>=STYT[i])r=i;if(r>S.rk){S.rk=r;S.mx=Math.max(S.mx,r);S.pop=12;if(!(S.pd&&S.pd[r]>run.t)){(S.pd=S.pd||{})[r]=run.t+1100;const n=STYG[r],L=e||A(),gv=Math.max(5,Math.round(n*(1+run.m)*1.2));run.cm={t:0,n:combo,s:STYN[r],tx:'스타일 보너스 · 골드 + 결의'};
    for(let i=0;i<5;i++)drops.push({k:'g',v:Math.max(1,Math.round(gv/5)),x:L.x,y:clamp(L.y+R(-10,10),FT,FB),z:L.z+20,vx:R(-3,3),vz:R(4,7),t:0});run.res=Math.min(100,run.res+3+r*2);sfx('coin');if(r>=2&&save.seen.tp_just)tip('sty','여러 공격을 섞어 쓰면 스타일이 올라요. 높을수록 골드와 결의를 더 줘요',1)}}}
-/* 직접 조작해서 쌓은 스타일은 경험치와 골드로 돌려준다: 등급마다 +6% */
+/* 직접 조작해서 쌓은 스타일은 경험치로 돌려준다 (골드는 스타일 보너스 골드가 따로 있다): 등급마다 +6% */
 const styB=()=>run&&run.sty&&isMan(A())?1+run.sty.rk*.06:1;
 function styTick(){const S=run.sty;if(S.pop>0)S.pop--;if(S.dl>0){S.dl--;return}if(S.v<=0)return;S.v=Math.max(0,S.v-(cleared?.02:.1+S.v*.0011));if(S.rk&&S.v<STYT[S.rk]*.86)S.rk--}
 function cbHurt(h,d){if(h===A()&&run.sty){run.sty.v*=.62;run.sty.dl=0;while(run.sty.rk&&run.sty.v<STYT[run.sty.rk])run.sty.rk--}cbLow(h)}
