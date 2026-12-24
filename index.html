@@ -7,6 +7,8 @@
 <meta name="claude:search" content="율율갱의 결의는 휴대폰과 PC에서 바로 하는 2D 횡스크롤 액션 RPG입니다. 검사와 마법사가 짝을 이뤄 던전을 돌고, 하나를 조작하는 동안 다른 하나는 동료로 함께 싸우며 언제든 교대할 수 있습니다. 적을 띄워 콤보로 처치하고 레벨업하며, 무기·갑옷·장신구를 얻어 강화하는 벨트스크롤 던전 격투 게임입니다.">
 <meta name="description" content="적을 띄워 올리고 끝없이 베는 2D 액션 RPG. 설치 없이 휴대폰과 PC에서 바로 할 수 있어요.">
 <meta property="og:type" content="website"><meta property="og:title" content="율율갱의 결의"><meta property="og:description" content="적을 띄워 올리고 끝없이 베는 2D 액션 RPG. 설치 없이 바로 시작!"><meta property="og:url" content="https://4219okm.github.io/yulyulgang/"><meta property="og:image" content="https://4219okm.github.io/yulyulgang/icons/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script>/* 원스토어 앱은 게임을 다른 화면 안에 넣어서 연다. 그때만 원스토어 도구를 게임보다 먼저 받는다 (보통 인터넷 창에서는 접속하지 않는다) */
+{let f=true;try{f=window.top!==window.self||!!window.webGameBridge}catch(e){}if(f)window.__one=import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js").catch(()=>null)}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0710">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
+:root{--sT:env(safe-area-inset-top,0px);--sR:env(safe-area-inset-right,0px);--sB:env(safe-area-inset-bottom,0px);--sL:env(safe-area-inset-left,0px)}/* 화면 가장자리 여백(노치·시스템 바). 원스토어 앱 안에서는 앱이 알려 준 값으로 바뀐다 */
 /* VOICE: 밤의 던전, 짧고 굵은 타격감. 게임이 곧 화면 전체.
    IDEA: 오래된 아케이드 벨트스크롤 캐비닛 — 어두운 하우징 안에 빛나는 전장, 두 사람이 함께 서는 협동 화면.
    PICTURE: 검사·마법사 동작 원화, 몬스터·아이템 원화, 테마별 던전 배경, 베기 궤적과 데미지 숫자.
@@ -32,10 +35,10 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{font:16px/1.5 "Gothic A1",system-ui,sans-serif}
 #cv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:block;background:#000}
-body.portrait #top{top:calc(max(12px,env(safe-area-inset-top)) + 75vw + 10px)}
-#gx{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000;pointer-events:none}body.portrait #gx{top:max(12px,env(safe-area-inset-top));transform:translateX(-50%)}body.glon #cv{background:none}
+body.portrait #top{top:calc(max(12px,var(--sT)) + 75vw + 10px)}
+#gx{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000;pointer-events:none}body.portrait #gx{top:max(12px,var(--sT));transform:translateX(-50%)}body.glon #cv{background:none}
 .vols select{flex:1;min-height:34px;border-radius:9px;border:1px solid #ffffff2e;background:#1c1226;color:#f3e9ff;font:inherit;font-weight:700;padding:2px 10px}
-body.portrait #cv{top:max(12px,env(safe-area-inset-top));transform:translateX(-50%)}
+body.portrait #cv{top:max(12px,var(--sT));transform:translateX(-50%)}
 button{font:inherit;color:inherit;cursor:pointer}
 .hide{display:none!important}
 #town{transition:opacity .35s ease}html.ldg #town,html.ldg .ov{opacity:0;pointer-events:none!important}
@@ -48,7 +51,7 @@ html.ldg body::after{content:'불러오는 중… ' attr(data-ld);position:fixed
 #joyB.act{border-color:#ffffff70;box-shadow:0 0 0 1px #0006,0 0 24px #ffffff22}
 #joyB{transition:opacity .15s}
 #joyK{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,#c9b8da66);box-shadow:0 4px 12px #0008}
-#btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:1px;height:1px}
+#btns{position:absolute;right:max(14px,var(--sR));bottom:max(14px,var(--sB));width:1px;height:1px}
 .b{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:2px solid #ffffff40;background:radial-gradient(circle at 35% 30%,#4a3560e6,#1d1428e6);display:grid;place-items:center;font:700 13px/1.05 "Gothic A1",sans-serif;text-align:center;color:#fff;box-shadow:0 4px 14px #0009;overflow:hidden;padding:0}
 .b.on{transform:scale(.92);border-color:#fff}
 .b.atk{background:radial-gradient(circle at 35% 30%,#ff5a6c,#8e1426);font:22px "Black Han Sans",sans-serif;border-color:#ffb3bd88}
@@ -56,7 +59,7 @@ html.ldg body::after{content:'불러오는 중… ' attr(data-ld);position:fixed
 .b.nomp{filter:saturate(.2) brightness(.7)}
 .b.lock{filter:grayscale(1) brightness(.5)}
 .b span{position:relative;z-index:1}
-#top{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
+#top{position:absolute;right:max(10px,var(--sR));top:max(8px,var(--sT));display:flex;gap:8px;pointer-events:auto}
 .sq.auto{width:52px;font-size:12px}.sq.auto small{display:block;font-size:10px;color:var(--dim)}
 .sq.auto.on{border-color:var(--gold);background:linear-gradient(#5a4210e6,#2a1e08e6);color:var(--gold);box-shadow:0 0 12px #f5c84b66}.sq.auto.on small{color:#ffe9a3}
 .sq.spd{width:46px}.sq.spd.x2{border-color:#7fd6ff;background:linear-gradient(#10405ae6,#08202ae6);color:#9fe2ff;box-shadow:0 0 12px #7fd6ff55}.sq.spd.x4{border-color:#ff7a5a;background:linear-gradient(#5a1a10e6,#2a0c08e6);color:#ffb39f;box-shadow:0 0 12px #ff7a5a66}.sq.spd small{color:inherit}
@@ -77,10 +80,10 @@ html.ldg body::after{content:'불러오는 중… ' attr(data-ld);position:fixed
 .rows b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .loot{font-size:13px;text-align:left;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 #town{position:fixed;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) min(460px,100%);pointer-events:none}
-#logo{align-self:start;padding:max(18px,env(safe-area-inset-top)) 22px;pointer-events:none}
+#logo{align-self:start;padding:max(18px,var(--sT)) 22px;pointer-events:none}
 #logo h1{font:clamp(34px,6vw,58px)/1.02 "Black Han Sans",sans-serif;margin:0;color:#fff;text-shadow:0 3px 0 #8e1426,0 8px 30px #000}
 #logo p{margin:6px 0 0;color:var(--dim);font-size:14px;max-width:30ch}
-.sheet{pointer-events:auto;background:linear-gradient(#231831f2,#17101ff7);border-left:1px solid var(--line);height:100%;overflow:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px 16px;touch-action:pan-y}
+.sheet{pointer-events:auto;background:linear-gradient(#231831f2,#17101ff7);border-left:1px solid var(--line);height:100%;overflow:auto;padding:max(14px,var(--sT)) max(16px,var(--sR)) 24px 16px;touch-action:pan-y}
 .me{display:flex;align-items:center;gap:12px}
 .me .lv{font:30px/1 "Black Han Sans",sans-serif;white-space:nowrap}
 .me .lv small{font-size:15px;color:var(--dim)}
@@ -143,7 +146,7 @@ html.ldg body::after{content:'불러오는 중… ' attr(data-ld);position:fixed
 .sk i{font-style:normal;float:right;font-size:12px}
 h4{margin:14px 0 6px;font-size:15px}
 .help{font-size:12px;color:var(--dim);margin-top:14px;line-height:1.6}
-#toast{position:fixed;left:50%;top:max(60px,env(safe-area-inset-top));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-size:13px;z-index:9;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+#toast{position:fixed;left:50%;top:max(60px,var(--sT));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-size:13px;z-index:9;pointer-events:none;transition:opacity .4s;white-space:nowrap}
 @media(max-width:760px) and (orientation:portrait){#town{grid-template-columns:minmax(0,1fr)}}
 .sheet{--dim:#cbbfd8;background:linear-gradient(rgba(38,26,54,.66),rgba(20,13,28,.80))!important;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);text-shadow:0 1px 2px #0009}
 .sheet .pst div{background:rgba(12,8,18,.45)}
@@ -151,12 +154,12 @@ h4{margin:14px 0 6px;font-size:15px}
 #town.closed .sheet{transform:translateX(105%);opacity:0;pointer-events:none}
 .tClose{position:sticky;top:0;float:right;z-index:3;width:44px;height:44px;margin:-4px -6px 0 8px;border-radius:50%;border:1px solid var(--line);background:#120c18e6;color:var(--ink);font-size:18px;font-weight:900;display:grid;place-items:center}
 .tClose:active{transform:scale(.92)}
-.tOpen{position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));pointer-events:auto;display:none;align-items:center;gap:8px;min-height:54px;padding:0 22px;border-radius:28px;border:2px solid #ffffff40;background:linear-gradient(#e2344a,#a3182c);color:#fff;font:900 17px/1 "Gothic A1",sans-serif;box-shadow:0 6px 20px #000a}
+.tOpen{position:fixed;z-index:5;right:max(16px,var(--sR));bottom:max(16px,var(--sB));pointer-events:auto;display:none;align-items:center;gap:8px;min-height:54px;padding:0 22px;border-radius:28px;border:2px solid #ffffff40;background:linear-gradient(#e2344a,#a3182c);color:#fff;font:900 17px/1 "Gothic A1",sans-serif;box-shadow:0 6px 20px #000a}
 #town.closed .tOpen{display:flex}
 .ham{display:grid;gap:4px}.ham i{display:block;width:18px;height:2.5px;border-radius:2px;background:#fff}
 .tClose:focus-visible,.tOpen:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
-@media(orientation:portrait){#town.closed .sheet{transform:translateY(105%)}#logo{min-height:calc(max(12px,env(safe-area-inset-top)) + 75vw - 14px)}.sheet{padding-top:12px!important}#town{grid-template-rows:auto minmax(0,1fr)}#logo{display:block;text-align:center}#logo p{margin-inline:auto}.sheet{border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}}
+@media(orientation:portrait){#town.closed .sheet{transform:translateY(105%)}#logo{min-height:calc(max(12px,var(--sT)) + 75vw - 14px)}.sheet{padding-top:12px!important}#town{grid-template-rows:auto minmax(0,1fr)}#logo{display:block;text-align:center}#logo p{margin-inline:auto}.sheet{border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}}
 @media(max-height:460px){.card{padding:14px 18px}.card h2{font-size:26px}.rank{font-size:48px;margin:2px 0}.rows{grid-template-columns:1fr auto 1fr auto;font-size:13px;gap:4px 10px;margin:6px 0}}
 @media(prefers-reduced-motion:reduce){.b.on{transform:none}}
 
@@ -386,7 +389,7 @@ h4{margin:14px 0 6px;font-size:15px}
 .pick.lock canvas{filter:brightness(.12) saturate(0)}.pick.lock small:last-child{color:#f5c84b}
 .stg{display:inline-block;font-size:10px;font-weight:800;padding:0 5px;border-radius:6px;background:var(--sc);color:#120a14;margin-right:3px;vertical-align:1px}
 .tabs button.n7{font-size:11px}
-@media (orientation:landscape){html{background:#000}body{position:fixed;top:0;bottom:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);height:auto;transform:translateZ(0)}#btns{right:14px}#top{right:10px}.sheet{padding-right:16px}.tOpen{right:16px}}
+@media (orientation:landscape){html{background:#000}body{position:fixed;top:0;bottom:0;left:var(--sL);right:var(--sR);height:auto;transform:translateZ(0)}#btns{right:14px}#top{right:10px}.sheet{padding-right:16px}.tOpen{right:16px}}
 .eqpv{display:flex;align-items:center;gap:12px;margin:8px 0 4px;padding:6px 12px;border-radius:12px;background:#0004;border:1px solid #ffffff14}.eqpv canvas{width:100px;height:70px;flex:none}.eqpv b{font-size:14px}.eqpv small{display:block;color:var(--dim);font-size:12px;line-height:1.45;margin-top:2px}.eqpv small b{font-size:12px}
 .rp{font-style:normal;color:var(--rc);letter-spacing:-1px;margin-right:3px;font-size:11px}.rp s{text-decoration:none;color:#ffffff22}.rpl .rp{font-size:15px}.rpl{margin:-2px 0 4px}.it.lgd b{color:#ffe36a!important;text-shadow:0 0 8px #ffbf2a,0 0 2px #fff6}.it.lgd{box-shadow:0 0 0 1px #ffd34a66,0 0 14px #ffbf2a33}
 .bkp{margin:14px 0 4px;padding:12px;border-radius:14px;background:#0004;border:1px solid #ffffff14;text-align:left}.bkp>b{display:block;font-size:15px;margin-bottom:4px}.bkp>small{display:block;color:var(--dim);font-size:12px;line-height:1.5}.bkp .row{display:flex;gap:8px;margin:10px 0 6px}.bkp .row .btn{flex:1;margin:0}.bkp>.btn{width:100%;margin:4px 0 0}.bkp .ver{margin:8px 0 0;font-size:11px;color:var(--dim);text-align:center}
@@ -396,7 +399,7 @@ html,body{overscroll-behavior:none}.sheet,.card{overscroll-behavior:contain}/* �
 body.tch .kbh{display:none}
 /* ===== 전투 화면 UI 2: 상태창, 빠른 버튼, 세로 조작 패널 ===== */
 :root{--gl1:#fff1c2;--gl2:#e7c476;--gl3:#8a6226;--cvt:0px;--cvb:0px;--cth:240px}
-#hud{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));transform:scale(var(--u));transform-origin:0 0;transition:opacity .2s;pointer-events:none}
+#hud{position:absolute;left:max(8px,var(--sL));top:max(6px,var(--sT));transform:scale(var(--u));transform-origin:0 0;transition:opacity .2s;pointer-events:none}
 .pf{position:relative;width:66px;height:66px;flex:none}
 .pf img{position:absolute;inset:12px;width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:radial-gradient(circle at 50% 30%,var(--c,#6a4a8a),#120a18)}
 .pf>i{position:absolute;inset:0;background:url(sprites/f_round.webp) center/100% 100% no-repeat;-webkit-mask:radial-gradient(circle,transparent 20.5px,#000 21.5px);mask:radial-gradient(circle,transparent 20.5px,#000 21.5px)}
@@ -457,7 +460,7 @@ body.tch .kbh{display:none}
 .b.ult.full::before{animation:spin 2.4s linear infinite;opacity:1}
 
 /* 획득 알림 줄 */
-#feed{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(124px*var(--u) + max(6px,env(safe-area-inset-top)));width:min(270px,34vw);display:flex;flex-direction:column;gap:3px;align-items:flex-start;pointer-events:none;transition:opacity .2s}
+#feed{position:absolute;left:max(12px,var(--sL));top:calc(124px*var(--u) + max(6px,var(--sT)));width:min(270px,34vw);display:flex;flex-direction:column;gap:3px;align-items:flex-start;pointer-events:none;transition:opacity .2s}
 .fd{display:flex;align-items:center;gap:6px;max-width:100%;padding:3px 12px 3px 5px;background:linear-gradient(90deg,#120a1ee6,#120a1ea6 70%,#120a1e00);border-left:2px solid var(--c,#e7c476);font:700 12px/1.25 "Gothic A1",sans-serif;color:#f3ecf6;text-shadow:0 1px 2px #000;animation:fdIn .22s ease-out;transition:opacity .35s,transform .35s}
 .fd.out{opacity:0;transform:translateX(-10px)}.fd img{width:20px;height:20px;flex:none}.fd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd em{font-style:normal;color:var(--c);font-weight:900}.fd u{text-decoration:none;color:#ffd76a;font-weight:900;margin-left:2px}
 .fd.hot{border-left-width:3px;box-shadow:inset 40px 0 30px -30px var(--c);font-size:13px}
@@ -502,7 +505,7 @@ body.pshort #feed{left:8px;right:40%;background:none;box-shadow:none;top:auto;bo
 .sheet,.sheet[id]{padding:0!important;overflow:hidden;display:grid;grid-template:"me me" auto "tabs scr" minmax(0,1fr)/66px minmax(0,1fr);background:linear-gradient(#241634f0,#120a1cf7)!important;border-left:0;box-shadow:inset 2px 0 0 #8a6226,inset 3px 0 0 #e7c47655,-12px 0 34px #0009}
 .sheet::before{position:absolute!important;top:0;left:0;right:0;margin:0!important;height:3px}
 #scr{grid-area:scr;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 14px 26px 12px;scrollbar-width:thin;scrollbar-color:#8a622699 transparent}
-.me{grid-area:me;gap:7px;padding:9px 10px 8px max(10px,env(safe-area-inset-left));background:linear-gradient(#0d071666,#0d071622);border-bottom:1px solid #e7c47633;min-width:0}
+.me{grid-area:me;gap:7px;padding:9px 10px 8px max(10px,var(--sL));background:linear-gradient(#0d071666,#0d071622);border-bottom:1px solid #e7c47633;min-width:0}
 .me .lv{position:relative;min-width:84px;box-sizing:border-box;font-size:23px;padding:3px 11px 9px;border-radius:9px;flex:none;box-shadow:inset 0 1px 0 #ffffff30,0 2px 6px #0008}.me .lv small{font-size:13px}
 .me .xp{position:absolute;left:18px;top:calc(9px + 27px);width:64px;height:5px;flex:none;border:0;border-radius:3px;background:#0009;pointer-events:none}
 .me .gold{margin-left:auto;display:flex;gap:6px;align-items:center;font:15px/1 "Black Han Sans",sans-serif;font-variant-numeric:tabular-nums;min-width:0}
@@ -582,18 +585,18 @@ i.ic:empty{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .seg.dif{margin:0}.seg button{font-size:14px;border-width:1.5px;background:#0d071666}.seg button.on{background:color-mix(in srgb,var(--c) 22%,#150d21);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,#0000);color:#fff}
 .help{font-size:12px}.vols{border:0;box-shadow:inset 0 0 0 1px #ffffff1c}.vols svg{width:20px;height:20px;flex:none;fill:none;stroke:#e7c476;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.vols label{gap:9px}
 /* 토스트: 제목을 가리지 않게 아래쪽 */
-#toast{width:max-content;top:auto;bottom:max(22px,env(safe-area-inset-bottom));max-width:88vw;white-space:normal;text-align:center;font-weight:700;font-size:14px;line-height:1.4;padding:10px 20px;border-radius:12px;color:#fff3cf;background:linear-gradient(#3a2450,#1a1026);box-shadow:inset 0 0 0 1.5px var(--gl2),0 8px 24px #000c;transition:opacity .35s,translate .25s;translate:0 10px}#toast.on{translate:0 0}
+#toast{width:max-content;top:auto;bottom:max(22px,var(--sB));max-width:88vw;white-space:normal;text-align:center;font-weight:700;font-size:14px;line-height:1.4;padding:10px 20px;border-radius:12px;color:#fff3cf;background:linear-gradient(#3a2450,#1a1026);box-shadow:inset 0 0 0 1.5px var(--gl2),0 8px 24px #000c;transition:opacity .35s,translate .25s;translate:0 10px}#toast.on{translate:0 0}
 /* 첫 화면 바로 시작 */
 #logo p{font-size:14px;max-width:none;white-space:nowrap}
-#cta{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));pointer-events:auto;display:grid;gap:2px;justify-items:center;min-width:206px;min-height:66px;padding:8px 34px 9px;border:0;color:#fff;background:none;border-image:url(sprites/f_btnred.webp) 46% 24% fill/28px 46px/0 stretch;filter:drop-shadow(0 6px 14px #000c);transition:transform .1s,filter .15s}
+#cta{position:absolute;left:max(20px,var(--sL));bottom:max(18px,var(--sB));pointer-events:auto;display:grid;gap:2px;justify-items:center;min-width:206px;min-height:66px;padding:8px 34px 9px;border:0;color:#fff;background:none;border-image:url(sprites/f_btnred.webp) 46% 24% fill/28px 46px/0 stretch;filter:drop-shadow(0 6px 14px #000c);transition:transform .1s,filter .15s}
 #cta b{font:22px/1.1 "Black Han Sans",sans-serif;text-shadow:0 2px 0 #5a0d1a,0 0 10px #0008}#cta span{font:700 12px/1.2 "Gothic A1",sans-serif;color:#ffe3b0;text-shadow:0 1px 2px #000}#cta:active{transform:scale(.95);filter:brightness(1.25)}#cta::after{content:"";position:absolute;inset:-4px;border-radius:26px;box-shadow:0 0 24px 6px #ff5a6c66;animation:ctaP 1.8s ease-in-out infinite;pointer-events:none;z-index:-1}@keyframes ctaP{50%{opacity:.2}}
 @media(orientation:portrait){
- #town{grid-template-columns:minmax(0,1fr)}#logo{min-height:calc(max(12px,env(safe-area-inset-top)) + 62vw - 14px);position:relative;padding-top:max(20px,env(safe-area-inset-top))}
+ #town{grid-template-columns:minmax(0,1fr)}#logo{min-height:calc(max(12px,var(--sT)) + 62vw - 14px);position:relative;padding-top:max(20px,var(--sT))}
  .sheet,.sheet[id]{grid-template:"me" auto "scr" minmax(0,1fr) "tabs" auto/minmax(0,1fr);border-radius:18px 18px 0 0;border-top:0;box-shadow:inset 0 2px 0 #e7c476,0 -10px 30px #000b;z-index:2}
  .dg{padding-left:86px;padding-right:28px}.dg b{font-size:16px}.dg.stgm b{font-size:18px}.dg.att,.dg.b7c,.dg.rbm{padding:8px 4px}
  #scr{padding:10px 12px 20px}.me{padding-top:11px}.me .xp{top:38px}
- .tabs#tabs{flex-direction:row;gap:2px;padding:5px 5px max(5px,env(safe-area-inset-bottom));border-right:0;border-top:1px solid #e7c47666;background:linear-gradient(#1f1430,#0d0716);overflow:visible}#tabs button{flex:1 1 0;min-height:52px;max-height:none}.tabs button.dot::before{right:18%}
- #cta{display:none}#toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+ .tabs#tabs{flex-direction:row;gap:2px;padding:5px 5px max(5px,var(--sB));border-right:0;border-top:1px solid #e7c47666;background:linear-gradient(#1f1430,#0d0716);overflow:visible}#tabs button{flex:1 1 0;min-height:52px;max-height:none}.tabs button.dot::before{right:18%}
+ #cta{display:none}#toast{bottom:calc(74px + var(--sB))}
 }
 @media(orientation:portrait) and (max-height:720px){#logo{min-height:calc(50vw - 14px)}#logo p{display:none}}
 @media(orientation:portrait){#town.closed #cta{display:none}}
@@ -710,7 +713,7 @@ q.ri{quotes:none;display:inline-flex;align-items:center;gap:3px;white-space:nowr
 @media(orientation:landscape) and (max-height:330px){.bxc.opn{display:none}.bxw h2{font-size:18px}.bxk img{width:30px;height:30px}}
 .bxk,#ovStory,#ovBox{word-break:keep-all}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.ldg #cv{visibility:hidden}html.ldg body::before{content:'율율갱의 결의';position:fixed;left:0;right:0;top:36%;text-align:center;z-index:9;color:#ffe3a0;font:clamp(32px,9vmin,58px)/1.1 'Black Han Sans','Gothic A1',sans-serif;text-shadow:0 3px 0 #8e1426,0 8px 26px #000}
-@media(orientation:portrait){.tSet,#town.closed .tSet{left:10px;right:auto;top:max(12px,env(safe-area-inset-top));bottom:auto;width:40px;height:40px}}
+@media(orientation:portrait){.tSet,#town.closed .tSet{left:10px;right:auto;top:max(12px,var(--sT));bottom:auto;width:40px;height:40px}}
 #bkL{display:grid;gap:7px;align-content:start;text-align:left}#bkL .sec{margin:6px 2px 0}.bkr{display:grid;grid-template-columns:64px 1fr auto;gap:0 12px;align-items:center;min-height:52px;padding:4px 14px 4px 4px;border:0;border-radius:11px;background:linear-gradient(100deg,#2a1b3d,#170e24);box-shadow:inset 0 0 0 1px #e7c47644;color:#f3e9ff;font:inherit;text-align:left}.bkr i{align-self:stretch;border-radius:8px;background-size:cover;background-position:center}.bkr b{font-size:15px}.bkr em{font-style:normal;font-size:12px;color:#cbbfd8}.bkr:disabled{opacity:.45}.bkr:disabled i{filter:grayscale(1) brightness(.5)}
 .bkb{width:100%;margin-top:4px}.a2t{display:inline-block;margin-right:7px;padding:1px 7px 2px;border-radius:7px;background:#7a3fd0;color:#fff;font:700 12px/1.4 "Gothic A1",sans-serif;text-decoration:none;vertical-align:2px}
 #setB{text-align:left}#setB .help{margin:8px 2px 0;font-size:12px;line-height:1.6}#setB .bkp{margin:10px 0 0;border:0;box-shadow:inset 0 0 0 1px #ffffff1c}#setB .vols{margin:0 0 8px}#setB>.btn{margin:0 0 8px}
@@ -751,7 +754,7 @@ html.ldg #cv{visibility:hidden}html.ldg body::before{content:'율율갱의 결�
 @media(orientation:landscape) and (max-width:700px),(max-width:340px){.tpts{flex-wrap:wrap}.tpts>span{flex:1 0 100%}.tpts .btn{flex:1 1 40%;min-width:0;padding-left:4px;padding-right:4px}}
 @media(max-width:340px){.me{gap:5px}.me .lv{min-width:62px;padding-left:8px;padding-right:8px}.me .xp{left:18px;width:46px}.me .gold{gap:2px}.me .cur{height:26px;gap:2px;padding:0 6px 0 2px}.me .cur img{width:17px;height:17px}.me .cur.sh img{width:14px;height:14px;margin:0 1px}.me .cur b{font-size:12px}.attd u{letter-spacing:-.6px}}
 /* 세로로 설치한 앱(노치): 이야기 건너뛰기와 팝업이 상태 표시줄 아래로 들어가지 않게 */
-#stSkip{top:max(12px,env(safe-area-inset-top))}@media(orientation:portrait){.ov{padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#ovStory .sbox{bottom:max(16px,env(safe-area-inset-bottom))}}
+#stSkip{top:max(12px,var(--sT))}@media(orientation:portrait){.ov{padding:max(16px,var(--sT)) 16px max(16px,var(--sB))}#ovStory .sbox{bottom:max(16px,var(--sB))}}
 #tutX::before{content:"";position:absolute;inset:-9px -8px}/* 튜토리얼 건너뛰기: 누르는 자리만 넓힌다 */
 @media(orientation:landscape) and (max-height:345px){.res .rk{height:80px}.res .rank{height:80px;width:112px}.r-lose .rk{height:78px}.r-lose .rank{height:74px}.res .rH{gap:4px;margin:2px 0 0}.res .rH figure{grid-template-columns:32px minmax(0,1fr);padding:2px 8px 2px 4px}.res .rH img{width:32px;height:32px}}
 @media(orientation:landscape) and (max-width:620px){#bxG:has(.bxk:nth-child(4)) .bxk{width:128px;padding:5px 3px}}
@@ -1940,7 +1943,9 @@ const arn=(a,b)=>a+Math.random()*(b-a),AV0={bgm:.5,sfx:.8},vol=k=>save[k+'V']??A
 /* 아이폰은 무음 모드(옆면 스위치)일 때 웹 게임 소리를 통째로 막는다. 게임 소리가 켜져 있으면 「소리를 재생하는 페이지」라고 알려 무음 모드에서도 나오게 하고, 꺼져 있으면 다른 앱의 음악을 방해하지 않는다.
    그 기능(audioSession)이 없는 옛 아이폰은 소리 없는 오디오를 함께 틀어 같은 효과를 낸다 */
 const IOSD=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;let SILA=null;
-function sndCat(){const on=!!save.sound&&(vol('bgm')>0||vol('sfx')>0),A=navigator.audioSession;
+/* 원스토어 앱 안에서 쓰는 값. ONE: 앱과 이어진 도구, ONP: 앱이 멈추라고 했나, ONQ: 휴대폰이 무음 모드라 조용히 있나 */
+let ONE=null,ONP=0,ONQ=0;
+function sndCat(){const on=!!save.sound&&!ONQ&&(vol('bgm')>0||vol('sfx')>0),A=navigator.audioSession;
  if(A){try{const t=on?'playback':'ambient';if(A.type!==t)A.type=t}catch(e){}return}
  if(!IOSD)return;try{if(!on||document.hidden){if(SILA)SILA.pause();return}
   if(!SILA){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
@@ -1954,7 +1959,8 @@ function acFix(){sndCat();if(!AC){initAudio();return}const n=performance.now(),t
  acW=0;if(!acT){acT={n,t};return}if(n-acT.n<900)return;if(t-acT.t>.05){acT={n,t};acK=0;return}
  acT=null;if(acK++){acNew();return}const c=AC;c.suspend().then(()=>c.resume()).catch(()=>{});c.resume().catch(()=>{})}
 function acNew(){acT=null;acW=acK=0;clearInterval(mus.iv);mus.iv=0;mus.src=null;mus.cur=null;try{AC.close().catch(()=>{})}catch(e){}AC=null;initAudio()}
-document.addEventListener('visibilitychange',()=>{acT=null;acW=0;if(!AC)return;if(document.hidden){if(SILA)SILA.pause();AC.suspend().catch(()=>{})}else AC.resume().catch(()=>{})});
+function acAway(){acT=null;acW=0;if(!AC)return;if(document.hidden||ONP){if(SILA)SILA.pause();AC.suspend().catch(()=>{})}else AC.resume().catch(()=>{})}
+document.addEventListener('visibilitychange',acAway);
 function initAudio(){if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
  try{sndCat();AC=new(window.AudioContext||window.webkitAudioContext)();AC.onstatechange=()=>{acT=null};const n=AC.sampleRate*2|0;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
   MST=AC.createDynamicsCompressor();MST.threshold.value=-14;MST.knee.value=12;MST.ratio.value=4;MST.attack.value=.003;MST.release.value=.25;{const o=AC.createGain();o.gain.value=.9;MST.connect(o);o.connect(AC.destination)}
@@ -1965,9 +1971,9 @@ function initAudio(){if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});re
  }catch(e){AC=null}}
 /* 배경음 길(본음·울림)을 새로 만든다: 곡이 바뀔 때 앞 곡에서 이미 예약된 긴 음이 함께 사라진다 */
 function bgmBus(){for(const n of[BGMB,RVB])if(n)n.disconnect();BGMB=AC.createGain();BGMB.gain.value=0;BGMB.connect(MST);RVB=AC.createGain();RVB.gain.value=0;RVB.connect(REVS)}
-function applyVol(){sndCat();if(!AC)return;const t=AC.currentTime,on=save.sound?1:0;SFXB.gain.setTargetAtTime(vol('sfx')*on,t,.05);REVG.gain.setTargetAtTime(on,t,.05);RVS.gain.setTargetAtTime(on*vol('sfx')/.8,t,.05);if(mus.cur){const b=vol('bgm')*on*(mus.duck?.35:1);BGMB.gain.setTargetAtTime(b*1.4,t,.2);RVB.gain.setTargetAtTime(b/.25,t,.2)}}
+function applyVol(){sndCat();if(!AC)return;const t=AC.currentTime,on=save.sound&&!ONQ?1:0;SFXB.gain.setTargetAtTime(vol('sfx')*on,t,.05);REVG.gain.setTargetAtTime(on,t,.05);RVS.gain.setTargetAtTime(on*vol('sfx')/.8,t,.05);if(mus.cur){const b=vol('bgm')*on*(mus.duck?.35:1);BGMB.gain.setTargetAtTime(b*1.4,t,.2);RVB.gain.setTargetAtTime(b/.25,t,.2)}}
 /* 전화·알림·이어폰 전환 등으로 소리가 끊긴 뒤, 화면을 한 번 만지면 다시 나오게 */
-for(const ev of['touchend','pointerup','click'])addEventListener(ev,e=>{if(e.isTrusted&&!document.hidden)acFix()},true);
+for(const ev of['touchend','pointerup','click'])addEventListener(ev,e=>{if(e.isTrusted&&!document.hidden&&!ONP)acFix()},true);
 /* one synth voice: osc type, freq from→to, duration, volume */
 function vo(type,f0,f1,dur,v,o={}){const bus=o.bus||SFXB,t=AC.currentTime+(o.t0||0),os=AC.createOscillator(),g=AC.createGain();os.type=type;os.frequency.setValueAtTime(f0,t);if(f1)os.frequency.exponentialRampToValueAtTime(f1,t+dur);if(o.det)os.detune.value=o.det;
  const at=o.at||.004;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);if(o.hold)g.gain.setValueAtTime(v,t+at+o.hold);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let nd=os;
@@ -1979,7 +1985,7 @@ function nz(dur,v,type,f0,f1,o={}){const bus=o.bus||SFXB,t=AC.currentTime+(o.t0|
  sr.connect(f).connect(g).connect(bus);if(o.rev){const r=AC.createGain();r.gain.value=o.rev;g.connect(r);r.connect(bus===BGMB?RVB:RVS)}sr.start(t,Math.random()*.9);sr.stop(t+dur+.03)}
 let lastS={};
 function CP(){return 1+Math.min(combo,40)*.007}
-function sfx(k){if(!AC||!save.sound||AC.state!=='running'&&AC.currentTime>0)return;/* 소리 장치가 멈춰 있을 때 쌓아 두면 되살아날 때 한꺼번에 터진다 */const now=performance.now();if(now-(lastS[k]||0)<(k==='hit'?30:45))return;lastS[k]=now;const p=arn(.92,1.08);try{switch(k){
+function sfx(k){if(!AC||!save.sound||ONQ||AC.state!=='running'&&AC.currentTime>0)return;/* 소리 장치가 멈춰 있을 때 쌓아 두면 되살아날 때 한꺼번에 터진다 */const now=performance.now();if(now-(lastS[k]||0)<(k==='hit'?30:45))return;lastS[k]=now;const p=arn(.92,1.08);try{switch(k){
  case'swing':nz(.17,.2,'bandpass',800*p,5200*p,{q:1.6,at:.025});vo('sine',420*p,150*p,.12,.035);break;
  case'mhit':vo('sine',300*p*CP(),90,.13,.3);nz(.09,.22,'highpass',3000*p,6000,{rev:.3});vo('triangle',1320*p*CP(),660,.12,.07,{rev:.5});break;
  case'kill':nz(.25,.35,'bandpass',900*p,200,{q:.7,rev:.3});vo('sine',120*p,30,.3,.45);vo('triangle',880*p,1760,.18,.06,{rev:.6});break;
@@ -3457,13 +3463,14 @@ const VER='1.0.0';
   else if(m==='imp'){$('svT').textContent='코드로 복원';$('svP').textContent='복사해 둔 저장 코드를 붙여 넣으세요. 지금 기기의 진행 기록은 코드의 기록으로 바뀌어요.';A.value='';A.readOnly=false;$('svOk').textContent='복원하기'}
   else{$('svT').textContent='버그 신고';$('svP').textContent='어떤 문제가 있었는지 카카오톡으로 알려 주세요. 버튼을 누르면 아래 내용이 복사돼요. 대화창에 붙여 넣고, 화면 캡처도 함께 보내 주시면 고치기 쉬워요.';let a=[];try{a=JSON.parse(localStorage.getItem(ERK)||'[]')}catch(_){}
    /* 이름·저장 코드 같은 것은 넣지 않는다. 보내기 전에 그대로 화면에 보여 준다 */
-   const w=v=>'[율율갱 버그 신고]\n어떤 문제였나요: \n\n버전 '+VER+v+' · Lv '+save.lv+' · 화면 '+innerWidth+'x'+innerHeight+'\n소리 '+(save.sound?'켬':'끔')+' '+Math.round(vol('bgm')*100)+'/'+Math.round(vol('sfx')*100)+' '+(AC?AC.state+' '+AC.currentTime.toFixed(1):'없음')+' '+(navigator.audioSession?navigator.audioSession.type:SILA?'보조':'-')+'\n기기 '+navigator.userAgent+'\n오류: '+(a.length?'\n'+a.slice(-8).reverse().join('\n'):'없음');
+   const w=v=>'[율율갱 버그 신고]\n어떤 문제였나요: \n\n버전 '+VER+v+(ONE?' · 원스토어':'')+' · Lv '+save.lv+' · 화면 '+innerWidth+'x'+innerHeight+'\n소리 '+(save.sound?'켬':'끔')+' '+Math.round(vol('bgm')*100)+'/'+Math.round(vol('sfx')*100)+' '+(AC?AC.state+' '+AC.currentTime.toFixed(1):'없음')+' '+(navigator.audioSession?navigator.audioSession.type:SILA?'보조':'-')+'\n기기 '+navigator.userAgent+'\n오류: '+(a.length?'\n'+a.slice(-8).reverse().join('\n'):'없음');
    A.value=w('');A.readOnly=true;if(window.caches)caches.keys().then(k=>{const v=k.filter(x=>/^yyg-v/.test(x)).pop();if(v&&svMode==='err')A.value=w(' ('+v+')')}).catch(()=>{})}
   $('ovSv').classList.remove('hide')};
  $('tVer').textContent='율율갱의 결의 v'+VER;
  $('bExp').onclick=()=>open('exp');$('bImp').onclick=()=>open('imp');$('bErr').onclick=()=>open('err');$('svX').onclick=()=>$('ovSv').classList.add('hide');
  /* 링크는 그대로 열리게 두고(막히지 않도록), 그 전에 바로 복사한다 */
- $('svK').addEventListener('click',()=>{const A=$('svA');A.select();A.setSelectionRange(0,A.value.length);let k=false;try{k=document.execCommand('copy')}catch(_){}if(!k&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(A.value).catch(()=>{});toast('복사했어요 · 카카오톡 대화창에 붙여 넣어 주세요')});
+ const cpA=()=>{const A=$('svA');A.select();A.setSelectionRange(0,A.value.length);let k=false;try{k=document.execCommand('copy')}catch(_){}if(!k&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(A.value).catch(()=>{})};
+ $('svK').addEventListener('click',e=>{cpA();if(ONE){/* 원스토어 앱 안에서는 링크를 앱이 열어 준다. 허락하지 않으면 주소를 보여 준다 */e.preventDefault();const u=$('svK').href;ONE.openDeeplink(u).catch(()=>{if(svMode!=='err')return;$('svP').textContent='여기서는 카카오톡이 바로 열리지 않아요. 아래 주소를 인터넷 창에 붙여 넣으면 신고할 수 있어요.';$('svA').value=u;cpA();toast('주소를 복사했어요')});return}toast('복사했어요 · 카카오톡 대화창에 붙여 넣어 주세요')});
  $('svOk').onclick=()=>{const A=$('svA');
   if(svMode==='exp'){A.select();A.setSelectionRange(0,A.value.length);const ok=()=>toast('저장 코드를 복사했어요');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(A.value).then(ok):Promise.reject()).catch(()=>{try{if(!document.execCommand('copy'))throw 0;ok()}catch(_){toast('코드를 길게 눌러 직접 복사해 주세요')}});return}
   const cd=A.value.replace(/[\s\u200b-\u200d\u2060\ufeff]+/g,''),m=/YYG1\.([A-Za-z0-9+/=]+)\.([0-9a-z]+)/.exec(cd);if(!m){toast(/YYG1\./.test(cd)?'코드가 일부 잘렸어요 · 전체를 다시 복사해 주세요':'저장 코드 형식이 맞지 않아요');return}
@@ -3471,7 +3478,7 @@ const VER='1.0.0';
   if(hs(j)!==m[2]){toast('코드가 일부 잘렸어요 · 전체를 다시 복사해 주세요');return}
   let o;try{o=JSON.parse(j)}catch(_){o=null}if(!o||typeof o.lv!=='number'||!Array.isArray(o.items)){toast('저장 데이터가 아니에요');return}
   if(performance.now()-(+$('svOk').dataset.arm||-1e4)<600)return;if(!$('svOk').dataset.arm){$('svOk').dataset.arm=performance.now()+.1;$('svOk').textContent='정말 복원할까요? 한 번 더 누르기';setTimeout(()=>{delete $('svOk').dataset.arm;if(svMode==='imp')$('svOk').textContent='복원하기'},4000);return}
-  try{localStorage.setItem(KEY,j)}catch(_){toast('저장 공간이 부족해서 복원하지 못했어요');return}window.__noSave=1;toast('복원했어요 · 다시 불러오는 중');setTimeout(()=>location.reload(),600)};
+  try{localStorage.setItem(KEY,j)}catch(_){toast('저장 공간이 부족해서 복원하지 못했어요');return}window.__noSave=1;toast('복원했어요 · 다시 불러오는 중');setTimeout(reOpen,600)};
 })();
 const LATE=new RegExp('/(boss|cut_|port_|anim_(?!'+save.party.join('|')+'))');
 /* 끝내 못 받은 그림은 버리지 않고 모아 두었다가, 인터넷이 돌아오거나 조금 지나면 다시 받는다 */
@@ -4520,7 +4527,7 @@ function fitPort(port,w,h){HSHORT=0;PORTG=port&&mode==='game'?1:0;document.body.
  const cs=getComputedStyle(SA),sat=parseFloat(cs.paddingTop)||0,sab=parseFloat(cs.paddingBottom)||0;UI=clamp(w/390,.84,1.3);
  const cth=Math.round(230*UI+18+sab);let ch=h-sat-cth-141-54;if(ch<w*.86){HSHORT=1;ch=h-sat-cth-64}ch=clamp(ch,w*.62,w*.97);
  LW=clamp(360*w/ch,360,580);SC=w/LW;document.body.classList.toggle('pshort',!!HSHORT);const D=document.documentElement.style;D.setProperty('--cvt',sat+'px');D.setProperty('--cth',cth+'px');D.setProperty('--u',UI);return true}
-function placeUI(port,h){const D=document.documentElement.style;if(!PORTG){D.setProperty('--cvt',mode==='town'?'0px':'max(12px,env(safe-area-inset-top))')}D.setProperty('--cvb',PORTG?(parseFloat(getComputedStyle(SA).paddingTop)||0)+LH*SC+'px':'0px');
+function placeUI(port,h){const D=document.documentElement.style;if(!PORTG){D.setProperty('--cvt',mode==='town'?'0px':'max(12px,var(--sT))')}D.setProperty('--cvb',PORTG?(parseFloat(getComputedStyle(SA).paddingTop)||0)+LH*SC+'px':'0px');
  HTOP=PORTG?(HSHORT?64/SC:2):4;TLC.f=-99;
  BTN.forEach((b,i)=>{const[dx,dy,sz]=PORTG?PPOS[b.k]:BPOS[i],e=btnEls[b.k].style;e.width=e.height=sz+'px';e.right=43+dx-sz/2+'px';e.bottom=43+dy-sz/2+'px'});if(jid===null)joyReset()}
 
@@ -4659,7 +4666,7 @@ function drawHUD0(){const G=hudGeo();drawLowHp();
  if(paused){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,0,LW,LH)}}
 
 /* ================= loop ================= */
-let UI=1,RMODE='',LDT=-1e9,TWA=0;const SA=document.createElement('div');SA.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(SA);
+let UI=1,RMODE='',LDT=-1e9,TWA=0;const SA=document.createElement('div');SA.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--sT) var(--sR) var(--sB) var(--sL)';document.body.appendChild(SA);
 function resize(){RMODE=mode;LDT=-1e9;const w0=innerWidth,h=innerHeight,cs=getComputedStyle(SA);SAL=parseFloat(cs.paddingLeft)||0;SAR=parseFloat(cs.paddingRight)||0;const land=w0>=h,w=land?Math.max(320,w0-SAL-SAR):w0;SAB=parseFloat(cs.paddingBottom)||0;UI=Math.max(.52,Math.min(1,Math.min(h/430,w/900)));document.documentElement.style.setProperty('--u',UI);if(typeof joyReset==='function'&&jid===null)joyReset();DPR=Math.min(devicePixelRatio||1,2);
  const port=h>w;document.body.classList.toggle('portrait',port);
  if(!fitPort(port,w,h)){LW=port?480:clamp(w/(h/LH),480,900);SC=Math.min(w/LW,h/LH);if(port&&mode==='town'){if(townShut)LW=LH*w/h,SC=h/LH;else{const th=Math.min(w*.75,w*.62+40);SC=th/LH;LW=w/SC}}}
@@ -4667,7 +4674,7 @@ function resize(){RMODE=mode;LDT=-1e9;const w0=innerWidth,h=innerHeight,cs=getCo
  if(mode==='game')RW=Math.max(RW,Math.ceil(LW)+180)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{setTimeout(resize,150);setTimeout(resize,500)});resize();
 let last=0,acc=0;/* LDT: 마지막으로 그린 시각, TWA: 마을에서 쌓인 시간 */
-const RFR=[1000/60,1000/120,1000/90,1000/30];/* 화면 주사율별 한 장 간격 */let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);if(RMODE!==mode){resize();uiWipe()}let dt=Math.min(100,ts-last||16);last=ts;for(const f of RFR)if(Math.abs(dt-f)<1.3){dt=f;break}const gd=ts-LDT;
+const RFR=[1000/60,1000/120,1000/90,1000/30];/* 화면 주사율별 한 장 간격 */let FPSA=16.7;function loop(ts){requestAnimationFrame(loop);if(ONP){last=ts;return}if(RMODE!==mode){resize();uiWipe()}let dt=Math.min(100,ts-last||16);last=ts;for(const f of RFR)if(Math.abs(dt-f)<1.3){dt=f;break}const gd=ts-LDT;
  if(mode!=='game'){TWA+=dt;if(gd<30&&TWA<30)return;const n=Math.max(1,Math.min(6,TWA*.06+.05|0));TWA=Math.max(0,TWA-n/.06);frame+=n;LDT=ts;ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);gfxFrame(drawTown,1);return}
  if(paused&&gd<120)return;ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
  if(mode==='game'){if(!paused&&!GQ.stop){let k=1;if(JU.slow>0){JU.slow-=dt;k=JU.slow>250?.3:.3+.7*(1-JU.slow/250)}const SP=save.spd===2||save.spd===4?save.spd:1;acc+=dt*k*SP;let n=0;while(acc>=1000/60-.01&&n<5*SP&&!paused){step();acc-=1000/60;n++}if(acc>1000/60*4*SP)acc=0;if(!n&&gd<15)return;}else for(const k in press)press[k]=false;LDT=ts;gqTick(gd);const cg=cam;cam=camView(gd);gfxFrame(drawWorld);fxText();drawHUD();updBtns();hudUpd();cam=cg}}
@@ -4746,7 +4753,7 @@ function tabLost(){if(window.__noSave)return!!window.__tabLost;let t=null;if(!wi
  try{t=localStorage.getItem('yyg.tab')}catch(e){}if(!t||t===window.__tab)return false;
  window.__noSave=window.__tabLost=1;try{paused=true;setMusic(null);for(const t of[bfIv,revIv,againT])clearInterval(t)}catch(e){}
  const d=document.createElement('div');d.className='ov';d.id='ovTab';d.style.zIndex=99;d.innerHTML='<div class="card"><h2>다른 창에서 열렸어요</h2><p>기록이 꼬이지 않도록 이 창은 멈췄어요. 여기서 하려면 아래 버튼을 눌러요.</p><button class="btn">여기서 계속하기</button></div>';
- d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return true}
+ d.querySelector('button').onclick=reOpen;document.body.appendChild(d);return true}
 addEventListener('storage',e=>{if(e.key==='yyg.tab')tabLost()});addEventListener('pageshow',e=>{if(e.persisted)tabLost()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)tabLost()});tabLost();
 /* 저장이 실제로 되고 있는지 확인: 안 되면 덜 중요한 기록을 지우고 한 번 더 시도, 그래도 안 되면 한 번만 알려요 */
 function saveChk(){if(window.__noSave||window.__svWarn||tabLost())return;try{const j=localStorage.getItem(KEY);if(j&&j.includes('"ls":'+save.ls))return;localStorage.removeItem('yyg.an');localStorage.removeItem(KEY+'.bad');localStorage.setItem(KEY,JSON.stringify(save));return}catch(e){}
@@ -4837,11 +4844,11 @@ $('revYes').addEventListener('click',doRevive);$('revNo').addEventListener('clic
 function togglePause(){if(!$('ovBuff').classList.contains('hide'))return;if(SQ||(run&&(run.done||run.revQ===1)))return;paused=!paused;mus.duck=paused;applyVol();$('ovPause').classList.toggle('hide',!paused);if(paused)rnPause();$('pQuit').dataset.cf=run&&(run.dg.raid||run.dg.daily)?'입장 횟수는 돌아오지 않아요 · 한 번 더 누르면 나가기':''}
 $('pResume').addEventListener('click',togglePause);
 /* 소리 켜기/끄기: 일시정지 창과 마을 설정에 같은 버튼이 있고, 볼륨 막대와 늘 함께 움직인다 */
-const sndOn=()=>!!save.sound&&(vol('bgm')>0||vol('sfx')>0);
-function setSnd(on){initAudio();save.sound=on?1:0;if(on&&!(vol('bgm')>0||vol('sfx')>0)){save.bgmV=AV0.bgm;save.sfxV=AV0.sfx}persist();applyVol();syncVol();if(on){sfx('coin');toast('안 들리면 휴대폰 음량을 올려 주세요')}}
+const sndOn=()=>!!save.sound&&!ONQ&&(vol('bgm')>0||vol('sfx')>0);
+function setSnd(on){ONQ=0;initAudio();save.sound=on?1:0;if(on&&!(vol('bgm')>0||vol('sfx')>0)){save.bgmV=AV0.bgm;save.sfxV=AV0.sfx}persist();applyVol();syncVol();if(on){sfx('coin');toast('안 들리면 휴대폰 음량을 올려 주세요')}}
 document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>setSnd(!sndOn())));
-function syncVol(){document.querySelectorAll('[data-vol]').forEach(el=>{const v=save.sound?Math.round(vol(el.dataset.vol)*100):0;if(+el.value!==v)el.value=v});const on=sndOn();document.querySelectorAll('[data-snd]').forEach(b=>{b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');b.lastElementChild.textContent=on?'소리 켜짐':'소리 꺼짐';b.parentNode.classList.toggle('off',!on)})}syncVol();
-document.querySelectorAll('[data-vol]').forEach(el=>{el.addEventListener('input',()=>{initAudio();save[el.dataset.vol+'V']=el.value/100;if(!save.sound&&+el.value>0)save.sound=1;applyVol();syncVol()});el.addEventListener('change',()=>{persist();if(el.dataset.vol==='sfx')sfx('coin')})});
+function syncVol(){document.querySelectorAll('[data-vol]').forEach(el=>{const v=save.sound&&!ONQ?Math.round(vol(el.dataset.vol)*100):0;if(+el.value!==v)el.value=v});const on=sndOn();document.querySelectorAll('[data-snd]').forEach(b=>{b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');b.lastElementChild.textContent=on?'소리 켜짐':ONQ&&save.sound?'무음 모드':'소리 꺼짐';b.parentNode.classList.toggle('off',!on)})}syncVol();
+document.querySelectorAll('[data-vol]').forEach(el=>{el.addEventListener('input',()=>{initAudio();save[el.dataset.vol+'V']=el.value/100;if(+el.value>0){ONQ=0;if(!save.sound)save.sound=1}applyVol();syncVol()});el.addEventListener('change',()=>{persist();if(el.dataset.vol==='sfx')sfx('coin')})});
 $('pQuit').addEventListener('click',()=>{const r=run;runSafe();if(r&&r.endT>0&&r.done){$('ovPause').classList.add('hide');mus.duck=0;applyVol();return}persist();toTown()});
 
 /* ================= 마을 UI 2 ================= */
@@ -5052,6 +5059,8 @@ if(STANDALONE)$('bFull').classList.add('hide');
 if(TOPWIN&&'serviceWorker' in navigator&&location.protocol!=='file:'){try{const hadC=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});let swOk=0;navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.yygsw)swOk=1});if(hadC)navigator.serviceWorker.controller.postMessage('ver');navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadC||window.__rl)return;window.__upd=1;if(mode!=='game'&&!SQ&&(!UIOK||!swOk&&performance.now()<20000))updGo()})}catch(e){}}
 // 새 버전이 준비되면 전투 중이 아닐 때(마을로 돌아올 때, 앱을 다시 볼 때) 새로 불러온다
 function updGo(){if(!window.__upd||window.__rl)return false;window.__rl=1;persist();location.reload();return true}
+/* 원스토어 앱 안에서는 앱에 다시 열어 달라고 한다. 답이 없으면 직접 새로 불러온다 */
+function reOpen(){if(!ONE){location.reload();return}try{ONE.restart()}catch(e){}setTimeout(()=>location.reload(),2500)}
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').classList.remove('hide')});
 addEventListener('appinstalled',()=>{instEv=null;$('bInstall').classList.add('hide');toast('설치 완료! 홈 화면에서 실행하세요')});
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -5085,11 +5094,26 @@ setInterval(()=>wake(mode==='game'&&!(run&&run.done&&!save.auto)),4000);
 let DAYK=today();setInterval(()=>{if(today()===DAYK)return;DAYK=today();if(mode==='town')renderTown()},15000);
 /* 화면을 떠나는 순간: 바닥에 남은 전리품을 줍고, 보스를 이미 쓰러뜨렸으면(결과 창이 뜨기 전 2.5초) 클리어로 마무리한다 */
 function runSafe(){if(mode!=='game'||!run||run.done||window.__noSave)return;try{sweepDrops();if(run.endT>0)endRun(true)}catch(e){}}
-let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!hidAt){hidAt=NOW();runSafe();persist()}if(mode==='game'&&!paused&&!save.auto)togglePause();/* 직접 조작 중에 전화·화면 꺼짐이면 멈춰 둔다 (자동 사냥은 그대로) */return}if(!hidAt)return;const d=NOW()-hidAt;hidAt=0;if(d>=6e5)offMs+=d;
- if(mode!=='town'){if(d>=6e5&&save.clear[0])toast('쉬는 동안 보상이 쌓였어요 · 마을로 가면 받아요');wake(1);return}if(updGo())return;if(!$('ovOff').classList.contains('hide')){if(offMs>0)showOff(offMs)}else townPop()});
-addEventListener('pagehide',()=>{if(hidAt)return;/* 숨을 때 이미 저장했다. 다시 저장하면 자리 비움 시간이 사라진다 */runSafe();persist()});
+let hidAt=0;function visCh(){if(document.hidden||ONP){if(!hidAt){hidAt=NOW();runSafe();persist()}if(mode==='game'&&!paused&&!save.auto)togglePause();/* 직접 조작 중에 전화·화면 꺼짐이면 멈춰 둔다 (자동 사냥은 그대로) */return}if(!hidAt)return;const d=NOW()-hidAt;hidAt=0;if(d>=6e5)offMs+=d;
+ if(mode!=='town'){if(d>=6e5&&save.clear[0])toast('쉬는 동안 보상이 쌓였어요 · 마을로 가면 받아요');wake(1);return}if(updGo())return;if(!$('ovOff').classList.contains('hide')){if(offMs>0)showOff(offMs)}else townPop()}
+document.addEventListener('visibilitychange',visCh);
+function leave(){if(hidAt)return;/* 숨을 때 이미 저장했다. 다시 저장하면 자리 비움 시간이 사라진다 */runSafe();persist()}addEventListener('pagehide',leave);
 /* 전투 중 창이 갑자기 죽어도(메모리 부족·배터리) 잃는 것이 몇 초뿐이도록 10초마다 저장 (방을 옮길 때는 그때마다) */
-setInterval(()=>{if(mode==='game'&&run&&!run.done&&!document.hidden)persist()},10000);
+setInterval(()=>{if(mode==='game'&&run&&!run.done&&!document.hidden&&!ONP)persist()},10000);
+/* ================= 원스토어 앱 =================
+   앱과 주고받는 것: 로딩 표시, 멈춤·이어하기, 닫기 전 저장, 뒤로가기, 무음 모드, 화면 여백, 바깥 링크, 다시 열기.
+   다른 사이트의 화면 안이라면 앱의 답이 없으므로 여기서 끝나고 게임은 평소처럼 돈다 */
+if(window.__one)window.__one.then(m=>{if(!m)return;const s=m.createSDK(),wait=(f,t)=>setTimeout(f,t);
+ let RS=false;const quiet=q=>{if(q===RS)return;RS=q;/* 무음 여부가 바뀌었을 때만. 무음 모드에서 직접 소리를 켰다면 그대로 둔다 */const was=ONQ;ONQ=q?1:0;applyVol();syncVol();if(ONQ&&!was&&save.sound)toast('휴대폰이 무음 모드라 소리를 껐어요 · 설정에서 켤 수 있어요')};
+ const away=v=>{if(ONP===v)return;ONP=v;acAway();visCh()};
+ s.on('pause',()=>away(1));s.on('resume',e=>{away(0);if(e&&typeof e.ringerSilent==='boolean')quiet(e.ringerSilent)});s.on('exit',leave);
+ s.onBackPressed(()=>backStep()===true);
+ addEventListener('pointerdown',e=>{if(e.isTrusted&&!document.hidden)away(0)},true);/* 이어하기 신호를 놓쳐도 화면을 만지면 풀린다 */
+ const start=n=>s.startGameAsync().catch(()=>{if(n<8)wait(()=>start(n+1),600)});
+ const init=n=>s.initializeAsync().then(i=>{if(!i||i.err)return;ONE=s;for(const k of['bFull','bInstall'])$(k).classList.add('hide');
+  const a=i.safeArea||{},D=document.documentElement.style;for(const k of['top','right','bottom','left'])if(a[k]>0)D.setProperty('--s'+k[0].toUpperCase(),`max(env(safe-area-inset-${k},0px),${+a[k]}px)`);resize();
+  if(i.ringerSilent)quiet(true);
+  const t=setInterval(()=>{if(!UIOK){s.setLoadingProgress(Math.min(99,parseInt(document.body.dataset.ld)||0));return}clearInterval(t);s.setLoadingProgress(100);start(0)},100)}).catch(()=>{if(n<2)wait(()=>init(n+1),800)});init(0)});
 if(location.hash==='#test')window.__dbg={get frame(){return frame},set frame(v){frame=v},get fx(){return fx},get au(){return{AC,MST,mus,SFXB,BGMB}},sfx,get warns(){return warns},get pmsg(){return pmsg},get an(){return anQ},msFresh,mprog,showOff,showAtt,openBuff,showRevive,showRb,togglePause,raidEnd,uiGet,rollItem,unlockShadow,goals,feed,toast,set banner(v){banner=v},get banner(){return banner},set pmsg(v){pmsg=v},set combo(v){combo=v;comboT=110},addTxt,endRun,get LW(){return LW},get SC(){return SC},get cam(){return cam},get heroes(){return heroes},get enemies(){return enemies},get run(){return run},get paused(){return paused},get combo(){return combo},get projs(){return projs},get objs(){return objs},get cleared(){return cleared},RUNE,RNF,rnPut,brk,just,cbOffer,save,startRun,renderTown,startRoom,JU,GQ,GLS,GSH,SPC,FXC,get decs(){return decs},press,get drops(){return drops},step,get cam(){return cam},CLS,castSkill,tryUlt,trySwap,kill,hurtH,mkEnemy,set low(v){LOWFX=v},get PF(){return{PBG,PCT,PCB,TXC,TXB,SPB,FXB,FXG,BGA,PW,RNB}},gqTick,get LOWFX(){return LOWFX}};
 }
 </script>
