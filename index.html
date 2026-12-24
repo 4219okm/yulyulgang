@@ -1936,20 +1936,37 @@ const THEMES=[
 /* ================= audio ================= */
 let AC=null,NB=null,MST=null,REVG=null,SFXB=null,BGMB=null,REVS=null,RVS=null,RVB=null;const BGMF={};
 const arn=(a,b)=>a+Math.random()*(b-a),AV0={bgm:.5,sfx:.8},vol=k=>save[k+'V']??AV0[k];
+/* 아이폰은 무음 모드(옆면 스위치)일 때 웹 게임 소리를 통째로 막는다. 게임 소리가 켜져 있으면 「소리를 재생하는 페이지」라고 알려 무음 모드에서도 나오게 하고, 꺼져 있으면 다른 앱의 음악을 방해하지 않는다.
+   그 기능(audioSession)이 없는 옛 아이폰은 소리 없는 오디오를 함께 틀어 같은 효과를 낸다 */
+const IOSD=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;let SILA=null;
+function sndCat(){const on=!!save.sound&&(vol('bgm')>0||vol('sfx')>0),A=navigator.audioSession;
+ if(A){try{const t=on?'playback':'ambient';if(A.type!==t)A.type=t}catch(e){}return}
+ if(!IOSD)return;try{if(!on||document.hidden){if(SILA)SILA.pause();return}
+  if(!SILA){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+   SILA=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));SILA.loop=true;SILA.setAttribute('playsinline','')}
+  if(SILA.paused)SILA.play().catch(()=>{})}catch(e){}}
+/* 화면을 만질 때마다 소리 장치가 정말 돌고 있는지 본다. 아이폰은 전화·화면 꺼짐 뒤에 '작동 중'이라면서 시계가 멈춰 있거나, 다시 켜 달라는 요청에 답이 없는 일이 있다
+   → 먼저 껐다 켜 보고, 다음에 만졌을 때도 그대로면 새로 만든다 */
+let acT=null,acW=0,acK=0;
+function acFix(){sndCat();if(!AC){initAudio();return}const n=performance.now(),t=AC.currentTime;
+ if(AC.state!=='running'){acT=null;if(!acW)acW=n;if(n-acW>1500){acNew();return}AC.resume().catch(()=>{});return}
+ acW=0;if(!acT){acT={n,t};return}if(n-acT.n<900)return;if(t-acT.t>.05){acT={n,t};acK=0;return}
+ acT=null;if(acK++){acNew();return}const c=AC;c.suspend().then(()=>c.resume()).catch(()=>{});c.resume().catch(()=>{})}
+function acNew(){acT=null;acW=acK=0;clearInterval(mus.iv);mus.iv=0;mus.src=null;mus.cur=null;try{AC.close().catch(()=>{})}catch(e){}AC=null;initAudio()}
+document.addEventListener('visibilitychange',()=>{acT=null;acW=0;if(!AC)return;if(document.hidden){if(SILA)SILA.pause();AC.suspend().catch(()=>{})}else AC.resume().catch(()=>{})});
 function initAudio(){if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
- try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*2|0;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
-  MST=AC.createDynamicsCompressor();MST.threshold.value=-14;MST.knee.value=12;MST.ratio.value=4;MST.attack.value=.003;MST.release.value=.25;MST.connect(AC.destination);
+ try{sndCat();AC=new(window.AudioContext||window.webkitAudioContext)();AC.onstatechange=()=>{acT=null};const n=AC.sampleRate*2|0;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  MST=AC.createDynamicsCompressor();MST.threshold.value=-14;MST.knee.value=12;MST.ratio.value=4;MST.attack.value=.003;MST.release.value=.25;{const o=AC.createGain();o.gain.value=.9;MST.connect(o);o.connect(AC.destination)}
   SFXB=AC.createGain();SFXB.connect(MST);
   const REV=AC.createConvolver(),L=AC.sampleRate*1.8|0,ir=AC.createBuffer(2,L,AC.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.8)}
   REV.buffer=ir;REVS=AC.createGain();REVS.gain.value=.28;REVS.connect(REV);REVG=AC.createGain();REVG.gain.value=0;REV.connect(REVG);REVG.connect(MST);RVS=AC.createGain();RVS.connect(REVS);bgmBus();
   applyVol();loadBgmFiles();if(mus.want)musStart(mus.want,mus.tr);
-  document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
  }catch(e){AC=null}}
 /* 배경음 길(본음·울림)을 새로 만든다: 곡이 바뀔 때 앞 곡에서 이미 예약된 긴 음이 함께 사라진다 */
 function bgmBus(){for(const n of[BGMB,RVB])if(n)n.disconnect();BGMB=AC.createGain();BGMB.gain.value=0;BGMB.connect(MST);RVB=AC.createGain();RVB.gain.value=0;RVB.connect(REVS)}
-function applyVol(){if(!AC)return;const t=AC.currentTime,on=save.sound?1:0;SFXB.gain.setTargetAtTime(vol('sfx')*on,t,.05);REVG.gain.setTargetAtTime(on,t,.05);RVS.gain.setTargetAtTime(on*vol('sfx')/.8,t,.05);if(mus.cur){const b=vol('bgm')*on*(mus.duck?.35:1);BGMB.gain.setTargetAtTime(b*.7,t,.2);RVB.gain.setTargetAtTime(b/.5,t,.2)}}
+function applyVol(){sndCat();if(!AC)return;const t=AC.currentTime,on=save.sound?1:0;SFXB.gain.setTargetAtTime(vol('sfx')*on,t,.05);REVG.gain.setTargetAtTime(on,t,.05);RVS.gain.setTargetAtTime(on*vol('sfx')/.8,t,.05);if(mus.cur){const b=vol('bgm')*on*(mus.duck?.35:1);BGMB.gain.setTargetAtTime(b*1.4,t,.2);RVB.gain.setTargetAtTime(b/.25,t,.2)}}
 /* 전화·알림·이어폰 전환 등으로 소리가 끊긴 뒤, 화면을 한 번 만지면 다시 나오게 */
-for(const ev of['touchend','pointerup','click'])addEventListener(ev,e=>{if(e.isTrusted&&(!AC||AC.state!=='running')&&!document.hidden)initAudio()},true);
+for(const ev of['touchend','pointerup','click'])addEventListener(ev,e=>{if(e.isTrusted&&!document.hidden)acFix()},true);
 /* one synth voice: osc type, freq from→to, duration, volume */
 function vo(type,f0,f1,dur,v,o={}){const bus=o.bus||SFXB,t=AC.currentTime+(o.t0||0),os=AC.createOscillator(),g=AC.createGain();os.type=type;os.frequency.setValueAtTime(f0,t);if(f1)os.frequency.exponentialRampToValueAtTime(f1,t+dur);if(o.det)os.detune.value=o.det;
  const at=o.at||.004;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);if(o.hold)g.gain.setValueAtTime(v,t+at+o.hold);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let nd=os;
@@ -3437,7 +3454,7 @@ const VER='1.0.0';
  let svMode='';const open=(m)=>{svMode=m;delete $('svOk').dataset.arm;/* 전에 눌러 둔 '정말 복원' 확인이 남지 않게 */const A=$('svA');$('svOk').classList.toggle('hide',m==='err');
   if(m==='exp'){$('svT').textContent='저장 코드';$('svP').textContent='아래 코드 전체를 복사해 안전한 곳에 보관하세요. 새 기기에서 「코드로 복원」에 붙여 넣으면 이어서 할 수 있어요.';A.value=code();A.readOnly=true;$('svOk').textContent='코드 복사하기'}
   else if(m==='imp'){$('svT').textContent='코드로 복원';$('svP').textContent='복사해 둔 저장 코드를 붙여 넣으세요. 지금 기기의 진행 기록은 코드의 기록으로 바뀌어요.';A.value='';A.readOnly=false;$('svOk').textContent='복원하기'}
-  else{$('svT').textContent='오류 기록';$('svP').textContent='문제가 생겼을 때 이 화면을 캡처해서 보내 주시면 고치는 데 큰 도움이 돼요. (버전 '+VER+')';let a=[];try{a=JSON.parse(localStorage.getItem(ERK)||'[]')}catch(_){}A.value=a.length?a.reverse().join('\n'):'기록된 오류가 없어요';A.readOnly=true}
+  else{$('svT').textContent='오류 기록';$('svP').textContent='문제가 생겼을 때 이 화면을 캡처해서 보내 주시면 고치는 데 큰 도움이 돼요. (버전 '+VER+' · 소리 '+(save.sound?'켬':'끔')+' '+Math.round(vol('bgm')*100)+'/'+Math.round(vol('sfx')*100)+' '+(AC?AC.state+' '+AC.currentTime.toFixed(1):'없음')+' '+(navigator.audioSession?navigator.audioSession.type:SILA?'보조':'-')+')';let a=[];try{a=JSON.parse(localStorage.getItem(ERK)||'[]')}catch(_){}A.value=a.length?a.reverse().join('\n'):'기록된 오류가 없어요';A.readOnly=true}
   $('ovSv').classList.remove('hide')};
  $('tVer').textContent='율율갱의 결의 v'+VER;
  $('bExp').onclick=()=>open('exp');$('bImp').onclick=()=>open('imp');$('bErr').onclick=()=>open('err');$('svX').onclick=()=>$('ovSv').classList.add('hide');
@@ -4815,7 +4832,7 @@ function togglePause(){if(!$('ovBuff').classList.contains('hide'))return;if(SQ||
 $('pResume').addEventListener('click',togglePause);
 /* 소리 켜기/끄기: 일시정지 창과 마을 설정에 같은 버튼이 있고, 볼륨 막대와 늘 함께 움직인다 */
 const sndOn=()=>!!save.sound&&(vol('bgm')>0||vol('sfx')>0);
-function setSnd(on){initAudio();save.sound=on?1:0;if(on&&!(vol('bgm')>0||vol('sfx')>0)){save.bgmV=AV0.bgm;save.sfxV=AV0.sfx}persist();applyVol();syncVol();if(on)sfx('coin')}
+function setSnd(on){initAudio();save.sound=on?1:0;if(on&&!(vol('bgm')>0||vol('sfx')>0)){save.bgmV=AV0.bgm;save.sfxV=AV0.sfx}persist();applyVol();syncVol();if(on){sfx('coin');toast('안 들리면 휴대폰 음량을 올려 주세요')}}
 document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>setSnd(!sndOn())));
 function syncVol(){document.querySelectorAll('[data-vol]').forEach(el=>{const v=save.sound?Math.round(vol(el.dataset.vol)*100):0;if(+el.value!==v)el.value=v});const on=sndOn();document.querySelectorAll('[data-snd]').forEach(b=>{b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');b.lastElementChild.textContent=on?'소리 켜짐':'소리 꺼짐';b.parentNode.classList.toggle('off',!on)})}syncVol();
 document.querySelectorAll('[data-vol]').forEach(el=>{el.addEventListener('input',()=>{initAudio();save[el.dataset.vol+'V']=el.value/100;if(!save.sound&&+el.value>0)save.sound=1;applyVol();syncVol()});el.addEventListener('change',()=>{persist();if(el.dataset.vol==='sfx')sfx('coin')})});
