@@ -340,7 +340,7 @@ h4{margin:14px 0 6px;font-size:15px}
 .vols{display:grid;gap:6px;margin:8px 0;padding:8px 12px;border-radius:12px;background:#0004;border:1px solid #ffffff16}
 .vols label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);white-space:nowrap}
 .vols input{flex:1;min-width:0;accent-color:#f5c84b;height:28px;touch-action:auto}
-.vols.sndv{grid-template-columns:1fr auto;column-gap:12px}.sndv label{grid-column:1}.sndT{grid-column:2;grid-row:1/3;width:74px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:11px;background:#3a2458;box-shadow:inset 0 0 0 1px #f5c84b88;color:#ffe9b0;font:inherit;font-size:12px;cursor:pointer}.sndT b{font-weight:800;white-space:nowrap}.vols .sndT svg{width:24px;height:24px}.sndT .x{display:none}.sndT.off{background:#2a1a22;box-shadow:inset 0 0 0 1px #ff7a7a88;color:#ff9c9c}.sndT.off .w{display:none}.sndT.off .x{display:inline;stroke:#ff7a7a}.sndT:active{transform:scale(.96)}.sndv.off label{opacity:.5}
+.vols.sndv{grid-template-columns:1fr auto;column-gap:12px}.sndv label{grid-column:1}#svK:not(.hide){display:grid;place-items:center;text-decoration:none}.sndT{grid-column:2;grid-row:1/3;width:74px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:11px;background:#3a2458;box-shadow:inset 0 0 0 1px #f5c84b88;color:#ffe9b0;font:inherit;font-size:12px;cursor:pointer}.sndT b{font-weight:800;white-space:nowrap}.vols .sndT svg{width:24px;height:24px}.sndT .x{display:none}.sndT.off{background:#2a1a22;box-shadow:inset 0 0 0 1px #ff7a7a88;color:#ff9c9c}.sndT.off .w{display:none}.sndT.off .x{display:inline;stroke:#ff7a7a}.sndT:active{transform:scale(.96)}.sndv.off label{opacity:.5}
 .card.buff{width:min(640px,100%)}.bfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 .bfc{display:grid;justify-items:center;gap:4px;padding:8px 6px 8px;border-radius:14px;border:16px solid transparent;border-image:url(sprites/buffcard.webp) 64 fill / 16px stretch;background-clip:padding-box;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#1d1428),#130c1a);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 16px color-mix(in srgb,var(--c) 30%,transparent)}
 .bfc:active{transform:scale(.96)}.bfc i{width:60px;height:60px;display:grid;place-items:center}.bfc i img{width:64px;height:64px;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 60%,transparent))}
@@ -798,15 +798,16 @@ body.sty #rnS,#rnS.hold{visibility:hidden}body.portrait #rnS.bs,body.portrait #r
     <div class="vols sndv"><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>배경음<input type="range" min="0" max="100" data-vol="bgm"></label><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>효과음<input type="range" min="0" max="100" data-vol="sfx"></label><button type="button" class="sndT" data-snd aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><b>소리 켜짐</b></button></div>
     <div class="vols"><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>그래픽<select data-gq aria-label="그래픽 품질"><option value="auto">자동</option><option value="high">높음</option><option value="normal">보통</option></select></label><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8v12H8zM4 9v6M20 9v6M1.5 11v2M22.5 11v2"/></svg>화면 흔들림<select data-shk aria-label="화면 흔들림"><option value="0">없음</option><option value="1">약하게</option><option value="2">강하게</option></select></label><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></svg>방향 조절 원<select data-joy aria-label="방향 조절 원 위치"><option value="0">제자리</option><option value="1">누른 곳</option></select></label><label class="vibL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v16H8zM5 8v8M19 8v8M2.5 10v4M21.5 10v4"/></svg>진동<select data-vib aria-label="진동"><option value="1">켬</option><option value="0">끔</option></select></label></div>
     <button class="btn alt" id="bFull">전체화면</button>
+    <button class="btn alt" id="bErr">버그 신고</button>
     <button class="btn alt hide" id="bInstall">앱으로 설치</button>
     <div class="bkp"><b>저장 관리</b><small>진행 기록은 이 기기 안에만 저장돼요. 기기를 바꾸거나 브라우저 기록을 지우기 전에 저장 코드를 복사해 메모장 등에 보관하세요.</small>
     <div class="row"><button class="btn alt" id="bExp">코드 복사</button><button class="btn alt" id="bImp">코드로 복원</button></div>
-    <button class="btn alt" id="bErr">오류 기록 보기</button><p class="ver" id="tVer"></p></div></div>
+    <p class="ver" id="tVer"></p></div></div>
   </div>
 </div>
 
 <div id="ovSet" class="ov hide"><div class="card rbc"><h2>설정</h2><div id="setB"></div><button class="btn alt" id="setX">닫기</button></div></div>
-<div id="ovSv" class="ov hide"><div class="card"><h2 id="svT">저장 코드</h2><p id="svP"></p><textarea id="svA" spellcheck="false"></textarea><button class="btn" id="svOk">확인</button><button class="btn alt" id="svX">닫기</button></div></div>
+<div id="ovSv" class="ov hide"><div class="card"><h2 id="svT">저장 코드</h2><p id="svP"></p><textarea id="svA" spellcheck="false"></textarea><button class="btn" id="svOk">확인</button><a class="btn hide" id="svK" href="https://open.kakao.com/o/sVcmqQ2i" target="_blank" rel="noopener">복사하고 카카오톡 열기</a><button class="btn alt" id="svX">닫기</button></div></div>
 <div id="ovRev" class="ov hide"><div class="card">
   <h2>파티 전멸</h2><img id="revIc" class="revic" alt=""><p id="revTxt" class="note"></p>
   <button class="btn" id="revYes">부활하기</button><button class="btn alt" id="revNo">포기하고 결과 보기</button>
@@ -1809,7 +1810,7 @@ function townTidy(t){const P=$('pane'),T=$('tabs');$('sheet').classList.toggle('
  const C=P.querySelector('.hdr.cxh');if(C){foldUp(P,'cx','세트 도감',`${cx.n} / ${SETS.length*3}<br>공격력·체력 +${(cx.n*.3+cx.f).toFixed(1)}%`,[...P.querySelectorAll('.note.cxh'),P.querySelector('.codex')]);C.remove()}
 
  foldUp(P,'od','장비 등급 확률',`전설 행운 ${Math.round((save.lg||0)*100)}%`,[P.querySelector('.odb')])}
-{const B=$('setB');for(const e of [...document.querySelectorAll('#scr>.vols'),$('bFull'),$('bInstall'),document.querySelector('#scr>.bkp'),document.querySelector('#scr>.help')])if(e)B.append(e);
+{const B=$('setB');for(const e of [...document.querySelectorAll('#scr>.vols'),$('bFull'),$('bErr'),$('bInstall'),document.querySelector('#scr>.bkp'),document.querySelector('#scr>.help')])if(e)B.append(e);
  $('tSet').addEventListener('click',()=>{initAudio();$('ovSet').classList.remove('hide')});$('setX').addEventListener('click',()=>$('ovSet').classList.add('hide'))}
 {const f=showRb;showRb=()=>{f();const n=$('rbBody').querySelectorAll('.note')[1],b=$('rbGo'),q=rbReq();
  if(n)n.innerHTML=`포인트 = 이번 생에 돌파한 스테이지 ÷ 10 + (레벨 − 25)${save.lv>=MAXLV?' + 만렙 보너스 5':''} · 조건: Lv 30 이상, ${q?`이번 생에 스테이지 ${q}개 돌파 (지금 ${rbSt()}개)`:'포인트 3 이상'}`;
@@ -3451,13 +3452,18 @@ const VER='1.0.0';
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
  const hs=j=>{let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;return(h>>>0).toString(36)};
  const code=()=>{persist();const j=JSON.stringify(save);return'YYG1.'+btoa(unescape(encodeURIComponent(j)))+'.'+hs(j)};
- let svMode='';const open=(m)=>{svMode=m;delete $('svOk').dataset.arm;/* 전에 눌러 둔 '정말 복원' 확인이 남지 않게 */const A=$('svA');$('svOk').classList.toggle('hide',m==='err');
+ let svMode='';const open=(m)=>{svMode=m;delete $('svOk').dataset.arm;/* 전에 눌러 둔 '정말 복원' 확인이 남지 않게 */const A=$('svA');$('svOk').classList.toggle('hide',m==='err');$('svK').classList.toggle('hide',m!=='err');
   if(m==='exp'){$('svT').textContent='저장 코드';$('svP').textContent='아래 코드 전체를 복사해 안전한 곳에 보관하세요. 새 기기에서 「코드로 복원」에 붙여 넣으면 이어서 할 수 있어요.';A.value=code();A.readOnly=true;$('svOk').textContent='코드 복사하기'}
   else if(m==='imp'){$('svT').textContent='코드로 복원';$('svP').textContent='복사해 둔 저장 코드를 붙여 넣으세요. 지금 기기의 진행 기록은 코드의 기록으로 바뀌어요.';A.value='';A.readOnly=false;$('svOk').textContent='복원하기'}
-  else{$('svT').textContent='오류 기록';$('svP').textContent='문제가 생겼을 때 이 화면을 캡처해서 보내 주시면 고치는 데 큰 도움이 돼요. (버전 '+VER+' · 소리 '+(save.sound?'켬':'끔')+' '+Math.round(vol('bgm')*100)+'/'+Math.round(vol('sfx')*100)+' '+(AC?AC.state+' '+AC.currentTime.toFixed(1):'없음')+' '+(navigator.audioSession?navigator.audioSession.type:SILA?'보조':'-')+')';let a=[];try{a=JSON.parse(localStorage.getItem(ERK)||'[]')}catch(_){}A.value=a.length?a.reverse().join('\n'):'기록된 오류가 없어요';A.readOnly=true}
+  else{$('svT').textContent='버그 신고';$('svP').textContent='어떤 문제가 있었는지 카카오톡으로 알려 주세요. 버튼을 누르면 아래 내용이 복사돼요. 대화창에 붙여 넣고, 화면 캡처도 함께 보내 주시면 고치기 쉬워요.';let a=[];try{a=JSON.parse(localStorage.getItem(ERK)||'[]')}catch(_){}
+   /* 이름·저장 코드 같은 것은 넣지 않는다. 보내기 전에 그대로 화면에 보여 준다 */
+   const w=v=>'[율율갱 버그 신고]\n어떤 문제였나요: \n\n버전 '+VER+v+' · Lv '+save.lv+' · 화면 '+innerWidth+'x'+innerHeight+'\n소리 '+(save.sound?'켬':'끔')+' '+Math.round(vol('bgm')*100)+'/'+Math.round(vol('sfx')*100)+' '+(AC?AC.state+' '+AC.currentTime.toFixed(1):'없음')+' '+(navigator.audioSession?navigator.audioSession.type:SILA?'보조':'-')+'\n기기 '+navigator.userAgent+'\n오류: '+(a.length?'\n'+a.slice(-8).reverse().join('\n'):'없음');
+   A.value=w('');A.readOnly=true;if(window.caches)caches.keys().then(k=>{const v=k.filter(x=>/^yyg-v/.test(x)).pop();if(v&&svMode==='err')A.value=w(' ('+v+')')}).catch(()=>{})}
   $('ovSv').classList.remove('hide')};
  $('tVer').textContent='율율갱의 결의 v'+VER;
  $('bExp').onclick=()=>open('exp');$('bImp').onclick=()=>open('imp');$('bErr').onclick=()=>open('err');$('svX').onclick=()=>$('ovSv').classList.add('hide');
+ /* 링크는 그대로 열리게 두고(막히지 않도록), 그 전에 바로 복사한다 */
+ $('svK').addEventListener('click',()=>{const A=$('svA');A.select();A.setSelectionRange(0,A.value.length);let k=false;try{k=document.execCommand('copy')}catch(_){}if(!k&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(A.value).catch(()=>{});toast('복사했어요 · 카카오톡 대화창에 붙여 넣어 주세요')});
  $('svOk').onclick=()=>{const A=$('svA');
   if(svMode==='exp'){A.select();A.setSelectionRange(0,A.value.length);const ok=()=>toast('저장 코드를 복사했어요');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(A.value).then(ok):Promise.reject()).catch(()=>{try{if(!document.execCommand('copy'))throw 0;ok()}catch(_){toast('코드를 길게 눌러 직접 복사해 주세요')}});return}
   const cd=A.value.replace(/[\s\u200b-\u200d\u2060\ufeff]+/g,''),m=/YYG1\.([A-Za-z0-9+/=]+)\.([0-9a-z]+)/.exec(cd);if(!m){toast(/YYG1\./.test(cd)?'코드가 일부 잘렸어요 · 전체를 다시 복사해 주세요':'저장 코드 형식이 맞지 않아요');return}
